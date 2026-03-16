@@ -1,6 +1,6 @@
 {
     "name": "captain-sdk",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "private": false,
     "repository": {
         "type": "git",
@@ -12,7 +12,6 @@
     "types": "./dist/cjs/index.d.ts",
     "exports": {
         ".": {
-            "types": "./dist/cjs/index.d.ts",
             "import": {
                 "types": "./dist/esm/index.d.mts",
                 "default": "./dist/esm/index.mjs"
@@ -22,6 +21,182 @@
                 "default": "./dist/cjs/index.js"
             },
             "default": "./dist/cjs/index.js"
+        },
+        "./collections": {
+            "import": {
+                "types": "./dist/esm/api/resources/collections/exports.d.mts",
+                "default": "./dist/esm/api/resources/collections/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/collections/exports.d.ts",
+                "default": "./dist/cjs/api/resources/collections/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/collections/exports.js"
+        },
+        "./query": {
+            "import": {
+                "types": "./dist/esm/api/resources/query/exports.d.mts",
+                "default": "./dist/esm/api/resources/query/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/query/exports.d.ts",
+                "default": "./dist/cjs/api/resources/query/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/query/exports.js"
+        },
+        "./indexing": {
+            "import": {
+                "types": "./dist/esm/api/resources/indexing/exports.d.mts",
+                "default": "./dist/esm/api/resources/indexing/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/indexing/exports.d.ts",
+                "default": "./dist/cjs/api/resources/indexing/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/indexing/exports.js"
+        },
+        "./jobs": {
+            "import": {
+                "types": "./dist/esm/api/resources/jobs/exports.d.mts",
+                "default": "./dist/esm/api/resources/jobs/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/jobs/exports.d.ts",
+                "default": "./dist/cjs/api/resources/jobs/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/jobs/exports.js"
+        },
+        "./datasets": {
+            "import": {
+                "types": "./dist/esm/api/resources/datasets/exports.d.mts",
+                "default": "./dist/esm/api/resources/datasets/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/datasets/exports.d.ts",
+                "default": "./dist/cjs/api/resources/datasets/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/datasets/exports.js"
+        },
+        "./general": {
+            "import": {
+                "types": "./dist/esm/api/resources/general/exports.d.mts",
+                "default": "./dist/esm/api/resources/general/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/general/exports.d.ts",
+                "default": "./dist/cjs/api/resources/general/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/general/exports.js"
+        },
+        "./companies": {
+            "import": {
+                "types": "./dist/esm/api/resources/companies/exports.d.mts",
+                "default": "./dist/esm/api/resources/companies/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/companies/exports.d.ts",
+                "default": "./dist/cjs/api/resources/companies/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/companies/exports.js"
+        },
+        "./people": {
+            "import": {
+                "types": "./dist/esm/api/resources/people/exports.d.mts",
+                "default": "./dist/esm/api/resources/people/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/people/exports.d.ts",
+                "default": "./dist/cjs/api/resources/people/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/people/exports.js"
+        },
+        "./deals": {
+            "import": {
+                "types": "./dist/esm/api/resources/deals/exports.d.mts",
+                "default": "./dist/esm/api/resources/deals/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/deals/exports.d.ts",
+                "default": "./dist/cjs/api/resources/deals/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/deals/exports.js"
+        },
+        "./investors": {
+            "import": {
+                "types": "./dist/esm/api/resources/investors/exports.d.mts",
+                "default": "./dist/esm/api/resources/investors/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/investors/exports.d.ts",
+                "default": "./dist/cjs/api/resources/investors/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/investors/exports.js"
+        },
+        "./funds": {
+            "import": {
+                "types": "./dist/esm/api/resources/funds/exports.d.mts",
+                "default": "./dist/esm/api/resources/funds/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/funds/exports.d.ts",
+                "default": "./dist/cjs/api/resources/funds/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/funds/exports.js"
+        },
+        "./limitedPartners": {
+            "import": {
+                "types": "./dist/esm/api/resources/limitedPartners/exports.d.mts",
+                "default": "./dist/esm/api/resources/limitedPartners/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/limitedPartners/exports.d.ts",
+                "default": "./dist/cjs/api/resources/limitedPartners/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/limitedPartners/exports.js"
+        },
+        "./serviceProviders": {
+            "import": {
+                "types": "./dist/esm/api/resources/serviceProviders/exports.d.mts",
+                "default": "./dist/esm/api/resources/serviceProviders/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/serviceProviders/exports.d.ts",
+                "default": "./dist/cjs/api/resources/serviceProviders/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/serviceProviders/exports.js"
+        },
+        "./patents": {
+            "import": {
+                "types": "./dist/esm/api/resources/patents/exports.d.mts",
+                "default": "./dist/esm/api/resources/patents/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/patents/exports.d.ts",
+                "default": "./dist/cjs/api/resources/patents/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/patents/exports.js"
+        },
+        "./creditAnalysis": {
+            "import": {
+                "types": "./dist/esm/api/resources/creditAnalysis/exports.d.mts",
+                "default": "./dist/esm/api/resources/creditAnalysis/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/creditAnalysis/exports.d.ts",
+                "default": "./dist/cjs/api/resources/creditAnalysis/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/creditAnalysis/exports.js"
+        },
+        "./sandboxData": {
+            "import": {
+                "types": "./dist/esm/api/resources/sandboxData/exports.d.mts",
+                "default": "./dist/esm/api/resources/sandboxData/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/sandboxData/exports.d.ts",
+                "default": "./dist/cjs/api/resources/sandboxData/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/sandboxData/exports.js"
         },
         "./package.json": "./package.json"
     },

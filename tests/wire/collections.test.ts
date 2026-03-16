@@ -29,6 +29,7 @@ describe("CollectionsClient", () => {
             limit: 100,
             offset: 0,
         };
+
         server.mockEndpoint().get("/v2/collections").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
 
         const response = await client.collections.listCollectionsV2();
@@ -64,6 +65,7 @@ describe("CollectionsClient", () => {
             status: "created",
             message: "Collection 'my_documents' created successfully",
         };
+
         server
             .mockEndpoint()
             .put("/v2/collections/my_documents")
@@ -97,6 +99,7 @@ describe("CollectionsClient", () => {
             success: true,
             message: "Collection 'my_documents' and all its documents have been deleted",
         };
+
         server
             .mockEndpoint()
             .delete("/v2/collections/my_documents")
@@ -122,6 +125,7 @@ describe("CollectionsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .delete("/v2/collections/collection_name")
@@ -152,6 +156,7 @@ describe("CollectionsClient", () => {
             new_environment: "production",
             files_moved: 142,
         };
+
         server
             .mockEndpoint()
             .patch("/v2/collections/my_documents/environment")
@@ -184,6 +189,7 @@ describe("CollectionsClient", () => {
         });
         const rawRequestBody = { new_environment: "development" };
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .patch("/v2/collections/collection_name/environment")
@@ -210,6 +216,7 @@ describe("CollectionsClient", () => {
         });
         const rawRequestBody = { new_environment: "development" };
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .patch("/v2/collections/collection_name/environment")
@@ -236,6 +243,7 @@ describe("CollectionsClient", () => {
         });
         const rawRequestBody = { new_environment: "development" };
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .patch("/v2/collections/collection_name/environment")
@@ -277,6 +285,7 @@ describe("CollectionsClient", () => {
             offset: 0,
             collection_name: "my_documents",
         };
+
         server
             .mockEndpoint()
             .get("/v2/collections/my_documents/documents")
@@ -318,6 +327,7 @@ describe("CollectionsClient", () => {
             message: "All documents deleted from collection 'my_documents'",
             documents_deleted: 142,
         };
+
         server
             .mockEndpoint()
             .delete("/v2/collections/my_documents/documents")
@@ -344,6 +354,7 @@ describe("CollectionsClient", () => {
         });
 
         const rawResponseBody = { success: true, message: "Document 'doc_abc123' deleted successfully" };
+
         server
             .mockEndpoint()
             .delete("/v2/collections/my_documents/documents/doc_abc123")
@@ -369,6 +380,7 @@ describe("CollectionsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .delete("/v2/collections/collection_name/documents/document_id")

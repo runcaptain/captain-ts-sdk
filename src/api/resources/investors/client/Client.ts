@@ -177,7 +177,10 @@ export class InvestorsClient {
     /**
      * Get current portfolio companies that the investor has active positions in. Returns company names, investment dates, and current status.
      *
+     * Supports pagination via `page` and `page_size` query parameters. Response includes `total_in_database` for the full count across all pages.
+     *
      * @param {string} id
+     * @param {Captain.InvestorsActiveInvestmentsRequest} request
      * @param {InvestorsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -188,15 +191,21 @@ export class InvestorsClient {
      */
     public activeInvestments(
         id: string,
+        request: Captain.InvestorsActiveInvestmentsRequest = {},
         requestOptions?: InvestorsClient.RequestOptions,
     ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__activeInvestments(id, requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__activeInvestments(id, request, requestOptions));
     }
 
     private async __activeInvestments(
         id: string,
+        request: Captain.InvestorsActiveInvestmentsRequest = {},
         requestOptions?: InvestorsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { page_size: pageSize } = request;
+        const _queryParams: Record<string, unknown> = {
+            page_size: pageSize,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -215,7 +224,7 @@ export class InvestorsClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -252,7 +261,10 @@ export class InvestorsClient {
     /**
      * Get complete investment history including current portfolio and exited positions. Returns all companies the investor has backed with investment details and outcomes.
      *
+     * Supports pagination via `page` and `page_size` query parameters. Response includes `total_in_database` for the full count across all pages.
+     *
      * @param {string} id
+     * @param {Captain.InvestorsAllInvestmentsRequest} request
      * @param {InvestorsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -263,15 +275,21 @@ export class InvestorsClient {
      */
     public allInvestments(
         id: string,
+        request: Captain.InvestorsAllInvestmentsRequest = {},
         requestOptions?: InvestorsClient.RequestOptions,
     ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__allInvestments(id, requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__allInvestments(id, request, requestOptions));
     }
 
     private async __allInvestments(
         id: string,
+        request: Captain.InvestorsAllInvestmentsRequest = {},
         requestOptions?: InvestorsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { page_size: pageSize } = request;
+        const _queryParams: Record<string, unknown> = {
+            page_size: pageSize,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -290,7 +308,7 @@ export class InvestorsClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -780,81 +798,6 @@ export class InvestorsClient {
             _response.rawResponse,
             "GET",
             "/v2/datasets/odyssey/investors/{id}/service-providers/deal",
-        );
-    }
-
-    /**
-     * Get changelog of updates to investor profile data. Returns history of changes including new investments, fund raises, and team changes with timestamps.
-     *
-     * @param {string} id
-     * @param {InvestorsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.investors.updates("deal_openai_0")
-     */
-    public updates(
-        id: string,
-        requestOptions?: InvestorsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__updates(id, requestOptions));
-    }
-
-    private async __updates(
-        id: string,
-        requestOptions?: InvestorsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/investors/${core.url.encodePathParam(id)}/updates`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/investors/{id}/updates",
         );
     }
 }

@@ -23,7 +23,11 @@ export class GeneralClient {
     }
 
     /**
-     * Search across all entity types (companies, people, investors, funds, deals, etc.) in a unified query. Returns matching entities with their type and basic information. Use this for broad discovery before drilling into specific entity types.
+     * Cross-entity search across companies and people.
+     *
+     * Returns the company match first, then executives (C-suite) at that company, then other employees. For person name queries (e.g., "Sam Altman"), uses Person Identify API for accurate matching.
+     *
+     * Supports `limit` parameter to control results count (default: 25, max: 100).
      *
      * @param {Captain.GeneralSearchRequest} request
      * @param {GeneralClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -99,7 +103,9 @@ export class GeneralClient {
     }
 
     /**
-     * Search for entities shared across your organization. Returns entities that multiple team members have accessed or tagged. Useful for discovering commonly referenced companies, investors, or people within your team.
+     * Shared/saved search across entities.
+     *
+     * Same as cross-entity search with shared filter support. Returns companies and people matching the query.
      *
      * @param {GeneralClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -168,7 +174,11 @@ export class GeneralClient {
     }
 
     /**
-     * Get people associated with any entity (company employees, fund team members, investor partners, etc.). Returns names, titles, and LinkedIn profiles for key people.
+     * Get people associated with an entity (company employees/leadership).
+     *
+     * Returns executives first (C-suite, VP, Director), then other employees. Results are deduplicated.
+     *
+     * Supports `limit` parameter (default: 25, max: 100).
      *
      * @param {string} entity_id
      * @param {GeneralClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -464,81 +474,6 @@ export class GeneralClient {
             _response.rawResponse,
             "GET",
             "/v2/datasets/odyssey/general/{entity_id}/news",
-        );
-    }
-
-    /**
-     * Get changelog of data updates for any entity. Returns history of changes to the entity's profile, tracking when information was added or modified. Useful for monitoring data freshness.
-     *
-     * @param {string} entity_id
-     * @param {GeneralClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.general.entityUpdates("openai")
-     */
-    public entityUpdates(
-        entity_id: string,
-        requestOptions?: GeneralClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__entityUpdates(entity_id, requestOptions));
-    }
-
-    private async __entityUpdates(
-        entity_id: string,
-        requestOptions?: GeneralClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/general/${core.url.encodePathParam(entity_id)}/updates`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/general/{entity_id}/updates",
         );
     }
 }

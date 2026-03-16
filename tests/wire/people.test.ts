@@ -29,6 +29,7 @@ describe("PeopleClient", () => {
             total_results: 1,
             limit: 10,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/search")
@@ -65,6 +66,7 @@ describe("PeopleClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/search")
@@ -104,6 +106,7 @@ describe("PeopleClient", () => {
             follower_count: 500000,
             connection_count: null,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05/bio")
@@ -146,6 +149,7 @@ describe("PeopleClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/person_id/bio")
@@ -169,6 +173,7 @@ describe("PeopleClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/person_id/bio")
@@ -201,6 +206,7 @@ describe("PeopleClient", () => {
             facebook_url: null,
             github_url: null,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/linkedin.com%2Fin%2Fsamaltman/contact")
@@ -235,6 +241,7 @@ describe("PeopleClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/person_id/contact")
@@ -258,6 +265,7 @@ describe("PeopleClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/person_id/contact")
@@ -321,6 +329,7 @@ describe("PeopleClient", () => {
             total_years_experience: 11.1,
             total_degrees: 1,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/linkedin.com%2Fin%2Fsamaltman/education-work")
@@ -383,6 +392,7 @@ describe("PeopleClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/person_id/education-work")
@@ -406,6 +416,7 @@ describe("PeopleClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/person_id/education-work")
@@ -416,84 +427,6 @@ describe("PeopleClient", () => {
 
         await expect(async () => {
             return await client.people.educationWork("person_id");
-        }).rejects.toThrow(Captain.NotFoundError);
-    });
-
-    test("updates (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-            updates: [],
-            total_updates: 0,
-            last_updated: "2024-10-15T14:30:00Z",
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/linkedin.com%2Fin%2Fsamaltman/updates")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.people.updates("linkedin.com/in/samaltman");
-        expect(response).toEqual({
-            entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-            updates: [],
-            total_updates: 0,
-            last_updated: "2024-10-15T14:30:00Z",
-        });
-    });
-
-    test("updates (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/person_id/updates")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.people.updates("person_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("updates (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/person_id/updates")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.people.updates("person_id");
         }).rejects.toThrow(Captain.NotFoundError);
     });
 });

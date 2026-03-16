@@ -31,6 +31,7 @@ describe("LimitedPartnersClient", () => {
             limit: 10,
             note: "LP data is extremely limited in public sources",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/search")
@@ -73,6 +74,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/search")
@@ -109,6 +111,7 @@ describe("LimitedPartnersClient", () => {
             },
             note: "LP data is limited in public sources",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/calpers/bio")
@@ -144,6 +147,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/bio")
@@ -167,6 +171,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/bio")
@@ -190,6 +195,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/calpers/commitments/detailed")
@@ -214,6 +220,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/commitments/detailed")
@@ -237,6 +244,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/commitments/detailed")
@@ -260,6 +268,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/commitments/detailed")
@@ -283,6 +292,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/calpers/commitments/aggregates")
@@ -307,6 +317,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/commitments/aggregates")
@@ -330,6 +341,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/commitments/aggregates")
@@ -353,6 +365,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/commitments/aggregates")
@@ -376,6 +389,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/calpers/allocations/target")
@@ -400,6 +414,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/allocations/target")
@@ -423,6 +438,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/allocations/target")
@@ -446,6 +462,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/allocations/target")
@@ -469,6 +486,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/calpers/allocations/actual")
@@ -493,6 +511,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/allocations/actual")
@@ -516,6 +535,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/allocations/actual")
@@ -539,6 +559,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/allocations/actual")
@@ -562,6 +583,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/calpers/commitment-preferences")
@@ -586,6 +608,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/commitment-preferences")
@@ -609,6 +632,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/commitment-preferences")
@@ -632,6 +656,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/commitment-preferences")
@@ -655,6 +680,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/calpers/service-providers")
@@ -679,6 +705,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/service-providers")
@@ -702,6 +729,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/service-providers")
@@ -725,6 +753,7 @@ describe("LimitedPartnersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/limited-partners/lp_id/service-providers")
@@ -736,83 +765,5 @@ describe("LimitedPartnersClient", () => {
         await expect(async () => {
             return await client.limitedPartners.lpsServiceProviders("lp_id");
         }).rejects.toThrow(Captain.NotImplementedError);
-    });
-
-    test("lps_updates (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "ody_lp_019cb8ac-j012-749e-a75e-k0l112m86f38",
-            updates: [],
-            total: 0,
-            note: "Update tracking not yet implemented",
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/limited-partners/calpers/updates")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.limitedPartners.lpsUpdates("calpers");
-        expect(response).toEqual({
-            entity_id: "ody_lp_019cb8ac-j012-749e-a75e-k0l112m86f38",
-            updates: [],
-            total: 0,
-            note: "Update tracking not yet implemented",
-        });
-    });
-
-    test("lps_updates (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/limited-partners/lp_id/updates")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.limitedPartners.lpsUpdates("lp_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("lps_updates (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/limited-partners/lp_id/updates")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.limitedPartners.lpsUpdates("lp_id");
-        }).rejects.toThrow(Captain.NotFoundError);
     });
 });

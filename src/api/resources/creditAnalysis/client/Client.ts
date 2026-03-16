@@ -245,7 +245,7 @@ export class CreditAnalysisClient {
     }
 
     /**
-     * Download attachment files associated with credit news including prospectuses, indentures, and rating reports. Returns document files.
+     * **Coming Soon** — Download attachment files associated with credit news including prospectuses, indentures, and rating reports. Returns document files.
      *
      * @param {string} newsId
      * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.

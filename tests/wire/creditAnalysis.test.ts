@@ -39,6 +39,7 @@ describe("CreditAnalysisClient", () => {
             total: 2,
             limit: 10,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/search")
@@ -85,6 +86,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/search")
@@ -123,6 +125,7 @@ describe("CreditAnalysisClient", () => {
             total: 1,
             limit: 10,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/recent")
@@ -160,6 +163,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/recent")
@@ -192,6 +196,7 @@ describe("CreditAnalysisClient", () => {
             query: "Tesla credit rating",
             cached_at: 1697385600,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/abc123def456")
@@ -223,6 +228,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/newsId")
@@ -246,6 +252,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/newsId")
@@ -269,6 +276,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/abc123def456/attachment")
@@ -293,6 +301,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/newsId/attachment")
@@ -316,6 +325,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/newsId/attachment")
@@ -339,6 +349,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/newsId/attachment")
@@ -382,6 +393,7 @@ describe("CreditAnalysisClient", () => {
             ],
             total: 2,
         };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/odyssey/credit-analysis/news/bulk")
@@ -427,6 +439,7 @@ describe("CreditAnalysisClient", () => {
         });
         const rawRequestBody = {};
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/odyssey/credit-analysis/news/bulk")

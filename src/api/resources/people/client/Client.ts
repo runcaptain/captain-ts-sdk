@@ -23,7 +23,11 @@ export class PeopleClient {
     }
 
     /**
-     * Search for professionals by name, company, title, or location. Returns matching profiles with current position, company, and LinkedIn URL. Use this to find person entity IDs for detailed lookups.
+     * Search for people by name, company, title, or location.
+     *
+     * Uses Person Identify API for accurate individual matching. Pass `location` for better accuracy (e.g., "san francisco"). Falls back to Person Search for company-based queries.
+     *
+     * Returns full profile data including experience, education, and contact info.
      *
      * @param {Captain.PeopleSearchRequest} request
      * @param {PeopleClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -322,81 +326,6 @@ export class PeopleClient {
             _response.rawResponse,
             "GET",
             "/v2/datasets/odyssey/people/{person_id}/education-work",
-        );
-    }
-
-    /**
-     * Get changelog of updates to person profile data. Returns history of career moves, title changes, and profile updates with timestamps.
-     *
-     * @param {string} person_id
-     * @param {PeopleClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.people.updates("linkedin.com/in/samaltman")
-     */
-    public updates(
-        person_id: string,
-        requestOptions?: PeopleClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__updates(person_id, requestOptions));
-    }
-
-    private async __updates(
-        person_id: string,
-        requestOptions?: PeopleClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/people/${core.url.encodePathParam(person_id)}/updates`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/people/{person_id}/updates",
         );
     }
 }
