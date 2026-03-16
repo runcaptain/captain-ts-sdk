@@ -38,6 +38,7 @@ describe("DealsClient", () => {
             page: 1,
             page_size: 20,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/search")
@@ -83,6 +84,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/search")
@@ -120,6 +122,7 @@ describe("DealsClient", () => {
             status: "completed",
             cached_at: null,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/deal_openai_0/bio")
@@ -156,6 +159,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/bio")
@@ -179,6 +183,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/bio")
@@ -216,6 +221,7 @@ describe("DealsClient", () => {
             status: "completed",
             cached_at: null,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/deal_openai_0/detailed")
@@ -252,6 +258,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/detailed")
@@ -275,6 +282,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/detailed")
@@ -307,6 +315,7 @@ describe("DealsClient", () => {
             ],
             total_participants: 3,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/deal_openai_0/investors")
@@ -353,6 +362,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/investors")
@@ -376,6 +386,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/investors")
@@ -399,6 +410,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { deal_id: "deal_openai_0", company_name: "OpenAI", service_providers: [], total: 0 };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/deal_openai_0/service-providers")
@@ -426,6 +438,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/service-providers")
@@ -449,6 +462,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/service-providers")
@@ -472,6 +486,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/service-providers")
@@ -506,6 +521,7 @@ describe("DealsClient", () => {
             },
             company_name: "OpenAI",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/deal_openai_0/valuation")
@@ -539,6 +555,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/valuation")
@@ -562,6 +579,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/valuation")
@@ -595,6 +613,7 @@ describe("DealsClient", () => {
                 },
             ],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/deal_openai_0/stock-info")
@@ -627,6 +646,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/stock-info")
@@ -650,6 +670,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/stock-info")
@@ -673,6 +694,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/stock-info")
@@ -696,6 +718,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/deal_openai_0/cap-table")
@@ -720,6 +743,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/cap-table")
@@ -743,6 +767,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/cap-table")
@@ -766,6 +791,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/cap-table")
@@ -789,6 +815,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/deal_openai_0/tranche")
@@ -813,6 +840,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/tranche")
@@ -836,6 +864,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/tranche")
@@ -859,6 +888,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/tranche")
@@ -891,6 +921,7 @@ describe("DealsClient", () => {
             ],
             total: 2,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/deal_openai_0/debt-lenders")
@@ -928,6 +959,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/debt-lenders")
@@ -951,6 +983,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/debt-lenders")
@@ -974,6 +1007,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/deal_openai_0/multiples")
@@ -998,6 +1032,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/multiples")
@@ -1021,6 +1056,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/multiples")
@@ -1044,6 +1080,7 @@ describe("DealsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/deals/id/multiples")
@@ -1055,77 +1092,5 @@ describe("DealsClient", () => {
         await expect(async () => {
             return await client.deals.multiples("id");
         }).rejects.toThrow(Captain.NotImplementedError);
-    });
-
-    test("updates (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { deal_id: "deal_openai_0", updates: [], total_updates: 0 };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/deals/deal_openai_0/updates")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.deals.updates("deal_openai_0");
-        expect(response).toEqual({
-            deal_id: "deal_openai_0",
-            updates: [],
-            total_updates: 0,
-        });
-    });
-
-    test("updates (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/deals/id/updates")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.deals.updates("id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("updates (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/deals/id/updates")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.deals.updates("id");
-        }).rejects.toThrow(Captain.NotFoundError);
     });
 });

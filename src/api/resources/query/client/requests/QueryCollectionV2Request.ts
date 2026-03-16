@@ -13,8 +13,7 @@
  *     {
  *         query: "What are the key terms in the contract?",
  *         inference: true,
- *         rerank: true,
- *         top_k: 10
+ *         rerank: true
  *     }
  */
 export interface QueryCollectionV2Request {

@@ -21,6 +21,7 @@ describe("IndexingClient", () => {
             skip_existing: true,
         };
         const rawResponseBody = { job_id: "job_s3_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/s3")
@@ -61,6 +62,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_s3file_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/s3/file")
@@ -98,6 +100,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_gcs_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/gcs")
@@ -133,6 +136,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_gcsfile_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/gcs/file")
@@ -171,6 +175,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_s3dir_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/s3/directory")
@@ -209,6 +214,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_gcsdir_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/gcs/directory")
@@ -245,6 +251,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_azure_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/azure")
@@ -282,6 +289,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_azurefile_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/azure/file")
@@ -320,6 +328,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_azuredir_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/azure/directory")
@@ -358,6 +367,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_r2_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/r2")
@@ -397,6 +407,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_r2file_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/r2/file")
@@ -437,6 +448,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_r2dir_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/r2/directory")
@@ -470,6 +482,7 @@ describe("IndexingClient", () => {
         });
         const rawRequestBody = { url: "https://example.com/documents/report.pdf", processing_type: "advanced" };
         const rawResponseBody = { job_id: "job_url_abc123", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/url")
@@ -506,6 +519,7 @@ describe("IndexingClient", () => {
             processing_type: "advanced",
         };
         const rawResponseBody = { job_id: "job_url_abc456", status: "pending" };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/index/url")

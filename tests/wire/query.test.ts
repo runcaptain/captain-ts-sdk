@@ -14,6 +14,7 @@ describe("QueryClient", () => {
         });
         const rawRequestBody = { query: "query", stream: true };
         const rawResponseBody = 'event: \ndata: {"seq":1,"run_id":"run_id","data":"data","type":"text.delta"}\n\n';
+
         server
             .mockEndpoint()
             .post("/v2/collections/collection_name/query")
@@ -83,6 +84,7 @@ describe("QueryClient", () => {
             execution_time_ms: 245,
             token_balance: { credit_limit: 1000000, total_used: 15234, remaining: 984766, unlimited: false },
         };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/query")
@@ -151,18 +153,14 @@ describe("QueryClient", () => {
             organizationId: "test",
             environment: server.baseUrl,
         });
-        const rawRequestBody = {
-            query: "What are the key terms in the contract?",
-            inference: true,
-            rerank: true,
-            top_k: 10,
-        };
+        const rawRequestBody = { query: "What are the key terms in the contract?", inference: true, rerank: true };
         const rawResponseBody = {
             response: "Based on the contract, the key terms include...",
             relevant_documents: [{ relevancy_score: 0.92, document_id: "doc_abc123", filename: "contract.pdf" }],
             query: "What are the key terms in the contract?",
             success: true,
         };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/query")
@@ -176,7 +174,6 @@ describe("QueryClient", () => {
             query: "What are the key terms in the contract?",
             inference: true,
             rerank: true,
-            top_k: 10,
         });
         expect(response).toEqual({
             response: "Based on the contract, the key terms include...",

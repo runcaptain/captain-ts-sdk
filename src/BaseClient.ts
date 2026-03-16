@@ -56,8 +56,8 @@ export function normalizeClientOptions<T extends BaseClientOptions = BaseClientO
         {
             "X-Fern-Language": "JavaScript",
             "X-Fern-SDK-Name": "captain-sdk",
-            "X-Fern-SDK-Version": "0.1.1",
-            "User-Agent": "captain-sdk/0.1.1",
+            "X-Fern-SDK-Version": "0.1.2",
+            "User-Agent": "captain-sdk/0.1.2",
             "X-Fern-Runtime": core.RUNTIME.type,
             "X-Fern-Runtime-Version": core.RUNTIME.version,
             "X-Organization-ID": options?.organizationId,

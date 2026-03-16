@@ -30,6 +30,7 @@ describe("ServiceProvidersClient", () => {
             total: 1,
             limit: 10,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/search")
@@ -71,6 +72,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/search")
@@ -108,6 +110,7 @@ describe("ServiceProvidersClient", () => {
             },
             source: "enrichment",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/bio")
@@ -144,6 +147,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/bio")
@@ -167,6 +171,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/bio")
@@ -210,6 +215,7 @@ describe("ServiceProvidersClient", () => {
             total: 2,
             limit: 25,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/companies")
@@ -252,6 +258,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/companies")
@@ -275,6 +282,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/companies")
@@ -298,6 +306,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/companies")
@@ -327,6 +336,7 @@ describe("ServiceProvidersClient", () => {
             limit: 25,
             note: "Deal participation data is limited in public sources",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/deals")
@@ -355,6 +365,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/deals")
@@ -378,6 +389,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/deals")
@@ -401,6 +413,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/deals")
@@ -430,6 +443,7 @@ describe("ServiceProvidersClient", () => {
             limit: 25,
             note: "Investor client data is limited in public sources",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/investors")
@@ -458,6 +472,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/investors")
@@ -481,6 +496,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/investors")
@@ -504,6 +520,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/investors")
@@ -533,6 +550,7 @@ describe("ServiceProvidersClient", () => {
             limit: 25,
             note: "Fund client data is limited in public sources",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/funds")
@@ -561,6 +579,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/funds")
@@ -584,6 +603,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/funds")
@@ -607,6 +627,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/funds")
@@ -630,6 +651,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/limited-partners")
@@ -654,6 +676,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/limited-partners")
@@ -677,6 +700,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/limited-partners")
@@ -700,6 +724,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/limited-partners")
@@ -711,83 +736,5 @@ describe("ServiceProvidersClient", () => {
         await expect(async () => {
             return await client.serviceProviders.limitedPartners("provider_id");
         }).rejects.toThrow(Captain.NotImplementedError);
-    });
-
-    test("updates (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            updates: [],
-            total: 0,
-            note: "Update tracking not yet implemented",
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/updates")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.serviceProviders.updates("wilson-sonsini");
-        expect(response).toEqual({
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            updates: [],
-            total: 0,
-            note: "Update tracking not yet implemented",
-        });
-    });
-
-    test("updates (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/service-providers/provider_id/updates")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.serviceProviders.updates("provider_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("updates (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/service-providers/provider_id/updates")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.serviceProviders.updates("provider_id");
-        }).rejects.toThrow(Captain.NotFoundError);
     });
 });

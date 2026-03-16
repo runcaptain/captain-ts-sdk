@@ -9,37 +9,37 @@ import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCode
 import * as errors from "../../../../errors/index.js";
 import * as Captain from "../../../index.js";
 
-export declare namespace FundamentalsClient {
+export declare namespace SandboxDataClient {
     export type Options = BaseClientOptions;
 
     export interface RequestOptions extends BaseRequestOptions {}
 }
 
-export class FundamentalsClient {
-    protected readonly _options: NormalizedClientOptionsWithAuth<FundamentalsClient.Options>;
+export class SandboxDataClient {
+    protected readonly _options: NormalizedClientOptionsWithAuth<SandboxDataClient.Options>;
 
-    constructor(options: FundamentalsClient.Options) {
+    constructor(options: SandboxDataClient.Options) {
         this._options = normalizeClientOptionsWithAuth(options);
     }
 
     /**
      * Get sample entities for testing and development. Returns mock company, person, investor, and fund data for sandbox environment testing.
      *
-     * @param {FundamentalsClient.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {SandboxDataClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
      *
      * @example
-     *     await client.fundamentals.sandbox()
+     *     await client.sandboxData.fundamentalsSandbox()
      */
-    public sandbox(
-        requestOptions?: FundamentalsClient.RequestOptions,
+    public fundamentalsSandbox(
+        requestOptions?: SandboxDataClient.RequestOptions,
     ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__sandbox(requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__fundamentalsSandbox(requestOptions));
     }
 
-    private async __sandbox(
-        requestOptions?: FundamentalsClient.RequestOptions,
+    private async __fundamentalsSandbox(
+        requestOptions?: SandboxDataClient.RequestOptions,
     ): Promise<core.WithRawResponse<Record<string, unknown>>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -94,21 +94,21 @@ export class FundamentalsClient {
     /**
      * Get available reference lookup tables including industry codes, country codes, and entity type classifications. Returns list of available tables with descriptions.
      *
-     * @param {FundamentalsClient.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {SandboxDataClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
      *
      * @example
-     *     await client.fundamentals.lookupTables()
+     *     await client.sandboxData.fundamentalsLookupTables()
      */
-    public lookupTables(
-        requestOptions?: FundamentalsClient.RequestOptions,
+    public fundamentalsLookupTables(
+        requestOptions?: SandboxDataClient.RequestOptions,
     ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__lookupTables(requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__fundamentalsLookupTables(requestOptions));
     }
 
-    private async __lookupTables(
-        requestOptions?: FundamentalsClient.RequestOptions,
+    private async __fundamentalsLookupTables(
+        requestOptions?: SandboxDataClient.RequestOptions,
     ): Promise<core.WithRawResponse<Record<string, unknown>>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -164,24 +164,24 @@ export class FundamentalsClient {
      * Get values from a specific lookup table. Returns table data with codes, descriptions, and hierarchical relationships for reference data.
      *
      * @param {string} tableId
-     * @param {FundamentalsClient.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {SandboxDataClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
      * @throws {@link Captain.NotFoundError}
      *
      * @example
-     *     await client.fundamentals.lookupTableValues("sectors")
+     *     await client.sandboxData.fundamentalsLookupTableValues("sectors")
      */
-    public lookupTableValues(
+    public fundamentalsLookupTableValues(
         tableId: string,
-        requestOptions?: FundamentalsClient.RequestOptions,
+        requestOptions?: SandboxDataClient.RequestOptions,
     ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__lookupTableValues(tableId, requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__fundamentalsLookupTableValues(tableId, requestOptions));
     }
 
-    private async __lookupTableValues(
+    private async __fundamentalsLookupTableValues(
         tableId: string,
-        requestOptions?: FundamentalsClient.RequestOptions,
+        requestOptions?: SandboxDataClient.RequestOptions,
     ): Promise<core.WithRawResponse<Record<string, unknown>>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(

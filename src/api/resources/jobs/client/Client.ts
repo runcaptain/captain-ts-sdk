@@ -50,13 +50,13 @@ export class JobsClient {
      * - **skipped**: Skipped (already indexed, unsupported type, etc.)
      * - **cancelled**: Processing was cancelled
      *
-     * @param {string} job_id
+     * @param {string} job_id - The job ID returned from an indexing request
      * @param {JobsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.NotFoundError}
      *
      * @example
-     *     await client.jobs.getJobStatusV2("job_s3_abc123")
+     *     await client.jobs.getJobStatusV2("job_id")
      */
     public getJobStatusV2(
         job_id: string,
@@ -115,7 +115,7 @@ export class JobsClient {
     }
 
     /**
-     * Cancel an indexing job.
+     * Cancel and delete an indexing job.
      *
      * Behavior:
      * - If job is pending or running -> transitions to cancelled
@@ -125,16 +125,16 @@ export class JobsClient {
      * @param {JobsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @example
-     *     await client.jobs.cancelJobV2("job_s3_abc123")
+     *     await client.jobs.deleteJobV2("job_s3_abc123")
      */
-    public cancelJobV2(
+    public deleteJobV2(
         job_id: string,
         requestOptions?: JobsClient.RequestOptions,
     ): core.HttpResponsePromise<Captain.JobCancelResponseV2> {
-        return core.HttpResponsePromise.fromPromise(this.__cancelJobV2(job_id, requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__deleteJobV2(job_id, requestOptions));
     }
 
-    private async __cancelJobV2(
+    private async __deleteJobV2(
         job_id: string,
         requestOptions?: JobsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.JobCancelResponseV2>> {
@@ -152,9 +152,9 @@ export class JobsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.CaptainEnvironment.Default,
-                `v2/jobs/${core.url.encodePathParam(job_id)}/cancel`,
+                `v2/jobs/${core.url.encodePathParam(job_id)}`,
             ),
-            method: "POST",
+            method: "DELETE",
             headers: _headers,
             queryParameters: requestOptions?.queryParams,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
@@ -175,6 +175,6 @@ export class JobsClient {
             });
         }
 
-        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v2/jobs/{job_id}/cancel");
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "DELETE", "/v2/jobs/{job_id}");
     }
 }

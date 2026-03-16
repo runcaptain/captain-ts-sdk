@@ -29,6 +29,7 @@ describe("DatasetsClient", () => {
             total_results: 5,
             limit: 5,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/dataset_name/search")
@@ -67,6 +68,7 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/undefined/search")
@@ -92,6 +94,7 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/undefined/search")
@@ -117,6 +120,7 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/undefined/search")
@@ -142,6 +146,7 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/undefined/search")
@@ -201,6 +206,7 @@ describe("DatasetsClient", () => {
             results_by_dataset: {},
             errors: {},
         };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/batch-search")
@@ -258,6 +264,7 @@ describe("DatasetsClient", () => {
         });
         const rawRequestBody = { q: "q" };
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/batch-search")
@@ -284,6 +291,7 @@ describe("DatasetsClient", () => {
         });
         const rawRequestBody = { q: "q" };
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/batch-search")
@@ -310,6 +318,7 @@ describe("DatasetsClient", () => {
         });
         const rawRequestBody = { q: "q" };
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/batch-search")
@@ -344,6 +353,7 @@ describe("DatasetsClient", () => {
             chars: 4250,
             content: "The full article content in markdown format...",
         };
+
         server
             .mockEndpoint()
             .get(
@@ -379,6 +389,7 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/undefined/url")
@@ -402,6 +413,7 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/undefined/url")
@@ -425,6 +437,7 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/undefined/url")
@@ -448,6 +461,7 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/undefined/url")
