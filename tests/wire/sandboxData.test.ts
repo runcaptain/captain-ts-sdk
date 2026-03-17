@@ -4,8 +4,8 @@ import * as Captain from "../../src/api/index";
 import { CaptainClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
-describe("FundamentalsClient", () => {
-    test("sandbox (1)", async () => {
+describe("SandboxDataClient", () => {
+    test("fundamentals_sandbox (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
             maxRetries: 0,
@@ -33,6 +33,7 @@ describe("FundamentalsClient", () => {
                 ],
             },
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/fundamentals/sandbox")
@@ -41,7 +42,7 @@ describe("FundamentalsClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.fundamentals.sandbox();
+        const response = await client.sandboxData.fundamentalsSandbox();
         expect(response).toEqual({
             success: true,
             data: {
@@ -63,7 +64,7 @@ describe("FundamentalsClient", () => {
         });
     });
 
-    test("sandbox (2)", async () => {
+    test("fundamentals_sandbox (2)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
             maxRetries: 0,
@@ -73,6 +74,7 @@ describe("FundamentalsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/fundamentals/sandbox")
@@ -82,11 +84,11 @@ describe("FundamentalsClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.fundamentals.sandbox();
+            return await client.sandboxData.fundamentalsSandbox();
         }).rejects.toThrow(Captain.UnauthorizedError);
     });
 
-    test("lookupTables (1)", async () => {
+    test("fundamentals_lookup_tables (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
             maxRetries: 0,
@@ -126,6 +128,7 @@ describe("FundamentalsClient", () => {
                 ],
             },
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/fundamentals/lookup-tables")
@@ -134,7 +137,7 @@ describe("FundamentalsClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.fundamentals.lookupTables();
+        const response = await client.sandboxData.fundamentalsLookupTables();
         expect(response).toEqual({
             success: true,
             data: {
@@ -168,7 +171,7 @@ describe("FundamentalsClient", () => {
         });
     });
 
-    test("lookupTables (2)", async () => {
+    test("fundamentals_lookup_tables (2)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
             maxRetries: 0,
@@ -178,6 +181,7 @@ describe("FundamentalsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/fundamentals/lookup-tables")
@@ -187,11 +191,11 @@ describe("FundamentalsClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.fundamentals.lookupTables();
+            return await client.sandboxData.fundamentalsLookupTables();
         }).rejects.toThrow(Captain.UnauthorizedError);
     });
 
-    test("lookupTableValues (1)", async () => {
+    test("fundamentals_lookup_table_values (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
             maxRetries: 0,
@@ -213,6 +217,7 @@ describe("FundamentalsClient", () => {
                 total: 4,
             },
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/fundamentals/lookup-tables/sectors")
@@ -221,7 +226,7 @@ describe("FundamentalsClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.fundamentals.lookupTableValues("sectors");
+        const response = await client.sandboxData.fundamentalsLookupTableValues("sectors");
         expect(response).toEqual({
             success: true,
             data: {
@@ -249,7 +254,7 @@ describe("FundamentalsClient", () => {
         });
     });
 
-    test("lookupTableValues (2)", async () => {
+    test("fundamentals_lookup_table_values (2)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
             maxRetries: 0,
@@ -259,6 +264,7 @@ describe("FundamentalsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/fundamentals/lookup-tables/tableId")
@@ -268,11 +274,11 @@ describe("FundamentalsClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.fundamentals.lookupTableValues("tableId");
+            return await client.sandboxData.fundamentalsLookupTableValues("tableId");
         }).rejects.toThrow(Captain.UnauthorizedError);
     });
 
-    test("lookupTableValues (3)", async () => {
+    test("fundamentals_lookup_table_values (3)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
             maxRetries: 0,
@@ -282,6 +288,7 @@ describe("FundamentalsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/fundamentals/lookup-tables/tableId")
@@ -291,7 +298,7 @@ describe("FundamentalsClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.fundamentals.lookupTableValues("tableId");
+            return await client.sandboxData.fundamentalsLookupTableValues("tableId");
         }).rejects.toThrow(Captain.NotFoundError);
     });
 });

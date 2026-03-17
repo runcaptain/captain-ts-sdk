@@ -569,7 +569,7 @@ export class DealsClient {
     }
 
     /**
-     * Coming Soon: Get capitalization table showing ownership breakdown after the deal. Will return equity ownership percentages, share counts, and investor stakes when implemented.
+     * **Coming Soon** — Coming Soon: Get capitalization table showing ownership breakdown after the deal. Will return equity ownership percentages, share counts, and investor stakes when implemented.
      *
      * @param {string} id
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -647,7 +647,7 @@ export class DealsClient {
     }
 
     /**
-     * Coming Soon: Get information about deal tranches and payment schedules for structured financing. Will return tranche amounts, dates, and conditions when implemented.
+     * **Coming Soon** — Coming Soon: Get information about deal tranches and payment schedules for structured financing. Will return tranche amounts, dates, and conditions when implemented.
      *
      * @param {string} id
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -800,7 +800,7 @@ export class DealsClient {
     }
 
     /**
-     * Coming Soon: Get valuation multiples for the deal including revenue multiple, EBITDA multiple, and comparable transaction metrics. Will return detailed valuation analysis when implemented.
+     * **Coming Soon** — Coming Soon: Get valuation multiples for the deal including revenue multiple, EBITDA multiple, and comparable transaction metrics. Will return detailed valuation analysis when implemented.
      *
      * @param {string} id
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -874,81 +874,6 @@ export class DealsClient {
             _response.rawResponse,
             "GET",
             "/v2/datasets/odyssey/deals/{id}/multiples",
-        );
-    }
-
-    /**
-     * Get changelog of updates to deal information. Returns history of changes to deal data with timestamps and modified fields.
-     *
-     * @param {string} id
-     * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.deals.updates("deal_openai_0")
-     */
-    public updates(
-        id: string,
-        requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__updates(id, requestOptions));
-    }
-
-    private async __updates(
-        id: string,
-        requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/deals/${core.url.encodePathParam(id)}/updates`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/deals/{id}/updates",
         );
     }
 }

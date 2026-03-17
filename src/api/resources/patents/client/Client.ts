@@ -99,7 +99,11 @@ export class PatentsClient {
     }
 
     /**
-     * Get detailed patent information including abstract, claims, inventors, citations, and prosecution history. Returns comprehensive patent profile.
+     * Get patent details by patent number.
+     *
+     * Uses Google Patents search engine to find structured patent data including title, abstract, assignee, inventors, filing date, and publication date.
+     *
+     * Returns a direct link to the patent on Google Patents.
      *
      * @param {string} id
      * @param {PatentsClient.RequestOptions} requestOptions - Request-specific configuration.

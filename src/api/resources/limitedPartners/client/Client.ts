@@ -174,7 +174,7 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get detailed fund commitments including specific fund names, commitment amounts, vintage years, and commitment status. Returns complete LP portfolio.
+     * **Coming Soon** — Get detailed fund commitments including specific fund names, commitment amounts, vintage years, and commitment status. Returns complete LP portfolio.
      *
      * @param {string} lp_id
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -252,7 +252,7 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get aggregated commitment statistics including total commitments by vintage year, fund type, and geography. Returns high-level allocation summary.
+     * **Coming Soon** — Get aggregated commitment statistics including total commitments by vintage year, fund type, and geography. Returns high-level allocation summary.
      *
      * @param {string} lp_id
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -330,7 +330,7 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get target allocation percentages by asset class, geography, and strategy. Returns investment policy guidelines and target portfolio mix.
+     * **Coming Soon** — Get target allocation percentages by asset class, geography, and strategy. Returns investment policy guidelines and target portfolio mix.
      *
      * @param {string} lp_id
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -408,7 +408,7 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get actual current allocation percentages by asset class, geography, and strategy. Returns real portfolio composition and compare to targets.
+     * **Coming Soon** — Get actual current allocation percentages by asset class, geography, and strategy. Returns real portfolio composition and compare to targets.
      *
      * @param {string} lp_id
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -486,7 +486,7 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get commitment preferences including preferred fund sizes, vintage year focus, and investment stage preferences. Useful for GP fundraising targeting.
+     * **Coming Soon** — Get commitment preferences including preferred fund sizes, vintage year focus, and investment stage preferences. Useful for GP fundraising targeting.
      *
      * @param {string} lp_id
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -564,7 +564,7 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get service providers used by the LP including consultants, custodians, and legal advisors. Returns firm names and service types.
+     * **Coming Soon** — Get service providers used by the LP including consultants, custodians, and legal advisors. Returns firm names and service types.
      *
      * @param {string} lp_id
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -638,81 +638,6 @@ export class LimitedPartnersClient {
             _response.rawResponse,
             "GET",
             "/v2/datasets/odyssey/limited-partners/{lp_id}/service-providers",
-        );
-    }
-
-    /**
-     * Get changelog of updates to LP profile data. Returns history of changes including new commitments, policy changes, and team updates with timestamps.
-     *
-     * @param {string} lp_id
-     * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.limitedPartners.lpsUpdates("calpers")
-     */
-    public lpsUpdates(
-        lp_id: string,
-        requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__lpsUpdates(lp_id, requestOptions));
-    }
-
-    private async __lpsUpdates(
-        lp_id: string,
-        requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/limited-partners/${core.url.encodePathParam(lp_id)}/updates`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/limited-partners/{lp_id}/updates",
         );
     }
 }

@@ -175,7 +175,7 @@ export class FundsClient {
     }
 
     /**
-     * Coming Soon: Get fund performance metrics including IRR, TVPI, DPI, and RVPI. Will return LP-level performance data when implemented with proprietary fund reporting.
+     * **Coming Soon** — Coming Soon: Get fund performance metrics including IRR, TVPI, DPI, and RVPI. Will return LP-level performance data when implemented with proprietary fund reporting.
      *
      * @param {string} fund_id
      * @param {FundsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -255,7 +255,10 @@ export class FundsClient {
     /**
      * Get current portfolio companies invested by this specific fund. Returns company names, investment amounts, and current status.
      *
+     * Supports pagination via `page` and `page_size` query parameters. Response includes `total_in_database` for the full count across all pages.
+     *
      * @param {string} fund_id
+     * @param {Captain.FundsActiveInvestmentsRequest} request
      * @param {FundsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -266,15 +269,21 @@ export class FundsClient {
      */
     public activeInvestments(
         fund_id: string,
+        request: Captain.FundsActiveInvestmentsRequest = {},
         requestOptions?: FundsClient.RequestOptions,
     ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__activeInvestments(fund_id, requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__activeInvestments(fund_id, request, requestOptions));
     }
 
     private async __activeInvestments(
         fund_id: string,
+        request: Captain.FundsActiveInvestmentsRequest = {},
         requestOptions?: FundsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { page_size: pageSize } = request;
+        const _queryParams: Record<string, unknown> = {
+            page_size: pageSize,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -293,7 +302,7 @@ export class FundsClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -330,7 +339,10 @@ export class FundsClient {
     /**
      * Get complete investment history for this specific fund including current and exited positions. Returns all companies backed by the fund with outcomes.
      *
+     * Supports pagination via `page` and `page_size` query parameters. Response includes `total_in_database` for the full count across all pages.
+     *
      * @param {string} fund_id
+     * @param {Captain.FundsAllInvestmentsRequest} request
      * @param {FundsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -341,15 +353,21 @@ export class FundsClient {
      */
     public allInvestments(
         fund_id: string,
+        request: Captain.FundsAllInvestmentsRequest = {},
         requestOptions?: FundsClient.RequestOptions,
     ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__allInvestments(fund_id, requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__allInvestments(fund_id, request, requestOptions));
     }
 
     private async __allInvestments(
         fund_id: string,
+        request: Captain.FundsAllInvestmentsRequest = {},
         requestOptions?: FundsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { page_size: pageSize } = request;
+        const _queryParams: Record<string, unknown> = {
+            page_size: pageSize,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -368,7 +386,7 @@ export class FundsClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -403,7 +421,7 @@ export class FundsClient {
     }
 
     /**
-     * Get limited partner commitments to the fund including LP names and commitment amounts. Returns investor base and capital structure.
+     * **Coming Soon** — Get limited partner commitments to the fund including LP names and commitment amounts. Returns investor base and capital structure.
      *
      * @param {string} fund_id
      * @param {FundsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -481,7 +499,7 @@ export class FundsClient {
     }
 
     /**
-     * Coming Soon: Get fund cash flow history including capital calls and distributions. Will return quarterly cash flow statements when implemented with LP reporting data.
+     * **Coming Soon** — Coming Soon: Get fund cash flow history including capital calls and distributions. Will return quarterly cash flow statements when implemented with LP reporting data.
      *
      * @param {string} fund_id
      * @param {FundsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -559,7 +577,7 @@ export class FundsClient {
     }
 
     /**
-     * Coming Soon: Get fund performance compared to industry benchmarks and peer funds. Will return quartile rankings and comparative metrics when implemented.
+     * **Coming Soon** — Coming Soon: Get fund performance compared to industry benchmarks and peer funds. Will return quartile rankings and comparative metrics when implemented.
      *
      * @param {string} fund_id
      * @param {FundsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -637,82 +655,7 @@ export class FundsClient {
     }
 
     /**
-     * Get investment team members for the fund including partners, principals, and associates. Returns names, titles, and LinkedIn profiles.
-     *
-     * @param {string} fund_id
-     * @param {FundsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.funds.people("sequoia")
-     */
-    public people(
-        fund_id: string,
-        requestOptions?: FundsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__people(fund_id, requestOptions));
-    }
-
-    private async __people(
-        fund_id: string,
-        requestOptions?: FundsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/funds/${core.url.encodePathParam(fund_id)}/people`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/funds/{fund_id}/people",
-        );
-    }
-
-    /**
-     * Get investment criteria and preferences for the fund including stage focus, sector preferences, geography, and check size ranges.
+     * **Coming Soon** — Get investment criteria and preferences for the fund including stage focus, sector preferences, geography, and check size ranges.
      *
      * @param {string} fund_id
      * @param {FundsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -786,81 +729,6 @@ export class FundsClient {
             _response.rawResponse,
             "GET",
             "/v2/datasets/odyssey/funds/{fund_id}/preferences",
-        );
-    }
-
-    /**
-     * Get changelog of updates to fund profile data. Returns history of changes including new investments, exits, and team changes with timestamps.
-     *
-     * @param {string} fund_id
-     * @param {FundsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.funds.updates("sequoia")
-     */
-    public updates(
-        fund_id: string,
-        requestOptions?: FundsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__updates(fund_id, requestOptions));
-    }
-
-    private async __updates(
-        fund_id: string,
-        requestOptions?: FundsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/funds/${core.url.encodePathParam(fund_id)}/updates`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/funds/{fund_id}/updates",
         );
     }
 }

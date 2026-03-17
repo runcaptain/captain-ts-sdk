@@ -60,7 +60,7 @@ export class QueryClient {
      * ### Notes
      *
      * - The agent may perform multiple searches per query. Each search produces a `tool.start` / `tool.end` pair.
-     * - Text chunks are interleaved between tool events â€” text arrives after the agent has gathered results from a search.
+     * - Text chunks are interleaved between tool events — text arrives after the agent has gathered results from a search.
      * - Connect with `Accept: text/event-stream` and set a generous timeout (120s+) for long responses.
      */
     public collectionV2Stream(
@@ -175,7 +175,7 @@ export class QueryClient {
      * ### Notes
      *
      * - The agent may perform multiple searches per query. Each search produces a `tool.start` / `tool.end` pair.
-     * - Text chunks are interleaved between tool events â€” text arrives after the agent has gathered results from a search.
+     * - Text chunks are interleaved between tool events — text arrives after the agent has gathered results from a search.
      * - Connect with `Accept: text/event-stream` and set a generous timeout (120s+) for long responses.
      *
      * @param {string} collection_name
@@ -194,8 +194,7 @@ export class QueryClient {
      *     await client.query.collectionV2("my_documents", {
      *         query: "What are the key terms in the contract?",
      *         inference: true,
-     *         rerank: true,
-     *         top_k: 10
+     *         rerank: true
      *     })
      */
     public collectionV2(

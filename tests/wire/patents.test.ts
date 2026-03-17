@@ -43,6 +43,7 @@ describe("PatentsClient", () => {
             ],
             error: null,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/search")
@@ -93,6 +94,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/search")
@@ -129,6 +131,7 @@ describe("PatentsClient", () => {
             },
             error: null,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/deal_openai_0")
@@ -164,6 +167,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/id")
@@ -187,6 +191,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/id")
@@ -221,6 +226,7 @@ describe("PatentsClient", () => {
                 },
             ],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/US11234567B2/file")
@@ -254,6 +260,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/entityId/file")
@@ -277,6 +284,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/entityId/file")
@@ -300,6 +308,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/entityId/file")
