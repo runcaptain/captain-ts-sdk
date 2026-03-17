@@ -207,7 +207,7 @@ await client.collections.deleteCollectionV2("my_documents");
 
 Move a collection from one environment to another (e.g., development to production) without reindexing.
 
-All files, indexed data, and vector embeddings are preserved. The collection's internal ID stays the same â€” only the environment label changes.
+All files, indexed data, and vector embeddings are preserved. The collection's internal ID stays the same — only the environment label changes.
 
 ## Use Cases
 - Promote a development collection to production after testing
@@ -533,7 +533,7 @@ data: {"type":"stream_complete","metadata":{"totalResults":12,"totalSearches":1}
 ### Notes
 
 - The agent may perform multiple searches per query. Each search produces a `tool.start` / `tool.end` pair.
-- Text chunks are interleaved between tool events â€” text arrives after the agent has gathered results from a search.
+- Text chunks are interleaved between tool events — text arrives after the agent has gathered results from a search.
 - Connect with `Accept: text/event-stream` and set a generous timeout (120s+) for long responses.
 </dd>
 </dl>
@@ -647,7 +647,7 @@ data: {"type":"stream_complete","metadata":{"totalResults":12,"totalSearches":1}
 ### Notes
 
 - The agent may perform multiple searches per query. Each search produces a `tool.start` / `tool.end` pair.
-- Text chunks are interleaved between tool events â€” text arrives after the agent has gathered results from a search.
+- Text chunks are interleaved between tool events — text arrives after the agent has gathered results from a search.
 - Connect with `Accept: text/event-stream` and set a generous timeout (120s+) for long responses.
 </dd>
 </dl>
@@ -1416,7 +1416,7 @@ await client.indexing.indexAzureDirectoryV2("my_documents", {
 <dl>
 <dd>
 
-Index all files from a Cloudflare R2 bucket into a collection. R2 is S3-compatible â€” provide your R2 API token's Access Key ID and Secret Access Key. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
+Index all files from a Cloudflare R2 bucket into a collection. R2 is S3-compatible — provide your R2 API token's Access Key ID and Secret Access Key. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
 </dd>
 </dl>
 </dd>
@@ -1652,8 +1652,8 @@ await client.indexing.indexR2DirectoryV2("my_documents", {
 Index documents from public URLs into a collection. No cloud storage credentials required.
 
 You can provide either:
-- `url` â€” a single URL string for one document
-- `urls` â€” an array of URL strings for multiple documents
+- `url` — a single URL string for one document
+- `urls` — an array of URL strings for multiple documents
 
 Supported file types: PDF, DOCX, DOC, XLSX, XLS, CSV, TSV, TXT, MD, JSON, YAML, YML, PNG, JPG, JPEG, GIF, BMP, TIFF. Documents are downloaded and processed through the same pipeline as cloud storage indexing.
 
@@ -1772,7 +1772,7 @@ Each file in the `files` array has a status:
 <dd>
 
 ```typescript
-await client.jobs.getJobStatusV2("job_s3_abc123");
+await client.jobs.getJobStatusV2("job_id");
 
 ```
 </dd>
@@ -1788,7 +1788,7 @@ await client.jobs.getJobStatusV2("job_s3_abc123");
 <dl>
 <dd>
 
-**job_id:** `string` 
+**job_id:** `string` — The job ID returned from an indexing request
     
 </dd>
 </dl>
@@ -1808,7 +1808,7 @@ await client.jobs.getJobStatusV2("job_s3_abc123");
 </dl>
 </details>
 
-<details><summary><code>client.jobs.<a href="/src/api/resources/jobs/client/Client.ts">cancelJobV2</a>(job_id) -> Captain.JobCancelResponseV2</code></summary>
+<details><summary><code>client.jobs.<a href="/src/api/resources/jobs/client/Client.ts">deleteJobV2</a>(job_id) -> Captain.JobCancelResponseV2</code></summary>
 <dl>
 <dd>
 
@@ -1820,7 +1820,7 @@ await client.jobs.getJobStatusV2("job_s3_abc123");
 <dl>
 <dd>
 
-Cancel an indexing job.
+Cancel and delete an indexing job.
 
 Behavior:
 - If job is pending or running -> transitions to cancelled
@@ -1839,7 +1839,7 @@ Behavior:
 <dd>
 
 ```typescript
-await client.jobs.cancelJobV2("job_s3_abc123");
+await client.jobs.deleteJobV2("job_s3_abc123");
 
 ```
 </dd>
@@ -2129,7 +2129,11 @@ await client.datasets.getDatasetArticle("dataset_name", "https://www.example.com
 <dl>
 <dd>
 
-Search across all entity types (companies, people, investors, funds, deals, etc.) in a unified query. Returns matching entities with their type and basic information. Use this for broad discovery before drilling into specific entity types.
+Cross-entity search across companies and people.
+
+Returns the company match first, then executives (C-suite) at that company, then other employees. For person name queries (e.g., "Sam Altman"), uses Person Identify API for accurate matching.
+
+Supports `limit` parameter to control results count (default: 25, max: 100).
 </dd>
 </dl>
 </dd>
@@ -2192,7 +2196,9 @@ await client.general.search();
 <dl>
 <dd>
 
-Search for entities shared across your organization. Returns entities that multiple team members have accessed or tagged. Useful for discovering commonly referenced companies, investors, or people within your team.
+Shared/saved search across entities.
+
+Same as cross-entity search with shared filter support. Returns companies and people matching the query.
 </dd>
 </dl>
 </dd>
@@ -2247,7 +2253,11 @@ await client.general.searchShared();
 <dl>
 <dd>
 
-Get people associated with any entity (company employees, fund team members, investor partners, etc.). Returns names, titles, and LinkedIn profiles for key people.
+Get people associated with an entity (company employees/leadership).
+
+Returns executives first (C-suite, VP, Director), then other employees. Results are deduplicated.
+
+Supports `limit` parameter (default: 25, max: 100).
 </dd>
 </dl>
 </dd>
@@ -2452,69 +2462,6 @@ Get recent news articles and mentions for any entity. Returns article titles, UR
 
 ```typescript
 await client.general.entityNews("openai");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**entity_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `GeneralClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">entityUpdates</a>(entity_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of data updates for any entity. Returns history of changes to the entity's profile, tracking when information was added or modified. Useful for monitoring data freshness.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.general.entityUpdates("openai");
 
 ```
 </dd>
@@ -3437,7 +3384,7 @@ await client.companies.socialAnalytics("openai.com");
 <dl>
 <dd>
 
-Coming Soon: Get predicted likelihood and timeline for company exit events (IPO or acquisition). Will return ML-based exit probability scores and estimated exit valuation ranges when implemented.
+**Coming Soon** — Coming Soon: Get predicted likelihood and timeline for company exit events (IPO or acquisition). Will return ML-based exit probability scores and estimated exit valuation ranges when implemented.
 </dd>
 </dl>
 </dd>
@@ -3488,69 +3435,6 @@ await client.companies.vcExitPredictions("openai.com");
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">updates</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to company profile data. Returns history of changes to company information with timestamps and modified fields.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.companies.updates("openai.com");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**company_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `CompaniesClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
 ## People
 <details><summary><code>client.people.<a href="/src/api/resources/people/client/Client.ts">search</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
@@ -3564,7 +3448,11 @@ await client.companies.updates("openai.com");
 <dl>
 <dd>
 
-Search for professionals by name, company, title, or location. Returns matching profiles with current position, company, and LinkedIn URL. Use this to find person entity IDs for detailed lookups.
+Search for people by name, company, title, or location.
+
+Uses Person Identify API for accurate individual matching. Pass `location` for better accuracy (e.g., "san francisco"). Falls back to Person Search for company-based queries.
+
+Returns full profile data including experience, education, and contact info.
 </dd>
 </dl>
 </dd>
@@ -3769,69 +3657,6 @@ Get complete professional history including work experience and education. Retur
 
 ```typescript
 await client.people.educationWork("linkedin.com/in/samaltman");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**person_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `PeopleClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.people.<a href="/src/api/resources/people/client/Client.ts">updates</a>(person_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to person profile data. Returns history of career moves, title changes, and profile updates with timestamps.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.people.updates("linkedin.com/in/samaltman");
 
 ```
 </dd>
@@ -4321,7 +4146,7 @@ await client.deals.stockInfo("deal_openai_0");
 <dl>
 <dd>
 
-Coming Soon: Get capitalization table showing ownership breakdown after the deal. Will return equity ownership percentages, share counts, and investor stakes when implemented.
+**Coming Soon** — Coming Soon: Get capitalization table showing ownership breakdown after the deal. Will return equity ownership percentages, share counts, and investor stakes when implemented.
 </dd>
 </dl>
 </dd>
@@ -4384,7 +4209,7 @@ await client.deals.capTable("deal_openai_0");
 <dl>
 <dd>
 
-Coming Soon: Get information about deal tranches and payment schedules for structured financing. Will return tranche amounts, dates, and conditions when implemented.
+**Coming Soon** — Coming Soon: Get information about deal tranches and payment schedules for structured financing. Will return tranche amounts, dates, and conditions when implemented.
 </dd>
 </dl>
 </dd>
@@ -4510,7 +4335,7 @@ await client.deals.debtLenders("deal_openai_0");
 <dl>
 <dd>
 
-Coming Soon: Get valuation multiples for the deal including revenue multiple, EBITDA multiple, and comparable transaction metrics. Will return detailed valuation analysis when implemented.
+**Coming Soon** — Coming Soon: Get valuation multiples for the deal including revenue multiple, EBITDA multiple, and comparable transaction metrics. Will return detailed valuation analysis when implemented.
 </dd>
 </dl>
 </dd>
@@ -4526,69 +4351,6 @@ Coming Soon: Get valuation multiples for the deal including revenue multiple, EB
 
 ```typescript
 await client.deals.multiples("deal_openai_0");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `DealsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">updates</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to deal information. Returns history of changes to deal data with timestamps and modified fields.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.deals.updates("deal_openai_0");
 
 ```
 </dd>
@@ -4751,7 +4513,7 @@ await client.investors.bio("ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16");
 </dl>
 </details>
 
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">activeInvestments</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">activeInvestments</a>(id, { ...params }) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
 
@@ -4764,6 +4526,8 @@ await client.investors.bio("ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16");
 <dd>
 
 Get current portfolio companies that the investor has active positions in. Returns company names, investment dates, and current status.
+
+Supports pagination via `page` and `page_size` query parameters. Response includes `total_in_database` for the full count across all pages.
 </dd>
 </dl>
 </dd>
@@ -4802,6 +4566,14 @@ await client.investors.activeInvestments("deal_openai_0");
 <dl>
 <dd>
 
+**request:** `Captain.InvestorsActiveInvestmentsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **requestOptions:** `InvestorsClient.RequestOptions` 
     
 </dd>
@@ -4814,7 +4586,7 @@ await client.investors.activeInvestments("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">allInvestments</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">allInvestments</a>(id, { ...params }) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
 
@@ -4827,6 +4599,8 @@ await client.investors.activeInvestments("deal_openai_0");
 <dd>
 
 Get complete investment history including current portfolio and exited positions. Returns all companies the investor has backed with investment details and outcomes.
+
+Supports pagination via `page` and `page_size` query parameters. Response includes `total_in_database` for the full count across all pages.
 </dd>
 </dl>
 </dd>
@@ -4858,6 +4632,14 @@ await client.investors.allInvestments("deal_openai_0");
 <dd>
 
 **id:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Captain.InvestorsAllInvestmentsRequest` 
     
 </dd>
 </dl>
@@ -5255,69 +5037,6 @@ await client.investors.serviceProvidersDeal("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">updates</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to investor profile data. Returns history of changes including new investments, fund raises, and team changes with timestamps.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.investors.updates("deal_openai_0");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `InvestorsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
 ## Funds
 <details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">search</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
@@ -5457,7 +5176,7 @@ await client.funds.bio("sequoia");
 <dl>
 <dd>
 
-Coming Soon: Get fund performance metrics including IRR, TVPI, DPI, and RVPI. Will return LP-level performance data when implemented with proprietary fund reporting.
+**Coming Soon** — Coming Soon: Get fund performance metrics including IRR, TVPI, DPI, and RVPI. Will return LP-level performance data when implemented with proprietary fund reporting.
 </dd>
 </dl>
 </dd>
@@ -5508,7 +5227,7 @@ await client.funds.performance("sequoia");
 </dl>
 </details>
 
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">activeInvestments</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">activeInvestments</a>(fund_id, { ...params }) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
 
@@ -5521,6 +5240,8 @@ await client.funds.performance("sequoia");
 <dd>
 
 Get current portfolio companies invested by this specific fund. Returns company names, investment amounts, and current status.
+
+Supports pagination via `page` and `page_size` query parameters. Response includes `total_in_database` for the full count across all pages.
 </dd>
 </dl>
 </dd>
@@ -5559,6 +5280,14 @@ await client.funds.activeInvestments("sequoia");
 <dl>
 <dd>
 
+**request:** `Captain.FundsActiveInvestmentsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **requestOptions:** `FundsClient.RequestOptions` 
     
 </dd>
@@ -5571,7 +5300,7 @@ await client.funds.activeInvestments("sequoia");
 </dl>
 </details>
 
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">allInvestments</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">allInvestments</a>(fund_id, { ...params }) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
 
@@ -5584,6 +5313,8 @@ await client.funds.activeInvestments("sequoia");
 <dd>
 
 Get complete investment history for this specific fund including current and exited positions. Returns all companies backed by the fund with outcomes.
+
+Supports pagination via `page` and `page_size` query parameters. Response includes `total_in_database` for the full count across all pages.
 </dd>
 </dl>
 </dd>
@@ -5622,6 +5353,14 @@ await client.funds.allInvestments("sequoia");
 <dl>
 <dd>
 
+**request:** `Captain.FundsAllInvestmentsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **requestOptions:** `FundsClient.RequestOptions` 
     
 </dd>
@@ -5646,7 +5385,7 @@ await client.funds.allInvestments("sequoia");
 <dl>
 <dd>
 
-Get limited partner commitments to the fund including LP names and commitment amounts. Returns investor base and capital structure.
+**Coming Soon** — Get limited partner commitments to the fund including LP names and commitment amounts. Returns investor base and capital structure.
 </dd>
 </dl>
 </dd>
@@ -5709,7 +5448,7 @@ await client.funds.commitments("sequoia");
 <dl>
 <dd>
 
-Coming Soon: Get fund cash flow history including capital calls and distributions. Will return quarterly cash flow statements when implemented with LP reporting data.
+**Coming Soon** — Coming Soon: Get fund cash flow history including capital calls and distributions. Will return quarterly cash flow statements when implemented with LP reporting data.
 </dd>
 </dl>
 </dd>
@@ -5772,7 +5511,7 @@ await client.funds.cashFlows("sequoia");
 <dl>
 <dd>
 
-Coming Soon: Get fund performance compared to industry benchmarks and peer funds. Will return quartile rankings and comparative metrics when implemented.
+**Coming Soon** — Coming Soon: Get fund performance compared to industry benchmarks and peer funds. Will return quartile rankings and comparative metrics when implemented.
 </dd>
 </dl>
 </dd>
@@ -5823,69 +5562,6 @@ await client.funds.benchmark("sequoia");
 </dl>
 </details>
 
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">people</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get investment team members for the fund including partners, principals, and associates. Returns names, titles, and LinkedIn profiles.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.funds.people("sequoia");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**fund_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `FundsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
 <details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">preferences</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
@@ -5898,7 +5574,7 @@ await client.funds.people("sequoia");
 <dl>
 <dd>
 
-Get investment criteria and preferences for the fund including stage focus, sector preferences, geography, and check size ranges.
+**Coming Soon** — Get investment criteria and preferences for the fund including stage focus, sector preferences, geography, and check size ranges.
 </dd>
 </dl>
 </dd>
@@ -5914,69 +5590,6 @@ Get investment criteria and preferences for the fund including stage focus, sect
 
 ```typescript
 await client.funds.preferences("sequoia");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**fund_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `FundsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">updates</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to fund profile data. Returns history of changes including new investments, exits, and team changes with timestamps.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.funds.updates("sequoia");
 
 ```
 </dd>
@@ -6151,7 +5764,7 @@ await client.limitedPartners.lpsBio("calpers");
 <dl>
 <dd>
 
-Get detailed fund commitments including specific fund names, commitment amounts, vintage years, and commitment status. Returns complete LP portfolio.
+**Coming Soon** — Get detailed fund commitments including specific fund names, commitment amounts, vintage years, and commitment status. Returns complete LP portfolio.
 </dd>
 </dl>
 </dd>
@@ -6214,7 +5827,7 @@ await client.limitedPartners.lpsCommitmentsDetailed("calpers");
 <dl>
 <dd>
 
-Get aggregated commitment statistics including total commitments by vintage year, fund type, and geography. Returns high-level allocation summary.
+**Coming Soon** — Get aggregated commitment statistics including total commitments by vintage year, fund type, and geography. Returns high-level allocation summary.
 </dd>
 </dl>
 </dd>
@@ -6277,7 +5890,7 @@ await client.limitedPartners.lpsCommitmentsAggregates("calpers");
 <dl>
 <dd>
 
-Get target allocation percentages by asset class, geography, and strategy. Returns investment policy guidelines and target portfolio mix.
+**Coming Soon** — Get target allocation percentages by asset class, geography, and strategy. Returns investment policy guidelines and target portfolio mix.
 </dd>
 </dl>
 </dd>
@@ -6340,7 +5953,7 @@ await client.limitedPartners.lpsAllocationsTarget("calpers");
 <dl>
 <dd>
 
-Get actual current allocation percentages by asset class, geography, and strategy. Returns real portfolio composition and compare to targets.
+**Coming Soon** — Get actual current allocation percentages by asset class, geography, and strategy. Returns real portfolio composition and compare to targets.
 </dd>
 </dl>
 </dd>
@@ -6403,7 +6016,7 @@ await client.limitedPartners.lpsAllocationsActual("calpers");
 <dl>
 <dd>
 
-Get commitment preferences including preferred fund sizes, vintage year focus, and investment stage preferences. Useful for GP fundraising targeting.
+**Coming Soon** — Get commitment preferences including preferred fund sizes, vintage year focus, and investment stage preferences. Useful for GP fundraising targeting.
 </dd>
 </dl>
 </dd>
@@ -6466,7 +6079,7 @@ await client.limitedPartners.lpsCommitmentPreferences("calpers");
 <dl>
 <dd>
 
-Get service providers used by the LP including consultants, custodians, and legal advisors. Returns firm names and service types.
+**Coming Soon** — Get service providers used by the LP including consultants, custodians, and legal advisors. Returns firm names and service types.
 </dd>
 </dl>
 </dd>
@@ -6482,69 +6095,6 @@ Get service providers used by the LP including consultants, custodians, and lega
 
 ```typescript
 await client.limitedPartners.lpsServiceProviders("calpers");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**lp_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `LimitedPartnersClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsUpdates</a>(lp_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to LP profile data. Returns history of changes including new commitments, policy changes, and team updates with timestamps.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.limitedPartners.lpsUpdates("calpers");
 
 ```
 </dd>
@@ -6971,7 +6521,7 @@ await client.serviceProviders.funds("wilson-sonsini");
 <dl>
 <dd>
 
-Get limited partners that have engaged this service provider. Returns LP clients with service types and relationship details.
+**Coming Soon** — Get limited partners that have engaged this service provider. Returns LP clients with service types and relationship details.
 </dd>
 </dl>
 </dd>
@@ -6987,69 +6537,6 @@ Get limited partners that have engaged this service provider. Returns LP clients
 
 ```typescript
 await client.serviceProviders.limitedPartners("wilson-sonsini");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**provider_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ServiceProvidersClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">updates</a>(provider_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to service provider profile data. Returns history of changes including new engagements, office openings, and team changes with timestamps.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.serviceProviders.updates("wilson-sonsini");
 
 ```
 </dd>
@@ -7161,7 +6648,11 @@ await client.patents.search();
 <dl>
 <dd>
 
-Get detailed patent information including abstract, claims, inventors, citations, and prosecution history. Returns comprehensive patent profile.
+Get patent details by patent number.
+
+Uses Google Patents search engine to find structured patent data including title, abstract, assignee, inventors, filing date, and publication date.
+
+Returns a direct link to the patent on Google Patents.
 </dd>
 </dl>
 </dd>
@@ -7469,7 +6960,7 @@ await client.creditAnalysis.newsDetail("abc123def456");
 <dl>
 <dd>
 
-Download attachment files associated with credit news including prospectuses, indentures, and rating reports. Returns document files.
+**Coming Soon** — Download attachment files associated with credit news including prospectuses, indentures, and rating reports. Returns document files.
 </dd>
 </dl>
 </dd>
@@ -7585,8 +7076,8 @@ await client.creditAnalysis.newsBulk({
 </dl>
 </details>
 
-## Fundamentals
-<details><summary><code>client.fundamentals.<a href="/src/api/resources/fundamentals/client/Client.ts">sandbox</a>() -> Record&lt;string, unknown&gt;</code></summary>
+## SandboxData
+<details><summary><code>client.sandboxData.<a href="/src/api/resources/sandboxData/client/Client.ts">fundamentalsSandbox</a>() -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
 
@@ -7613,7 +7104,7 @@ Get sample entities for testing and development. Returns mock company, person, i
 <dd>
 
 ```typescript
-await client.fundamentals.sandbox();
+await client.sandboxData.fundamentalsSandbox();
 
 ```
 </dd>
@@ -7629,7 +7120,7 @@ await client.fundamentals.sandbox();
 <dl>
 <dd>
 
-**requestOptions:** `FundamentalsClient.RequestOptions` 
+**requestOptions:** `SandboxDataClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -7641,7 +7132,7 @@ await client.fundamentals.sandbox();
 </dl>
 </details>
 
-<details><summary><code>client.fundamentals.<a href="/src/api/resources/fundamentals/client/Client.ts">lookupTables</a>() -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.sandboxData.<a href="/src/api/resources/sandboxData/client/Client.ts">fundamentalsLookupTables</a>() -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
 
@@ -7668,7 +7159,7 @@ Get available reference lookup tables including industry codes, country codes, a
 <dd>
 
 ```typescript
-await client.fundamentals.lookupTables();
+await client.sandboxData.fundamentalsLookupTables();
 
 ```
 </dd>
@@ -7684,7 +7175,7 @@ await client.fundamentals.lookupTables();
 <dl>
 <dd>
 
-**requestOptions:** `FundamentalsClient.RequestOptions` 
+**requestOptions:** `SandboxDataClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -7696,7 +7187,7 @@ await client.fundamentals.lookupTables();
 </dl>
 </details>
 
-<details><summary><code>client.fundamentals.<a href="/src/api/resources/fundamentals/client/Client.ts">lookupTableValues</a>(tableId) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.sandboxData.<a href="/src/api/resources/sandboxData/client/Client.ts">fundamentalsLookupTableValues</a>(tableId) -> Record&lt;string, unknown&gt;</code></summary>
 <dl>
 <dd>
 
@@ -7723,7 +7214,7 @@ Get values from a specific lookup table. Returns table data with codes, descript
 <dd>
 
 ```typescript
-await client.fundamentals.lookupTableValues("sectors");
+await client.sandboxData.fundamentalsLookupTableValues("sectors");
 
 ```
 </dd>
@@ -7747,7 +7238,7 @@ await client.fundamentals.lookupTableValues("sectors");
 <dl>
 <dd>
 
-**requestOptions:** `FundamentalsClient.RequestOptions` 
+**requestOptions:** `SandboxDataClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -7758,3 +7249,4 @@ await client.fundamentals.lookupTableValues("sectors");
 </dd>
 </dl>
 </details>
+

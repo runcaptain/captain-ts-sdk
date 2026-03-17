@@ -30,6 +30,7 @@ describe("CompaniesClient", () => {
             total_count: 1,
             limit: 10,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/search")
@@ -67,6 +68,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/search")
@@ -108,6 +110,7 @@ describe("CompaniesClient", () => {
             },
             cached_at: "2024-10-15T14:30:00Z",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/019cb8ac-adee-749e-a75e-a1c236f20f72/bio")
@@ -152,6 +155,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/bio")
@@ -175,6 +179,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/bio")
@@ -223,6 +228,7 @@ describe("CompaniesClient", () => {
                 },
             ],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/industries")
@@ -270,6 +276,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/industries")
@@ -293,6 +300,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/industries")
@@ -325,6 +333,7 @@ describe("CompaniesClient", () => {
             filing_date: null,
             source: "public_filings",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/ody_co_sample_msft/financials")
@@ -356,6 +365,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financials")
@@ -379,6 +389,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financials")
@@ -411,6 +422,7 @@ describe("CompaniesClient", () => {
             filing_date: null,
             source: "public_filings",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/financials/recent")
@@ -442,6 +454,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financials/recent")
@@ -465,6 +478,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financials/recent")
@@ -510,6 +524,7 @@ describe("CompaniesClient", () => {
                 },
             ],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/financing/recent")
@@ -554,6 +569,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financing/recent")
@@ -577,6 +593,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financing/recent")
@@ -600,6 +617,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financing/recent")
@@ -646,6 +664,7 @@ describe("CompaniesClient", () => {
             ],
             total_count: 3,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/active-investors")
@@ -691,6 +710,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/active-investors")
@@ -714,6 +734,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/active-investors")
@@ -752,6 +773,7 @@ describe("CompaniesClient", () => {
             ],
             total_count: 5,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/all-investors")
@@ -809,6 +831,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/all-investors")
@@ -832,6 +855,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/all-investors")
@@ -870,6 +894,7 @@ describe("CompaniesClient", () => {
             total_count: 1,
             data_sources: ["crunchbase"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/deals")
@@ -907,6 +932,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/deals")
@@ -930,6 +956,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/deals")
@@ -960,6 +987,7 @@ describe("CompaniesClient", () => {
             ],
             total: 2,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/service-providers")
@@ -995,6 +1023,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers")
@@ -1018,6 +1047,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers")
@@ -1041,6 +1071,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers")
@@ -1068,6 +1099,7 @@ describe("CompaniesClient", () => {
             service_providers: [{ name: "Latham & Watkins", type: "deal_advisor", deal_type: "Series E" }],
             total: 1,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/service-providers/deal")
@@ -1100,6 +1132,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers/deal")
@@ -1123,6 +1156,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers/deal")
@@ -1146,6 +1180,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers/deal")
@@ -1178,6 +1213,7 @@ describe("CompaniesClient", () => {
                 currency: "USD",
             },
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/debt-financing/recent")
@@ -1209,6 +1245,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/debt-financing/recent")
@@ -1232,6 +1269,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/debt-financing/recent")
@@ -1255,6 +1293,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/debt-financing/recent")
@@ -1285,6 +1324,7 @@ describe("CompaniesClient", () => {
                 { name: "Cohere", website: "https://cohere.com", similarity_score: null },
             ],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/similar")
@@ -1326,6 +1366,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/similar")
@@ -1349,6 +1390,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/similar")
@@ -1372,6 +1414,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/similar")
@@ -1401,6 +1444,7 @@ describe("CompaniesClient", () => {
             twitter_followers: 4200000,
             facebook_likes: null,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/social-analytics")
@@ -1429,6 +1473,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/social-analytics")
@@ -1452,6 +1497,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/social-analytics")
@@ -1475,6 +1521,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/vc-exit-predictions")
@@ -1499,6 +1546,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/vc-exit-predictions")
@@ -1522,6 +1570,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/vc-exit-predictions")
@@ -1545,6 +1594,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/vc-exit-predictions")
@@ -1556,88 +1606,5 @@ describe("CompaniesClient", () => {
         await expect(async () => {
             return await client.companies.vcExitPredictions("company_id");
         }).rejects.toThrow(Captain.NotImplementedError);
-    });
-
-    test("updates (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            updates: [
-                { timestamp: "2024-10-15T14:30:00Z", field: "employee_count", old_value: "3700", new_value: "6593" },
-            ],
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/openai.com/updates")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.companies.updates("openai.com");
-        expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            updates: [
-                {
-                    timestamp: "2024-10-15T14:30:00Z",
-                    field: "employee_count",
-                    old_value: "3700",
-                    new_value: "6593",
-                },
-            ],
-        });
-    });
-
-    test("updates (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/company_id/updates")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.companies.updates("company_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("updates (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/company_id/updates")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.companies.updates("company_id");
-        }).rejects.toThrow(Captain.NotFoundError);
     });
 });

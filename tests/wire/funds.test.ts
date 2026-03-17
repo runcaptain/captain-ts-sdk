@@ -29,6 +29,7 @@ describe("FundsClient", () => {
             total: 1,
             limit: 10,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/search")
@@ -69,6 +70,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/search")
@@ -105,6 +107,7 @@ describe("FundsClient", () => {
             },
             source: "enrichment",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/sequoia/bio")
@@ -140,6 +143,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/bio")
@@ -163,6 +167,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/bio")
@@ -186,6 +191,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/sequoia/performance")
@@ -210,6 +216,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/performance")
@@ -233,6 +240,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/performance")
@@ -256,6 +264,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/performance")
@@ -299,6 +308,7 @@ describe("FundsClient", () => {
             total: 2,
             limit: 25,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/sequoia/active-investments")
@@ -341,6 +351,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/active-investments")
@@ -364,6 +375,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/active-investments")
@@ -411,6 +423,7 @@ describe("FundsClient", () => {
             total: 2,
             limit: 25,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/sequoia/all-investments")
@@ -457,6 +470,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/all-investments")
@@ -480,6 +494,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/all-investments")
@@ -503,6 +518,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/sequoia/commitments")
@@ -527,6 +543,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/commitments")
@@ -550,6 +567,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/commitments")
@@ -573,6 +591,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/commitments")
@@ -596,6 +615,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/sequoia/cash-flows")
@@ -620,6 +640,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/cash-flows")
@@ -643,6 +664,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/cash-flows")
@@ -666,6 +688,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/cash-flows")
@@ -689,6 +712,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/sequoia/benchmark")
@@ -713,6 +737,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/benchmark")
@@ -736,6 +761,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/benchmark")
@@ -759,6 +785,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/benchmark")
@@ -772,110 +799,6 @@ describe("FundsClient", () => {
         }).rejects.toThrow(Captain.NotImplementedError);
     });
 
-    test("people (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "ody_fd_019cb8ac-h890-749e-a75e-i8j991k75e27",
-            people: [
-                {
-                    full_name: "Alfred Lin",
-                    job_title: "Partner",
-                    linkedin_url: "https://linkedin.com/in/alfredlin",
-                    job_company_name: "Sequoia Capital",
-                },
-                {
-                    full_name: "Roelof Botha",
-                    job_title: "Managing Partner",
-                    linkedin_url: "https://linkedin.com/in/roelofbotha",
-                    job_company_name: "Sequoia Capital",
-                },
-            ],
-            total: 2,
-            limit: 25,
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/funds/sequoia/people")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.funds.people("sequoia");
-        expect(response).toEqual({
-            entity_id: "ody_fd_019cb8ac-h890-749e-a75e-i8j991k75e27",
-            people: [
-                {
-                    full_name: "Alfred Lin",
-                    job_title: "Partner",
-                    linkedin_url: "https://linkedin.com/in/alfredlin",
-                    job_company_name: "Sequoia Capital",
-                },
-                {
-                    full_name: "Roelof Botha",
-                    job_title: "Managing Partner",
-                    linkedin_url: "https://linkedin.com/in/roelofbotha",
-                    job_company_name: "Sequoia Capital",
-                },
-            ],
-            total: 2,
-            limit: 25,
-        });
-    });
-
-    test("people (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/funds/fund_id/people")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.funds.people("fund_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("people (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/funds/fund_id/people")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.funds.people("fund_id");
-        }).rejects.toThrow(Captain.NotFoundError);
-    });
-
     test("preferences (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
@@ -886,6 +809,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { message: "Success" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/sequoia/preferences")
@@ -910,6 +834,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/preferences")
@@ -933,6 +858,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/preferences")
@@ -956,6 +882,7 @@ describe("FundsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/funds/fund_id/preferences")
@@ -967,83 +894,5 @@ describe("FundsClient", () => {
         await expect(async () => {
             return await client.funds.preferences("fund_id");
         }).rejects.toThrow(Captain.NotImplementedError);
-    });
-
-    test("updates (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "ody_fd_019cb8ac-h890-749e-a75e-i8j991k75e27",
-            updates: [],
-            total: 0,
-            note: "Update tracking not yet implemented",
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/funds/sequoia/updates")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.funds.updates("sequoia");
-        expect(response).toEqual({
-            entity_id: "ody_fd_019cb8ac-h890-749e-a75e-i8j991k75e27",
-            updates: [],
-            total: 0,
-            note: "Update tracking not yet implemented",
-        });
-    });
-
-    test("updates (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/funds/fund_id/updates")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.funds.updates("fund_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("updates (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/funds/fund_id/updates")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.funds.updates("fund_id");
-        }).rejects.toThrow(Captain.NotFoundError);
     });
 });
