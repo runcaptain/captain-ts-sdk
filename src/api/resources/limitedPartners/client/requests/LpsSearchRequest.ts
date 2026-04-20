@@ -2,9 +2,16 @@
 
 /**
  * @example
- *     {}
+ *     {
+ *         q: "CalPERS",
+ *         limit: 10
+ *     }
  */
 export interface LpsSearchRequest {
-    /** Maximum results */
+    /** LP name or keyword (e.g., 'CalPERS') */
+    q: string;
+    /** Filter by LP type (e.g., 'pension_fund', 'endowment', 'family_office', 'sovereign_wealth', 'insurance') */
+    lp_type?: string;
+    /** Maximum number of results to return (1-100, default: 10) */
     limit?: number;
 }

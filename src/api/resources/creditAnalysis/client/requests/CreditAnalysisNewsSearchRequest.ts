@@ -2,13 +2,22 @@
 
 /**
  * @example
- *     {}
+ *     {
+ *         q: "Ares Capital",
+ *         limit: 10
+ *     }
  */
 export interface CreditAnalysisNewsSearchRequest {
+    /** Search query for credit news (e.g., 'Tesla bond issuance') */
+    q: string;
+    /** Filter by news category (e.g., 'bond_issuance', 'rating_change', 'default', 'restructuring') */
+    category?: string;
+    /** Filter by region (e.g., 'north_america', 'europe', 'asia') */
+    regions?: string;
     /** Start date (YYYY-MM-DD) */
     start_date?: string;
     /** End date (YYYY-MM-DD) */
     end_date?: string;
-    /** Maximum results */
+    /** Maximum number of results to return (1-100, default: 20) */
     limit?: number;
 }

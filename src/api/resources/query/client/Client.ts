@@ -60,147 +60,49 @@ export class QueryClient {
      * ### Notes
      *
      * - The agent may perform multiple searches per query. Each search produces a `tool.start` / `tool.end` pair.
-     * - Text chunks are interleaved between tool events â€” text arrives after the agent has gathered results from a search.
-     * - Connect with `Accept: text/event-stream` and set a generous timeout (120s+) for long responses.
-     */
-    public collectionV2Stream(
-        collection_name: string,
-        request: Captain.QueryCollectionV2StreamRequest,
-        requestOptions?: QueryClient.RequestOptions,
-    ): core.HttpResponsePromise<core.Stream<Captain.QueryStreamEvent>> {
-        return core.HttpResponsePromise.fromPromise(
-            this.__collectionV2Stream(collection_name, request, requestOptions),
-        );
-    }
-
-    private async __collectionV2Stream(
-        collection_name: string,
-        request: Captain.QueryCollectionV2StreamRequest,
-        requestOptions?: QueryClient.RequestOptions,
-    ): Promise<core.WithRawResponse<core.Stream<Captain.QueryStreamEvent>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)<ReadableStream>({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/collections/${core.url.encodePathParam(collection_name)}/query`,
-            ),
-            method: "POST",
-            headers: _headers,
-            contentType: "application/json",
-            queryParameters: requestOptions?.queryParams,
-            requestType: "json",
-            body: { ...request, stream: true },
-            responseType: "sse",
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return {
-                data: new core.Stream({
-                    stream: _response.body,
-                    parse: (data) => data as any,
-                    signal: requestOptions?.abortSignal,
-                    eventShape: {
-                        type: "sse",
-                    },
-                }),
-                rawResponse: _response.rawResponse,
-            };
-        }
-
-        if (_response.error.reason === "status-code") {
-            throw new errors.CaptainError({
-                statusCode: _response.error.statusCode,
-                body: _response.error.body,
-                rawResponse: _response.rawResponse,
-            });
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "POST",
-            "/v2/collections/{collection_name}/query",
-        );
-    }
-
-    /**
-     * Execute a natural language query against a collection.
-     *
-     * When `inference=true`, returns an AI-generated response with relevant documents.
-     * When `inference=false`, returns raw search results with content and metadata.
-     *
-     * ## Streaming (SSE)
-     *
-     * When `stream: true` and `inference: true`, the response is a Server-Sent Events stream. Every `data:` field is a JSON object with a `type` discriminator.
-     *
-     * ### SSE Event Types
-     *
-     * | `type` value | Schema | Description |
-     * |---|---|---|
-     * | `text.delta` | `QueryStreamTextEvent` | Incremental text chunk of the AI response. |
-     * | `tool.start` | `QueryStreamToolStartEvent` | The agent is performing a knowledge-base search. |
-     * | `tool.end` | `QueryStreamToolEndEvent` | A tool call completed. `tool_call_id` correlates with the preceding `tool.start`. |
-     * | `stream_complete` | `QueryStreamCompleteEvent` | Stream finished successfully. Close the connection. |
-     * | `stream_error` | `QueryStreamErrorEvent` | An error occurred. Close the connection. |
-     *
-     * ### Example SSE Stream
-     *
-     * ```
-     * data: {"type":"tool.start","seq":1,"run_id":"run_abc","tool_call_id":"tc_1","name":"searchKnowledgeBase","args":{"query":"revenue projections Q4"}}
-     *
-     * data: {"type":"tool.end","seq":2,"run_id":"run_abc","tool_call_id":"tc_1","name":"searchKnowledgeBase","ok":true,"result_summary":{"resultCount":12}}
-     *
-     * data: {"type":"text.delta","seq":3,"run_id":"run_abc","data":"Based on the documents"}
-     * data: {"type":"text.delta","seq":4,"run_id":"run_abc","data":" provided, the revenue"}
-     * data: {"type":"text.delta","seq":5,"run_id":"run_abc","data":" projections for Q4 show"}
-     * data: {"type":"text.delta","seq":6,"run_id":"run_abc","data":" a 15% increase over Q3."}
-     *
-     * data: {"type":"stream_complete","metadata":{"totalResults":12,"totalSearches":1},"stats":{"totalTokens":150}}
-     * ```
-     *
-     * ### Notes
-     *
-     * - The agent may perform multiple searches per query. Each search produces a `tool.start` / `tool.end` pair.
-     * - Text chunks are interleaved between tool events â€” text arrives after the agent has gathered results from a search.
+     * - Text chunks are interleaved between tool events  -  text arrives after the agent has gathered results from a search.
      * - Connect with `Accept: text/event-stream` and set a generous timeout (120s+) for long responses.
      *
-     * @param {string} collection_name
-     * @param {Captain.QueryCollectionV2Request} request
+     * ## Bounding Box Data
+     *
+     * Set `include_bbox: true` (inference=false only) to receive element-level layout coordinates for each search result. Each result will include a `layout` object with normalized bounding box blocks for PDF and DOCX files.
+     *
+     * Each block contains:
+     * - `type`: element type (text, title, section_header, list_item, table, figure, key_value, header, footer)
+     * - `content`: the text content
+     * - `page`: page number
+     * - `bbox`: normalized 0-1 coordinates `{ top, left, width, height }` relative to page dimensions
+     * - `confidence`: extraction confidence (high/low) when available
+     * - `image_url`: presigned URL for figure/chart images when available
+     *
+     * Files without OCR data (TXT, CSV, images) will have `layout: null`.
+     *
+     * @param {string} collection_name - Name of the collection to query
+     * @param {Captain.QueryRequestV2} request
      * @param {QueryClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @example
      *     await client.query.collectionV2("my_documents", {
      *         query: "What are the key terms in the contract?",
-     *         inference: false,
+     *         inference: true,
+     *         stream: true,
      *         rerank: true,
-     *         top_k: 10
+     *         top_k: 10,
+     *         include_bbox: false
      *     })
      *
      * @example
      *     await client.query.collectionV2("my_documents", {
      *         query: "What are the key terms in the contract?",
      *         inference: true,
+     *         stream: true,
      *         rerank: true,
-     *         top_k: 10
+     *         search_results: true
      *     })
      */
     public collectionV2(
         collection_name: string,
-        request: Captain.QueryCollectionV2Request,
+        request: Captain.QueryRequestV2,
         requestOptions?: QueryClient.RequestOptions,
     ): core.HttpResponsePromise<Captain.QueryResponseV2> {
         return core.HttpResponsePromise.fromPromise(this.__collectionV2(collection_name, request, requestOptions));
@@ -208,14 +110,16 @@ export class QueryClient {
 
     private async __collectionV2(
         collection_name: string,
-        request: Captain.QueryCollectionV2Request,
+        request: Captain.QueryRequestV2,
         requestOptions?: QueryClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.QueryResponseV2>> {
+        const { "Idempotency-Key": idempotencyKey, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
             this._options?.headers,
             mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
                 "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
             }),
             requestOptions?.headers,
@@ -232,7 +136,7 @@ export class QueryClient {
             contentType: "application/json",
             queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: { ...request, stream: false },
+            body: _body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

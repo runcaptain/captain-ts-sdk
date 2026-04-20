@@ -5,7 +5,6 @@ import { CompaniesClient } from "./api/resources/companies/client/Client.js";
 import { CreditAnalysisClient } from "./api/resources/creditAnalysis/client/Client.js";
 import { DatasetsClient } from "./api/resources/datasets/client/Client.js";
 import { DealsClient } from "./api/resources/deals/client/Client.js";
-import { FundamentalsClient } from "./api/resources/fundamentals/client/Client.js";
 import { FundsClient } from "./api/resources/funds/client/Client.js";
 import { GeneralClient } from "./api/resources/general/client/Client.js";
 import { IndexingClient } from "./api/resources/indexing/client/Client.js";
@@ -15,9 +14,11 @@ import { LimitedPartnersClient } from "./api/resources/limitedPartners/client/Cl
 import { PatentsClient } from "./api/resources/patents/client/Client.js";
 import { PeopleClient } from "./api/resources/people/client/Client.js";
 import { QueryClient } from "./api/resources/query/client/Client.js";
+import { SandboxDataClient } from "./api/resources/sandboxData/client/Client.js";
 import { ServiceProvidersClient } from "./api/resources/serviceProviders/client/Client.js";
 import type { BaseClientOptions, BaseRequestOptions } from "./BaseClient.js";
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "./BaseClient.js";
+import * as core from "./core/index.js";
 
 export declare namespace CaptainClient {
     export type Options = BaseClientOptions;
@@ -42,7 +43,7 @@ export class CaptainClient {
     protected _serviceProviders: ServiceProvidersClient | undefined;
     protected _patents: PatentsClient | undefined;
     protected _creditAnalysis: CreditAnalysisClient | undefined;
-    protected _fundamentals: FundamentalsClient | undefined;
+    protected _sandboxData: SandboxDataClient | undefined;
 
     constructor(options: CaptainClient.Options) {
         this._options = normalizeClientOptionsWithAuth(options);
@@ -108,7 +109,39 @@ export class CaptainClient {
         return (this._creditAnalysis ??= new CreditAnalysisClient(this._options));
     }
 
-    public get fundamentals(): FundamentalsClient {
-        return (this._fundamentals ??= new FundamentalsClient(this._options));
+    public get sandboxData(): SandboxDataClient {
+        return (this._sandboxData ??= new SandboxDataClient(this._options));
+    }
+
+    /**
+     * Make a passthrough request using the SDK's configured auth, retry, logging, etc.
+     * This is useful for making requests to endpoints not yet supported in the SDK.
+     * The input can be a URL string, URL object, or Request object. Relative paths are resolved against the configured base URL.
+     *
+     * @param {Request | string | URL} input - The URL, path, or Request object.
+     * @param {RequestInit} init - Standard fetch RequestInit options.
+     * @param {core.PassthroughRequest.RequestOptions} requestOptions - Per-request overrides (timeout, retries, headers, abort signal).
+     * @returns {Promise<Response>} A standard Response object.
+     */
+    public async fetch(
+        input: Request | string | URL,
+        init?: RequestInit,
+        requestOptions?: core.PassthroughRequest.RequestOptions,
+    ): Promise<Response> {
+        return core.makePassthroughRequest(
+            input,
+            init,
+            {
+                environment: this._options.environment,
+                baseUrl: this._options.baseUrl,
+                headers: this._options.headers,
+                timeoutInSeconds: this._options.timeoutInSeconds,
+                maxRetries: this._options.maxRetries,
+                fetch: this._options.fetch,
+                logging: this._options.logging,
+                getAuthHeaders: async () => (await this._options.authProvider.getAuthRequest()).headers,
+            },
+            requestOptions,
+        );
     }
 }

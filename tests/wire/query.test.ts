@@ -4,35 +4,6 @@ import { CaptainClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
 describe("QueryClient", () => {
-    test("collectionV2Stream", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { query: "query", stream: true };
-        const rawResponseBody = 'event: \ndata: {"seq":1,"run_id":"run_id","data":"data","type":"text.delta"}\n\n';
-        server
-            .mockEndpoint()
-            .post("/v2/collections/collection_name/query")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .sseBody(rawResponseBody)
-            .build();
-
-        const response = await client.query.collectionV2Stream("collection_name", {
-            query: "query",
-        });
-        const events: unknown[] = [];
-        for await (const event of response) {
-            events.push(event);
-        }
-        expect(events).toEqual([{ type: "text.delta", seq: 1, run_id: "run_id", data: "data" }]);
-    });
-
     test("collectionV2 (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
@@ -43,9 +14,11 @@ describe("QueryClient", () => {
         });
         const rawRequestBody = {
             query: "What are the key terms in the contract?",
-            inference: false,
+            inference: true,
+            stream: true,
             rerank: true,
             top_k: 10,
+            include_bbox: false,
         };
         const rawResponseBody = {
             success: true,
@@ -57,6 +30,7 @@ describe("QueryClient", () => {
                         "The contract shall commence on the Effective Date and continue for a period of twelve (12) months. Either party may terminate this Agreement with thirty (30) days written notice. The Contractor shall be compensated at the agreed-upon rate for all work completed prior to termination.",
                     document_id: "doc_abc123",
                     filename: "contract.pdf",
+                    uri: "s3://my-company-docs/contracts/contract.pdf",
                     chunk_index: 3,
                     page_start: 2,
                     page_end: 2,
@@ -69,6 +43,7 @@ describe("QueryClient", () => {
                         "Confidentiality obligations shall survive termination of this Agreement for a period of two (2) years. Neither party shall disclose proprietary information without prior written consent.",
                     document_id: "doc_abc123",
                     filename: "contract.pdf",
+                    uri: "s3://my-company-docs/contracts/contract.pdf",
                     chunk_index: 7,
                     page_start: 4,
                     page_end: 4,
@@ -82,7 +57,10 @@ describe("QueryClient", () => {
             tokens_used: { search: 28 },
             execution_time_ms: 245,
             token_balance: { credit_limit: 1000000, total_used: 15234, remaining: 984766, unlimited: false },
+            response:
+                "Based on the contract, the key terms include payment schedules, termination clauses, confidentiality obligations, and liability limitations.",
         };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/query")
@@ -94,9 +72,11 @@ describe("QueryClient", () => {
 
         const response = await client.query.collectionV2("my_documents", {
             query: "What are the key terms in the contract?",
-            inference: false,
+            inference: true,
+            stream: true,
             rerank: true,
             top_k: 10,
+            include_bbox: false,
         });
         expect(response).toEqual({
             success: true,
@@ -108,6 +88,7 @@ describe("QueryClient", () => {
                         "The contract shall commence on the Effective Date and continue for a period of twelve (12) months. Either party may terminate this Agreement with thirty (30) days written notice. The Contractor shall be compensated at the agreed-upon rate for all work completed prior to termination.",
                     document_id: "doc_abc123",
                     filename: "contract.pdf",
+                    uri: "s3://my-company-docs/contracts/contract.pdf",
                     chunk_index: 3,
                     page_start: 2,
                     page_end: 2,
@@ -120,6 +101,7 @@ describe("QueryClient", () => {
                         "Confidentiality obligations shall survive termination of this Agreement for a period of two (2) years. Neither party shall disclose proprietary information without prior written consent.",
                     document_id: "doc_abc123",
                     filename: "contract.pdf",
+                    uri: "s3://my-company-docs/contracts/contract.pdf",
                     chunk_index: 7,
                     page_start: 4,
                     page_end: 4,
@@ -140,6 +122,8 @@ describe("QueryClient", () => {
                 remaining: 984766,
                 unlimited: false,
             },
+            response:
+                "Based on the contract, the key terms include payment schedules, termination clauses, confidentiality obligations, and liability limitations.",
         });
     });
 
@@ -154,15 +138,34 @@ describe("QueryClient", () => {
         const rawRequestBody = {
             query: "What are the key terms in the contract?",
             inference: true,
+            stream: true,
             rerank: true,
-            top_k: 10,
+            search_results: true,
         };
         const rawResponseBody = {
-            response: "Based on the contract, the key terms include...",
-            relevant_documents: [{ relevancy_score: 0.92, document_id: "doc_abc123", filename: "contract.pdf" }],
-            query: "What are the key terms in the contract?",
             success: true,
+            inference: true,
+            summary:
+                "Based on the contract, the key terms include payment schedules, termination clauses, and confidentiality obligations.",
+            response:
+                "Based on the contract, the key terms include payment schedules, termination clauses, and confidentiality obligations.",
+            search_results: [
+                {
+                    score: 0.92,
+                    content:
+                        "The contract shall commence on the Effective Date and continue for a period of twelve (12) months...",
+                    document_id: "doc_abc123",
+                    filename: "contract.pdf",
+                    uri: "s3://my-company-docs/contracts/contract.pdf",
+                    chunk_index: 3,
+                    page_start: 2,
+                    page_end: 2,
+                },
+            ],
+            total_results: 1,
+            query: "What are the key terms in the contract?",
         };
+
         server
             .mockEndpoint()
             .post("/v2/collections/my_documents/query")
@@ -175,20 +178,32 @@ describe("QueryClient", () => {
         const response = await client.query.collectionV2("my_documents", {
             query: "What are the key terms in the contract?",
             inference: true,
+            stream: true,
             rerank: true,
-            top_k: 10,
+            search_results: true,
         });
         expect(response).toEqual({
-            response: "Based on the contract, the key terms include...",
-            relevant_documents: [
+            success: true,
+            inference: true,
+            summary:
+                "Based on the contract, the key terms include payment schedules, termination clauses, and confidentiality obligations.",
+            response:
+                "Based on the contract, the key terms include payment schedules, termination clauses, and confidentiality obligations.",
+            search_results: [
                 {
-                    relevancy_score: 0.92,
+                    score: 0.92,
+                    content:
+                        "The contract shall commence on the Effective Date and continue for a period of twelve (12) months...",
                     document_id: "doc_abc123",
                     filename: "contract.pdf",
+                    uri: "s3://my-company-docs/contracts/contract.pdf",
+                    chunk_index: 3,
+                    page_start: 2,
+                    page_end: 2,
                 },
             ],
+            total_results: 1,
             query: "What are the key terms in the contract?",
-            success: true,
         });
     });
 });

@@ -1,11 +1,12 @@
 {
-    "cliVersion": "4.13.0",
+    "cliVersion": "4.78.0",
     "generatorName": "fernapi/fern-typescript-sdk",
-    "generatorVersion": "3.51.1",
+    "generatorVersion": "3.57.0",
     "generatorConfig": {
         "namespaceExport": "Captain",
         "outputSourceFiles": true,
         "allowCustomFetcher": true
     },
-    "sdkVersion": "0.1.1"
+    "originGitCommit": "773c74e2dd953382ea51bbcc2300f803128e5de5",
+    "sdkVersion": "0.1.2"
 }

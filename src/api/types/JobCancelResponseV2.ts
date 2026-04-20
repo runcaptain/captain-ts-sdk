@@ -5,4 +5,6 @@ export interface JobCancelResponseV2 {
     status: string;
     message: string;
     cancelled_at?: string | undefined;
+    /** True if background data cleanup (RDS + Turbopuffer) was started */
+    cleanup_initiated?: boolean | undefined;
 }

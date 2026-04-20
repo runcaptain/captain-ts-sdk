@@ -23,7 +23,18 @@ export class PeopleClient {
     }
 
     /**
-     * Search for professionals by name, company, title, or location. Returns matching profiles with current position, company, and LinkedIn URL. Use this to find person entity IDs for detailed lookups.
+     * Search for people by name, company, title, or natural language query. Returns LinkedIn profiles with rich metadata including professional headline, location, bio excerpt, follower count, and school.
+     *
+     * Use the returned `entity_id` with `/bio`, `/contact`, or `/education-work` to get full enrichment data.
+     *
+     * **Pagination:** Use `offset` and `limit` to page through results. Check `has_more` in the response to determine if more pages are available.
+     *
+     * **Large result sets:** Supports up to 500 results per request. For requests exceeding 100 results, the API automatically expands the search with query variations to discover more profiles, then deduplicates by LinkedIn URL.
+     *
+     * **Examples:**
+     * - `?q=engineers at Anthropic in San Francisco&limit=20`
+     * - `?q=Sam Altman&limit=1`
+     * - `?q=senior data scientists&company=Stripe&location=New York&limit=50&offset=0`
      *
      * @param {Captain.PeopleSearchRequest} request
      * @param {PeopleClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -31,24 +42,40 @@ export class PeopleClient {
      * @throws {@link Captain.UnauthorizedError}
      *
      * @example
-     *     await client.people.search()
+     *     await client.people.search({
+     *         q: "engineers at Anthropic in San Francisco",
+     *         limit: 5,
+     *         offset: 0
+     *     })
+     *
+     * @example
+     *     await client.people.search({
+     *         q: "senior data scientists",
+     *         company: "fintech",
+     *         location: "New York",
+     *         limit: 10,
+     *         offset: 0
+     *     })
      */
     public search(
-        request: Captain.PeopleSearchRequest = {},
+        request: Captain.PeopleSearchRequest,
         requestOptions?: PeopleClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.PeopleSearchResponse> {
         return core.HttpResponsePromise.fromPromise(this.__search(request, requestOptions));
     }
 
     private async __search(
-        request: Captain.PeopleSearchRequest = {},
+        request: Captain.PeopleSearchRequest,
         requestOptions?: PeopleClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const { title, location, limit } = request;
+    ): Promise<core.WithRawResponse<Captain.PeopleSearchResponse>> {
+        const { q, company, title, location, limit, offset } = request;
         const _queryParams: Record<string, unknown> = {
+            q,
+            company,
             title,
             location,
             limit,
+            offset,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -76,7 +103,7 @@ export class PeopleClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.PeopleSearchResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -101,28 +128,28 @@ export class PeopleClient {
     }
 
     /**
-     * Get comprehensive person profile including headline, summary, current company, location, and social profiles. This is the primary endpoint for person overview data.
+     * Get complete person profile including bio, contact information (emails, phones, social profiles), work history (all positions with companies, titles, dates), and education (schools, degrees, fields of study). One API call returns everything. Use the entity_id from /people/search results.
      *
-     * @param {string} person_id
+     * @param {string} person_id - Person entity ID
      * @param {PeopleClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
      * @throws {@link Captain.NotFoundError}
      *
      * @example
-     *     await client.people.bio("ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05")
+     *     await client.people.bio("019d886b-c9e6-745a-b91f-d7ece19a914c")
      */
     public bio(
         person_id: string,
         requestOptions?: PeopleClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.PeopleBioResponse> {
         return core.HttpResponsePromise.fromPromise(this.__bio(person_id, requestOptions));
     }
 
     private async __bio(
         person_id: string,
         requestOptions?: PeopleClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.PeopleBioResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -149,7 +176,7 @@ export class PeopleClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.PeopleBioResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -172,231 +199,6 @@ export class PeopleClient {
             _response.rawResponse,
             "GET",
             "/v2/datasets/odyssey/people/{person_id}/bio",
-        );
-    }
-
-    /**
-     * Get contact information including email addresses, phone numbers, and social media profiles. Returns verified contact details for outreach.
-     *
-     * @param {string} person_id
-     * @param {PeopleClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.people.contact("linkedin.com/in/samaltman")
-     */
-    public contact(
-        person_id: string,
-        requestOptions?: PeopleClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__contact(person_id, requestOptions));
-    }
-
-    private async __contact(
-        person_id: string,
-        requestOptions?: PeopleClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/people/${core.url.encodePathParam(person_id)}/contact`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/people/{person_id}/contact",
-        );
-    }
-
-    /**
-     * Get complete professional history including work experience and education. Returns job positions with companies, titles, dates, and degree information with schools and majors.
-     *
-     * @param {string} person_id
-     * @param {PeopleClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.people.educationWork("linkedin.com/in/samaltman")
-     */
-    public educationWork(
-        person_id: string,
-        requestOptions?: PeopleClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__educationWork(person_id, requestOptions));
-    }
-
-    private async __educationWork(
-        person_id: string,
-        requestOptions?: PeopleClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/people/${core.url.encodePathParam(person_id)}/education-work`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/people/{person_id}/education-work",
-        );
-    }
-
-    /**
-     * Get changelog of updates to person profile data. Returns history of career moves, title changes, and profile updates with timestamps.
-     *
-     * @param {string} person_id
-     * @param {PeopleClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.people.updates("linkedin.com/in/samaltman")
-     */
-    public updates(
-        person_id: string,
-        requestOptions?: PeopleClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__updates(person_id, requestOptions));
-    }
-
-    private async __updates(
-        person_id: string,
-        requestOptions?: PeopleClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/people/${core.url.encodePathParam(person_id)}/updates`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/people/{person_id}/updates",
         );
     }
 }

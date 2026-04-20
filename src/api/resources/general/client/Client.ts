@@ -23,7 +23,11 @@ export class GeneralClient {
     }
 
     /**
-     * Search across all entity types (companies, people, investors, funds, deals, etc.) in a unified query. Returns matching entities with their type and basic information. Use this for broad discovery before drilling into specific entity types.
+     * Cross-entity search across companies and people.
+     *
+     * Returns the company match first, then executives (C-suite) at that company, then other employees.
+     *
+     * Supports `limit` parameter to control results count (default: 25, max: 100).
      *
      * @param {Captain.GeneralSearchRequest} request
      * @param {GeneralClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -31,21 +35,26 @@ export class GeneralClient {
      * @throws {@link Captain.UnauthorizedError}
      *
      * @example
-     *     await client.general.search()
+     *     await client.general.search({
+     *         q: "AI safety researchers at OpenAI",
+     *         limit: 10
+     *     })
      */
     public search(
-        request: Captain.GeneralSearchRequest = {},
+        request: Captain.GeneralSearchRequest,
         requestOptions?: GeneralClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.GeneralSearchResponse> {
         return core.HttpResponsePromise.fromPromise(this.__search(request, requestOptions));
     }
 
     private async __search(
-        request: Captain.GeneralSearchRequest = {},
+        request: Captain.GeneralSearchRequest,
         requestOptions?: GeneralClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const { limit } = request;
+    ): Promise<core.WithRawResponse<Captain.GeneralSearchResponse>> {
+        const { q, entity_type: entityType, limit } = request;
         const _queryParams: Record<string, unknown> = {
+            q,
+            entity_type: entityType != null ? entityType : undefined,
             limit,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
@@ -74,7 +83,7 @@ export class GeneralClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.GeneralSearchResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -99,8 +108,11 @@ export class GeneralClient {
     }
 
     /**
-     * Search for entities shared across your organization. Returns entities that multiple team members have accessed or tagged. Useful for discovering commonly referenced companies, investors, or people within your team.
+     * Shared/saved search across entities.
      *
+     * Same as cross-entity search with shared filter support. Returns companies and people matching the query.
+     *
+     * @param {Captain.GeneralSearchSharedRequest} request
      * @param {GeneralClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -109,14 +121,21 @@ export class GeneralClient {
      *     await client.general.searchShared()
      */
     public searchShared(
+        request: Captain.GeneralSearchSharedRequest = {},
         requestOptions?: GeneralClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__searchShared(requestOptions));
+    ): core.HttpResponsePromise<Captain.GeneralSearchSharedResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__searchShared(request, requestOptions));
     }
 
     private async __searchShared(
+        request: Captain.GeneralSearchSharedRequest = {},
         requestOptions?: GeneralClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.GeneralSearchSharedResponse>> {
+        const { q, limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            q,
+            limit,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -135,7 +154,7 @@ export class GeneralClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -143,7 +162,7 @@ export class GeneralClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.GeneralSearchSharedResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -168,9 +187,14 @@ export class GeneralClient {
     }
 
     /**
-     * Get people associated with any entity (company employees, fund team members, investor partners, etc.). Returns names, titles, and LinkedIn profiles for key people.
+     * Get people associated with an entity (company employees/leadership).
      *
-     * @param {string} entity_id
+     * Returns executives first (C-suite, VP, Director), then other employees. Results are deduplicated.
+     *
+     * Supports `limit` parameter (default: 25, max: 100).
+     *
+     * @param {string} entity_id - Entity ID (any type)
+     * @param {Captain.GeneralEntityPeopleRequest} request
      * @param {GeneralClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -181,15 +205,21 @@ export class GeneralClient {
      */
     public entityPeople(
         entity_id: string,
+        request: Captain.GeneralEntityPeopleRequest = {},
         requestOptions?: GeneralClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__entityPeople(entity_id, requestOptions));
+    ): core.HttpResponsePromise<Captain.GeneralEntityPeopleResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__entityPeople(entity_id, request, requestOptions));
     }
 
     private async __entityPeople(
         entity_id: string,
+        request: Captain.GeneralEntityPeopleRequest = {},
         requestOptions?: GeneralClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.GeneralEntityPeopleResponse>> {
+        const { limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            limit,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -208,7 +238,7 @@ export class GeneralClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -216,7 +246,7 @@ export class GeneralClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.GeneralEntityPeopleResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -245,7 +275,7 @@ export class GeneralClient {
     /**
      * Get office locations for any entity. Returns headquarters and branch office addresses with city, state, country, and full address details.
      *
-     * @param {string} entity_id
+     * @param {string} entity_id - Entity ID (any type)
      * @param {GeneralClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -257,14 +287,14 @@ export class GeneralClient {
     public entityLocations(
         entity_id: string,
         requestOptions?: GeneralClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.GeneralEntityLocationsResponse> {
         return core.HttpResponsePromise.fromPromise(this.__entityLocations(entity_id, requestOptions));
     }
 
     private async __entityLocations(
         entity_id: string,
         requestOptions?: GeneralClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.GeneralEntityLocationsResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -291,7 +321,10 @@ export class GeneralClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.GeneralEntityLocationsResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -320,7 +353,7 @@ export class GeneralClient {
     /**
      * Get affiliated entities and subsidiaries for any entity. Returns parent companies, subsidiaries, and related entities with ownership information.
      *
-     * @param {string} entity_id
+     * @param {string} entity_id - Entity ID (any type)
      * @param {GeneralClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -332,14 +365,14 @@ export class GeneralClient {
     public entityAffiliates(
         entity_id: string,
         requestOptions?: GeneralClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.GeneralEntityAffiliatesResponse> {
         return core.HttpResponsePromise.fromPromise(this.__entityAffiliates(entity_id, requestOptions));
     }
 
     private async __entityAffiliates(
         entity_id: string,
         requestOptions?: GeneralClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.GeneralEntityAffiliatesResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -366,7 +399,10 @@ export class GeneralClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.GeneralEntityAffiliatesResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -395,7 +431,8 @@ export class GeneralClient {
     /**
      * Get recent news articles and mentions for any entity. Returns article titles, URLs, sources, publication dates, and snippets. Useful for tracking announcements, funding news, and company updates.
      *
-     * @param {string} entity_id
+     * @param {string} entity_id - Entity ID (any type)
+     * @param {Captain.GeneralEntityNewsRequest} request
      * @param {GeneralClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -406,15 +443,21 @@ export class GeneralClient {
      */
     public entityNews(
         entity_id: string,
+        request: Captain.GeneralEntityNewsRequest = {},
         requestOptions?: GeneralClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__entityNews(entity_id, requestOptions));
+    ): core.HttpResponsePromise<Captain.GeneralEntityNewsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__entityNews(entity_id, request, requestOptions));
     }
 
     private async __entityNews(
         entity_id: string,
+        request: Captain.GeneralEntityNewsRequest = {},
         requestOptions?: GeneralClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.GeneralEntityNewsResponse>> {
+        const { limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            limit,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -433,7 +476,7 @@ export class GeneralClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -441,7 +484,7 @@ export class GeneralClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.GeneralEntityNewsResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -464,81 +507,6 @@ export class GeneralClient {
             _response.rawResponse,
             "GET",
             "/v2/datasets/odyssey/general/{entity_id}/news",
-        );
-    }
-
-    /**
-     * Get changelog of data updates for any entity. Returns history of changes to the entity's profile, tracking when information was added or modified. Useful for monitoring data freshness.
-     *
-     * @param {string} entity_id
-     * @param {GeneralClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.general.entityUpdates("openai")
-     */
-    public entityUpdates(
-        entity_id: string,
-        requestOptions?: GeneralClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__entityUpdates(entity_id, requestOptions));
-    }
-
-    private async __entityUpdates(
-        entity_id: string,
-        requestOptions?: GeneralClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/general/${core.url.encodePathParam(entity_id)}/updates`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/general/{entity_id}/updates",
         );
     }
 }

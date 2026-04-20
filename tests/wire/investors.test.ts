@@ -22,14 +22,13 @@ describe("InvestorsClient", () => {
                     name: "Sequoia Capital",
                     investor_type: "vc",
                     headquarters: "Menlo Park",
-                    total_investments: null,
-                    notable_portfolio: null,
                 },
             ],
             total_results: 1,
             page: 1,
             page_size: 20,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/search")
@@ -47,8 +46,6 @@ describe("InvestorsClient", () => {
                     name: "Sequoia Capital",
                     investor_type: "vc",
                     headquarters: "Menlo Park",
-                    total_investments: null,
-                    notable_portfolio: null,
                 },
             ],
             total_results: 1,
@@ -67,6 +64,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/search")
@@ -94,21 +92,16 @@ describe("InvestorsClient", () => {
             entity_type: "investor",
             name: "Sequoia Capital",
             display_name: "Sequoia Capital",
-            investor_type: { type: "vc", stage_focus: null, sector_focus: null },
+            investor_type: { type: "vc" },
             founded: 1972,
             headquarters: { city: "Menlo Park", state: "California", country: "United States" },
             website: "https://sequoiacap.com",
             description:
                 "Sequoia Capital is an American venture capital firm that manages multiple funds across the US, China, India, and Southeast Asia.",
-            total_investments: null,
-            active_portfolio_count: null,
-            total_funds: null,
-            assets_under_management: null,
-            notable_exits: null,
             linkedin_url: "https://linkedin.com/company/sequoia-capital",
             crunchbase_url: "https://www.crunchbase.com/organization/sequoia-capital",
-            cached_at: null,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16/bio")
@@ -125,8 +118,6 @@ describe("InvestorsClient", () => {
             display_name: "Sequoia Capital",
             investor_type: {
                 type: "vc",
-                stage_focus: null,
-                sector_focus: null,
             },
             founded: 1972,
             headquarters: {
@@ -137,14 +128,8 @@ describe("InvestorsClient", () => {
             website: "https://sequoiacap.com",
             description:
                 "Sequoia Capital is an American venture capital firm that manages multiple funds across the US, China, India, and Southeast Asia.",
-            total_investments: null,
-            active_portfolio_count: null,
-            total_funds: null,
-            assets_under_management: null,
-            notable_exits: null,
             linkedin_url: "https://linkedin.com/company/sequoia-capital",
             crunchbase_url: "https://www.crunchbase.com/organization/sequoia-capital",
-            cached_at: null,
         });
     });
 
@@ -158,6 +143,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/bio")
@@ -181,6 +167,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/bio")
@@ -207,26 +194,13 @@ describe("InvestorsClient", () => {
             investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
             investor_name: "Sequoia Capital",
             portfolio: [
-                {
-                    company_name: "Stripe",
-                    company_id: null,
-                    investment_date: "2014-01-15",
-                    deal_type: "series_c",
-                    amount_invested: null,
-                    status: "active",
-                },
-                {
-                    company_name: "Anthropic",
-                    company_id: null,
-                    investment_date: "2023-05-23",
-                    deal_type: "series_c",
-                    amount_invested: null,
-                    status: "active",
-                },
+                { company_name: "Stripe", investment_date: "2014-01-15", deal_type: "series_c", status: "active" },
+                { company_name: "Anthropic", investment_date: "2023-05-23", deal_type: "series_c", status: "active" },
             ],
             total_companies: 2,
             active_companies: 2,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/deal_openai_0/active-investments")
@@ -242,18 +216,14 @@ describe("InvestorsClient", () => {
             portfolio: [
                 {
                     company_name: "Stripe",
-                    company_id: null,
                     investment_date: "2014-01-15",
                     deal_type: "series_c",
-                    amount_invested: null,
                     status: "active",
                 },
                 {
                     company_name: "Anthropic",
-                    company_id: null,
                     investment_date: "2023-05-23",
                     deal_type: "series_c",
-                    amount_invested: null,
                     status: "active",
                 },
             ],
@@ -272,6 +242,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/active-investments")
@@ -295,6 +266,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/active-investments")
@@ -305,128 +277,6 @@ describe("InvestorsClient", () => {
 
         await expect(async () => {
             return await client.investors.activeInvestments("id");
-        }).rejects.toThrow(Captain.NotFoundError);
-    });
-
-    test("allInvestments (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
-            investor_name: "Sequoia Capital",
-            investments: [
-                {
-                    company_name: "Stripe",
-                    company_id: null,
-                    deal_id: null,
-                    investment_date: "2014-01-15",
-                    deal_type: "series_c",
-                    amount: null,
-                    role: null,
-                    round_size: null,
-                },
-                {
-                    company_name: "Anthropic",
-                    company_id: null,
-                    deal_id: null,
-                    investment_date: "2023-05-23",
-                    deal_type: "series_c",
-                    amount: null,
-                    role: null,
-                    round_size: null,
-                },
-            ],
-            total_investments: 2,
-            total_amount_invested: null,
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/investors/deal_openai_0/all-investments")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.investors.allInvestments("deal_openai_0");
-        expect(response).toEqual({
-            investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
-            investor_name: "Sequoia Capital",
-            investments: [
-                {
-                    company_name: "Stripe",
-                    company_id: null,
-                    deal_id: null,
-                    investment_date: "2014-01-15",
-                    deal_type: "series_c",
-                    amount: null,
-                    role: null,
-                    round_size: null,
-                },
-                {
-                    company_name: "Anthropic",
-                    company_id: null,
-                    deal_id: null,
-                    investment_date: "2023-05-23",
-                    deal_type: "series_c",
-                    amount: null,
-                    role: null,
-                    round_size: null,
-                },
-            ],
-            total_investments: 2,
-            total_amount_invested: null,
-        });
-    });
-
-    test("allInvestments (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/investors/id/all-investments")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.investors.allInvestments("id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("allInvestments (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/investors/id/all-investments")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.investors.allInvestments("id");
         }).rejects.toThrow(Captain.NotFoundError);
     });
 
@@ -442,12 +292,8 @@ describe("InvestorsClient", () => {
         const rawResponseBody = {
             investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
             investor_name: "Sequoia Capital",
-            stages: null,
-            sectors: null,
-            geographies: null,
-            check_size_min: null,
-            check_size_max: null,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/deal_openai_0/preferences")
@@ -460,11 +306,6 @@ describe("InvestorsClient", () => {
         expect(response).toEqual({
             investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
             investor_name: "Sequoia Capital",
-            stages: null,
-            sectors: null,
-            geographies: null,
-            check_size_min: null,
-            check_size_max: null,
         });
     });
 
@@ -478,6 +319,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/preferences")
@@ -501,6 +343,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/preferences")
@@ -527,16 +370,9 @@ describe("InvestorsClient", () => {
             investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
             investor_name: "Sequoia Capital",
             funds: [
-                {
-                    fund_name: "Sequoia Capital Fund XV",
-                    fund_id: null,
-                    fund_size: 2000000000,
-                    vintage_year: 2022,
-                    status: "deployed",
-                },
+                { fund_name: "Sequoia Capital Fund XV", fund_size: 2000000000, vintage_year: 2022, status: "deployed" },
                 {
                     fund_name: "Sequoia Capital Global Growth Fund III",
-                    fund_id: null,
                     fund_size: 5000000000,
                     vintage_year: 2021,
                     status: "deployed",
@@ -545,6 +381,7 @@ describe("InvestorsClient", () => {
             total_funds: 2,
             total_aum: 7000000000,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/deal_openai_0/funds")
@@ -560,14 +397,12 @@ describe("InvestorsClient", () => {
             funds: [
                 {
                     fund_name: "Sequoia Capital Fund XV",
-                    fund_id: null,
                     fund_size: 2000000000,
                     vintage_year: 2022,
                     status: "deployed",
                 },
                 {
                     fund_name: "Sequoia Capital Global Growth Fund III",
-                    fund_id: null,
                     fund_size: 5000000000,
                     vintage_year: 2021,
                     status: "deployed",
@@ -588,6 +423,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/funds")
@@ -611,6 +447,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/funds")
@@ -634,6 +471,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/funds")
@@ -659,8 +497,8 @@ describe("InvestorsClient", () => {
         const rawResponseBody = {
             investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
             investor_name: "Sequoia Capital",
-            latest_fund: null,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/deal_openai_0/funds/latest")
@@ -673,7 +511,6 @@ describe("InvestorsClient", () => {
         expect(response).toEqual({
             investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
             investor_name: "Sequoia Capital",
-            latest_fund: null,
         });
     });
 
@@ -687,6 +524,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/funds/latest")
@@ -710,6 +548,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/funds/latest")
@@ -733,11 +572,25 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = {
-            investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
-            investor_name: "Sequoia Capital",
-            board_seats: [],
-            total_seats: 0,
+            investor_id: "ody_inv_deal_openai_0",
+            investor_name: "OpenAI Ventures",
+            board_seats: [
+                {
+                    company_id: "comp_00123abc",
+                    company_name: "NeuralNet Technologies",
+                    board_member: "Dr. Alice Johnson",
+                    role: "Board Director",
+                },
+                {
+                    company_id: "comp_00456def",
+                    company_name: "Quantum AI Labs",
+                    board_member: "Mr. Robert Lee",
+                    role: "Board Observer",
+                },
+            ],
+            total_seats: 2,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/deal_openai_0/board-seats")
@@ -748,10 +601,23 @@ describe("InvestorsClient", () => {
 
         const response = await client.investors.boardSeats("deal_openai_0");
         expect(response).toEqual({
-            investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
-            investor_name: "Sequoia Capital",
-            board_seats: [],
-            total_seats: 0,
+            investor_id: "ody_inv_deal_openai_0",
+            investor_name: "OpenAI Ventures",
+            board_seats: [
+                {
+                    company_id: "comp_00123abc",
+                    company_name: "NeuralNet Technologies",
+                    board_member: "Dr. Alice Johnson",
+                    role: "Board Director",
+                },
+                {
+                    company_id: "comp_00456def",
+                    company_name: "Quantum AI Labs",
+                    board_member: "Mr. Robert Lee",
+                    role: "Board Observer",
+                },
+            ],
+            total_seats: 2,
         });
     });
 
@@ -765,6 +631,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/board-seats")
@@ -788,6 +655,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/board-seats")
@@ -811,11 +679,16 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = {
-            investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
-            investor_name: "Sequoia Capital",
-            service_providers: [],
-            total_providers: 0,
+            investor_id: "ody_inv_deal_openai_0",
+            investor_name: "OpenAI Ventures",
+            service_providers: [
+                { firm_name: "Wilson Sonsini Goodrich & Rosati", service_type: "Legal Counsel" },
+                { firm_name: "State Street Corporation", service_type: "Fund Administrator" },
+                { firm_name: "McKinsey & Company", service_type: "Consultant" },
+            ],
+            total_providers: 3,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/deal_openai_0/service-providers")
@@ -826,10 +699,23 @@ describe("InvestorsClient", () => {
 
         const response = await client.investors.serviceProviders("deal_openai_0");
         expect(response).toEqual({
-            investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
-            investor_name: "Sequoia Capital",
-            service_providers: [],
-            total_providers: 0,
+            investor_id: "ody_inv_deal_openai_0",
+            investor_name: "OpenAI Ventures",
+            service_providers: [
+                {
+                    firm_name: "Wilson Sonsini Goodrich & Rosati",
+                    service_type: "Legal Counsel",
+                },
+                {
+                    firm_name: "State Street Corporation",
+                    service_type: "Fund Administrator",
+                },
+                {
+                    firm_name: "McKinsey & Company",
+                    service_type: "Consultant",
+                },
+            ],
+            total_providers: 3,
         });
     });
 
@@ -843,6 +729,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/service-providers")
@@ -866,6 +753,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/service-providers")
@@ -889,6 +777,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/service-providers")
@@ -914,9 +803,31 @@ describe("InvestorsClient", () => {
         const rawResponseBody = {
             investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
             investor_name: "Sequoia Capital",
-            service_providers: [],
-            total_providers: 0,
+            service_providers: [
+                {
+                    provider_id: "sp_7f3a9d2c-4b1e-4d2a-9f3e-8a1b2c3d4e5f",
+                    provider_name: "Deloitte Transaction Services",
+                    role: "Transaction Advisor",
+                    contact_email: "contact@deloitte.com",
+                    phone_number: "+1-212-492-4000",
+                    address: "30 Rockefeller Plaza, New York, NY 10112, USA",
+                    deal_count: 12,
+                    last_engagement_date: "2024-05-10T14:30:00Z",
+                },
+                {
+                    provider_id: "sp_3c2b1a4e-9d8f-4a7b-8c6d-1e2f3a4b5c6d",
+                    provider_name: "PwC Due Diligence",
+                    role: "Due Diligence Firm",
+                    contact_email: "duediligence@pwc.com",
+                    phone_number: "+1-646-471-4000",
+                    address: "300 Madison Ave, New York, NY 10017, USA",
+                    deal_count: 8,
+                    last_engagement_date: "2024-04-22T09:15:00Z",
+                },
+            ],
+            total_providers: 2,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/deal_openai_0/service-providers/deal")
@@ -929,8 +840,29 @@ describe("InvestorsClient", () => {
         expect(response).toEqual({
             investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
             investor_name: "Sequoia Capital",
-            service_providers: [],
-            total_providers: 0,
+            service_providers: [
+                {
+                    provider_id: "sp_7f3a9d2c-4b1e-4d2a-9f3e-8a1b2c3d4e5f",
+                    provider_name: "Deloitte Transaction Services",
+                    role: "Transaction Advisor",
+                    contact_email: "contact@deloitte.com",
+                    phone_number: "+1-212-492-4000",
+                    address: "30 Rockefeller Plaza, New York, NY 10112, USA",
+                    deal_count: 12,
+                    last_engagement_date: "2024-05-10T14:30:00Z",
+                },
+                {
+                    provider_id: "sp_3c2b1a4e-9d8f-4a7b-8c6d-1e2f3a4b5c6d",
+                    provider_name: "PwC Due Diligence",
+                    role: "Due Diligence Firm",
+                    contact_email: "duediligence@pwc.com",
+                    phone_number: "+1-646-471-4000",
+                    address: "300 Madison Ave, New York, NY 10017, USA",
+                    deal_count: 8,
+                    last_engagement_date: "2024-04-22T09:15:00Z",
+                },
+            ],
+            total_providers: 2,
         });
     });
 
@@ -944,6 +876,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/service-providers/deal")
@@ -967,6 +900,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/service-providers/deal")
@@ -990,6 +924,7 @@ describe("InvestorsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/investors/id/service-providers/deal")
@@ -1001,83 +936,5 @@ describe("InvestorsClient", () => {
         await expect(async () => {
             return await client.investors.serviceProvidersDeal("id");
         }).rejects.toThrow(Captain.NotImplementedError);
-    });
-
-    test("updates (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
-            investor_name: "Sequoia Capital",
-            updates: [],
-            total_updates: 0,
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/investors/deal_openai_0/updates")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.investors.updates("deal_openai_0");
-        expect(response).toEqual({
-            investor_id: "ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16",
-            investor_name: "Sequoia Capital",
-            updates: [],
-            total_updates: 0,
-        });
-    });
-
-    test("updates (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/investors/id/updates")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.investors.updates("id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("updates (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/investors/id/updates")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.investors.updates("id");
-        }).rejects.toThrow(Captain.NotFoundError);
     });
 });

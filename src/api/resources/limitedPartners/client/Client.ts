@@ -31,21 +31,26 @@ export class LimitedPartnersClient {
      * @throws {@link Captain.UnauthorizedError}
      *
      * @example
-     *     await client.limitedPartners.lpsSearch()
+     *     await client.limitedPartners.lpsSearch({
+     *         q: "CalPERS",
+     *         limit: 10
+     *     })
      */
     public lpsSearch(
-        request: Captain.LpsSearchRequest = {},
+        request: Captain.LpsSearchRequest,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.LpsSearchResponse> {
         return core.HttpResponsePromise.fromPromise(this.__lpsSearch(request, requestOptions));
     }
 
     private async __lpsSearch(
-        request: Captain.LpsSearchRequest = {},
+        request: Captain.LpsSearchRequest,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const { limit } = request;
+    ): Promise<core.WithRawResponse<Captain.LpsSearchResponse>> {
+        const { q, lp_type: lpType, limit } = request;
         const _queryParams: Record<string, unknown> = {
+            q,
+            lp_type: lpType,
             limit,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
@@ -74,7 +79,7 @@ export class LimitedPartnersClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.LpsSearchResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -101,7 +106,7 @@ export class LimitedPartnersClient {
     /**
      * Get comprehensive limited partner profile including institution type, total assets under management, investment strategy, and notable fund commitments. This is the primary endpoint for LP overview data.
      *
-     * @param {string} lp_id
+     * @param {string} lp_id - LP entity ID
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -113,14 +118,14 @@ export class LimitedPartnersClient {
     public lpsBio(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.LpsBioResponse> {
         return core.HttpResponsePromise.fromPromise(this.__lpsBio(lp_id, requestOptions));
     }
 
     private async __lpsBio(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.LpsBioResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -147,7 +152,7 @@ export class LimitedPartnersClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.LpsBioResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -174,9 +179,9 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get detailed fund commitments including specific fund names, commitment amounts, vintage years, and commitment status. Returns complete LP portfolio.
+     * **Coming Soon** - Get detailed fund commitments including specific fund names, commitment amounts, vintage years, and commitment status. Returns complete LP portfolio.
      *
-     * @param {string} lp_id
+     * @param {string} lp_id - LP entity ID
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -189,14 +194,14 @@ export class LimitedPartnersClient {
     public lpsCommitmentsDetailed(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__lpsCommitmentsDetailed(lp_id, requestOptions));
     }
 
     private async __lpsCommitmentsDetailed(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<void>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -223,7 +228,7 @@ export class LimitedPartnersClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: undefined, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -252,9 +257,9 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get aggregated commitment statistics including total commitments by vintage year, fund type, and geography. Returns high-level allocation summary.
+     * **Coming Soon** - Get aggregated commitment statistics including total commitments by vintage year, fund type, and geography. Returns high-level allocation summary.
      *
-     * @param {string} lp_id
+     * @param {string} lp_id - LP entity ID
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -267,14 +272,14 @@ export class LimitedPartnersClient {
     public lpsCommitmentsAggregates(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__lpsCommitmentsAggregates(lp_id, requestOptions));
     }
 
     private async __lpsCommitmentsAggregates(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<void>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -301,7 +306,7 @@ export class LimitedPartnersClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: undefined, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -330,9 +335,9 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get target allocation percentages by asset class, geography, and strategy. Returns investment policy guidelines and target portfolio mix.
+     * **Coming Soon** - Get target allocation percentages by asset class, geography, and strategy. Returns investment policy guidelines and target portfolio mix.
      *
-     * @param {string} lp_id
+     * @param {string} lp_id - LP entity ID
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -345,14 +350,14 @@ export class LimitedPartnersClient {
     public lpsAllocationsTarget(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__lpsAllocationsTarget(lp_id, requestOptions));
     }
 
     private async __lpsAllocationsTarget(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<void>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -379,7 +384,7 @@ export class LimitedPartnersClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: undefined, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -408,9 +413,9 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get actual current allocation percentages by asset class, geography, and strategy. Returns real portfolio composition and compare to targets.
+     * **Coming Soon** - Get actual current allocation percentages by asset class, geography, and strategy. Returns real portfolio composition and compare to targets.
      *
-     * @param {string} lp_id
+     * @param {string} lp_id - LP entity ID
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -423,14 +428,14 @@ export class LimitedPartnersClient {
     public lpsAllocationsActual(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__lpsAllocationsActual(lp_id, requestOptions));
     }
 
     private async __lpsAllocationsActual(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<void>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -457,7 +462,7 @@ export class LimitedPartnersClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: undefined, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -486,9 +491,9 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get commitment preferences including preferred fund sizes, vintage year focus, and investment stage preferences. Useful for GP fundraising targeting.
+     * **Coming Soon** - Get commitment preferences including preferred fund sizes, vintage year focus, and investment stage preferences. Useful for GP fundraising targeting.
      *
-     * @param {string} lp_id
+     * @param {string} lp_id - LP entity ID
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -501,14 +506,14 @@ export class LimitedPartnersClient {
     public lpsCommitmentPreferences(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__lpsCommitmentPreferences(lp_id, requestOptions));
     }
 
     private async __lpsCommitmentPreferences(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<void>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -535,7 +540,7 @@ export class LimitedPartnersClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: undefined, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -564,9 +569,9 @@ export class LimitedPartnersClient {
     }
 
     /**
-     * Get service providers used by the LP including consultants, custodians, and legal advisors. Returns firm names and service types.
+     * **Coming Soon** - Get service providers used by the LP including consultants, custodians, and legal advisors. Returns firm names and service types.
      *
-     * @param {string} lp_id
+     * @param {string} lp_id - LP entity ID
      * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -579,14 +584,14 @@ export class LimitedPartnersClient {
     public lpsServiceProviders(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__lpsServiceProviders(lp_id, requestOptions));
     }
 
     private async __lpsServiceProviders(
         lp_id: string,
         requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<void>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -613,7 +618,7 @@ export class LimitedPartnersClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: undefined, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -638,81 +643,6 @@ export class LimitedPartnersClient {
             _response.rawResponse,
             "GET",
             "/v2/datasets/odyssey/limited-partners/{lp_id}/service-providers",
-        );
-    }
-
-    /**
-     * Get changelog of updates to LP profile data. Returns history of changes including new commitments, policy changes, and team updates with timestamps.
-     *
-     * @param {string} lp_id
-     * @param {LimitedPartnersClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.limitedPartners.lpsUpdates("calpers")
-     */
-    public lpsUpdates(
-        lp_id: string,
-        requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__lpsUpdates(lp_id, requestOptions));
-    }
-
-    private async __lpsUpdates(
-        lp_id: string,
-        requestOptions?: LimitedPartnersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/limited-partners/${core.url.encodePathParam(lp_id)}/updates`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/limited-partners/{lp_id}/updates",
         );
     }
 }

@@ -2,9 +2,16 @@
 
 /**
  * @example
- *     {}
+ *     {
+ *         q: "machine learning",
+ *         limit: 10
+ *     }
  */
 export interface PatentsSearchRequest {
-    /** Maximum results */
+    /** Patent keyword, assignee, or inventor name */
+    q: string;
+    /** Filter by assignee (company) */
+    assignee?: string;
+    /** Maximum number of results to return (1-100, default: 10) */
     limit?: number;
 }

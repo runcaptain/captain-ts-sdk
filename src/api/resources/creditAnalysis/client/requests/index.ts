@@ -1,2 +1,14 @@
+export type { CreditAnalysisAgreementsSearchRequest } from "./CreditAnalysisAgreementsSearchRequest.js";
+export type { CreditAnalysisBdcPortfolioRequest } from "./CreditAnalysisBdcPortfolioRequest.js";
+export type { CreditAnalysisBdcSearchRequest } from "./CreditAnalysisBdcSearchRequest.js";
+export type { CreditAnalysisFundFormationsRequest } from "./CreditAnalysisFundFormationsRequest.js";
+export type { CreditAnalysisFundsSearchRequest } from "./CreditAnalysisFundsSearchRequest.js";
+export type { CreditAnalysisLendingStandardsRequest } from "./CreditAnalysisLendingStandardsRequest.js";
+export type { CreditAnalysisMarketSpreadsRequest } from "./CreditAnalysisMarketSpreadsRequest.js";
 export type { CreditAnalysisNewsBulkRequest } from "./CreditAnalysisNewsBulkRequest.js";
+export type { CreditAnalysisNewsRecentRequest } from "./CreditAnalysisNewsRecentRequest.js";
 export type { CreditAnalysisNewsSearchRequest } from "./CreditAnalysisNewsSearchRequest.js";
+export type { CreditAnalysisNportSearchRequest } from "./CreditAnalysisNportSearchRequest.js";
+export type { CreditAnalysisRelationshipsSearchRequest } from "./CreditAnalysisRelationshipsSearchRequest.js";
+export type { CreditAnalysisSbaSearchRequest } from "./CreditAnalysisSbaSearchRequest.js";
+export type { CreditAnalysisUccPortalsRequest } from "./CreditAnalysisUccPortalsRequest.js";

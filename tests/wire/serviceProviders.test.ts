@@ -30,6 +30,7 @@ describe("ServiceProvidersClient", () => {
             total: 1,
             limit: 10,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/search")
@@ -38,7 +39,10 @@ describe("ServiceProvidersClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.serviceProviders.search();
+        const response = await client.serviceProviders.search({
+            q: "Wilson Sonsini",
+            limit: 10,
+        });
         expect(response).toEqual({
             query: "Wilson Sonsini",
             provider_type: "law",
@@ -71,6 +75,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/search")
@@ -80,7 +85,9 @@ describe("ServiceProvidersClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.serviceProviders.search();
+            return await client.serviceProviders.search({
+                q: "q",
+            });
         }).rejects.toThrow(Captain.UnauthorizedError);
     });
 
@@ -94,20 +101,16 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            identifier: "Wilson Sonsini",
-            entity_type: "service_provider",
-            display_name: "Wilson Sonsini Goodrich & Rosati",
-            data: {
-                name: "Wilson Sonsini Goodrich & Rosati",
-                website: "https://wsgr.com",
-                industry: "law practice",
-                employee_count: 1800,
-                summary:
-                    "Wilson Sonsini is one of the premier legal advisors to technology and life sciences companies.",
-            },
-            source: "enrichment",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f79",
+            name: "Wilson Sonsini Goodrich & Rosati",
+            service_type: "law",
+            description:
+                "Premier Silicon Valley law firm specializing in technology company representation, venture capital transactions, and intellectual property.",
+            headquarters: "Palo Alto, California",
+            website: "https://wsgr.com",
+            data_sources: ["enrichment"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/bio")
@@ -118,19 +121,14 @@ describe("ServiceProvidersClient", () => {
 
         const response = await client.serviceProviders.bio("wilson-sonsini");
         expect(response).toEqual({
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            identifier: "Wilson Sonsini",
-            entity_type: "service_provider",
-            display_name: "Wilson Sonsini Goodrich & Rosati",
-            data: {
-                name: "Wilson Sonsini Goodrich & Rosati",
-                website: "https://wsgr.com",
-                industry: "law practice",
-                employee_count: 1800,
-                summary:
-                    "Wilson Sonsini is one of the premier legal advisors to technology and life sciences companies.",
-            },
-            source: "enrichment",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f79",
+            name: "Wilson Sonsini Goodrich & Rosati",
+            service_type: "law",
+            description:
+                "Premier Silicon Valley law firm specializing in technology company representation, venture capital transactions, and intellectual property.",
+            headquarters: "Palo Alto, California",
+            website: "https://wsgr.com",
+            data_sources: ["enrichment"],
         });
     });
 
@@ -144,6 +142,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/bio")
@@ -167,6 +166,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/bio")
@@ -190,26 +190,22 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f79",
             companies: [
                 {
-                    company_name: "OpenAI",
-                    company_id: null,
-                    relationship_type: "client",
-                    start_date: null,
-                    website: "https://openai.com",
+                    company_name: "Anthropic",
+                    company_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+                    service_type: "legal counsel",
                 },
                 {
                     company_name: "Stripe",
-                    company_id: null,
-                    relationship_type: "client",
-                    start_date: null,
-                    website: "https://stripe.com",
+                    company_id: "019cb8ac-adee-749e-a75e-a1c236f20f74",
+                    service_type: "legal counsel",
                 },
             ],
             total: 2,
-            limit: 25,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/companies")
@@ -220,25 +216,20 @@ describe("ServiceProvidersClient", () => {
 
         const response = await client.serviceProviders.companies("wilson-sonsini");
         expect(response).toEqual({
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f79",
             companies: [
                 {
-                    company_name: "OpenAI",
-                    company_id: null,
-                    relationship_type: "client",
-                    start_date: null,
-                    website: "https://openai.com",
+                    company_name: "Anthropic",
+                    company_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+                    service_type: "legal counsel",
                 },
                 {
                     company_name: "Stripe",
-                    company_id: null,
-                    relationship_type: "client",
-                    start_date: null,
-                    website: "https://stripe.com",
+                    company_id: "019cb8ac-adee-749e-a75e-a1c236f20f74",
+                    service_type: "legal counsel",
                 },
             ],
             total: 2,
-            limit: 25,
         });
     });
 
@@ -252,6 +243,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/companies")
@@ -275,6 +267,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/companies")
@@ -298,6 +291,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/companies")
@@ -321,12 +315,19 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            deals: [],
-            total: 0,
-            limit: 25,
-            note: "Deal participation data is limited in public sources",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f79",
+            deals: [
+                {
+                    deal_id: "deal_anthropic_d",
+                    company_name: "Anthropic",
+                    deal_type: "Series D",
+                    role: "company counsel",
+                },
+                { deal_id: "deal_stripe_h", company_name: "Stripe", deal_type: "Series H", role: "company counsel" },
+            ],
+            total: 2,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/deals")
@@ -337,11 +338,22 @@ describe("ServiceProvidersClient", () => {
 
         const response = await client.serviceProviders.deals("wilson-sonsini");
         expect(response).toEqual({
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            deals: [],
-            total: 0,
-            limit: 25,
-            note: "Deal participation data is limited in public sources",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f79",
+            deals: [
+                {
+                    deal_id: "deal_anthropic_d",
+                    company_name: "Anthropic",
+                    deal_type: "Series D",
+                    role: "company counsel",
+                },
+                {
+                    deal_id: "deal_stripe_h",
+                    company_name: "Stripe",
+                    deal_type: "Series H",
+                    role: "company counsel",
+                },
+            ],
+            total: 2,
         });
     });
 
@@ -355,6 +367,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/deals")
@@ -378,6 +391,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/deals")
@@ -401,6 +415,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/deals")
@@ -424,12 +439,22 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            investors: [],
-            total: 0,
-            limit: 25,
-            note: "Investor client data is limited in public sources",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f79",
+            investors: [
+                {
+                    investor_name: "Sequoia Capital",
+                    investor_id: "019cb8ac-adee-749e-a75e-a1c236f20f76",
+                    service_type: "fund counsel",
+                },
+                {
+                    investor_name: "Andreessen Horowitz",
+                    investor_id: "019cb8ac-adee-749e-a75e-a1c236f20f77",
+                    service_type: "fund counsel",
+                },
+            ],
+            total: 2,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/investors")
@@ -440,11 +465,20 @@ describe("ServiceProvidersClient", () => {
 
         const response = await client.serviceProviders.investors("wilson-sonsini");
         expect(response).toEqual({
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            investors: [],
-            total: 0,
-            limit: 25,
-            note: "Investor client data is limited in public sources",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f79",
+            investors: [
+                {
+                    investor_name: "Sequoia Capital",
+                    investor_id: "019cb8ac-adee-749e-a75e-a1c236f20f76",
+                    service_type: "fund counsel",
+                },
+                {
+                    investor_name: "Andreessen Horowitz",
+                    investor_id: "019cb8ac-adee-749e-a75e-a1c236f20f77",
+                    service_type: "fund counsel",
+                },
+            ],
+            total: 2,
         });
     });
 
@@ -458,6 +492,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/investors")
@@ -481,6 +516,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/investors")
@@ -504,6 +540,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/investors")
@@ -527,12 +564,18 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            funds: [],
-            total: 0,
-            limit: 25,
-            note: "Fund client data is limited in public sources",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f79",
+            funds: [
+                {
+                    fund_name: "Sequoia Capital Global Growth Fund III",
+                    fund_id: "fund_scgg3",
+                    service_type: "fund formation counsel",
+                },
+                { fund_name: "a16z Crypto Fund IV", fund_id: "fund_a16z_c4", service_type: "fund formation counsel" },
+            ],
+            total: 2,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/funds")
@@ -543,11 +586,20 @@ describe("ServiceProvidersClient", () => {
 
         const response = await client.serviceProviders.funds("wilson-sonsini");
         expect(response).toEqual({
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            funds: [],
-            total: 0,
-            limit: 25,
-            note: "Fund client data is limited in public sources",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f79",
+            funds: [
+                {
+                    fund_name: "Sequoia Capital Global Growth Fund III",
+                    fund_id: "fund_scgg3",
+                    service_type: "fund formation counsel",
+                },
+                {
+                    fund_name: "a16z Crypto Fund IV",
+                    fund_id: "fund_a16z_c4",
+                    service_type: "fund formation counsel",
+                },
+            ],
+            total: 2,
         });
     });
 
@@ -561,6 +613,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/funds")
@@ -584,6 +637,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/funds")
@@ -607,6 +661,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/funds")
@@ -629,19 +684,15 @@ describe("ServiceProvidersClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "Success" };
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/limited-partners")
             .respondWith()
             .statusCode(200)
-            .jsonBody(rawResponseBody)
             .build();
 
         const response = await client.serviceProviders.limitedPartners("wilson-sonsini");
-        expect(response).toEqual({
-            message: "Success",
-        });
+        expect(response).toEqual(undefined);
     });
 
     test("limitedPartners (2)", async () => {
@@ -654,6 +705,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/limited-partners")
@@ -677,6 +729,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/limited-partners")
@@ -700,6 +753,7 @@ describe("ServiceProvidersClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/service-providers/provider_id/limited-partners")
@@ -711,83 +765,5 @@ describe("ServiceProvidersClient", () => {
         await expect(async () => {
             return await client.serviceProviders.limitedPartners("provider_id");
         }).rejects.toThrow(Captain.NotImplementedError);
-    });
-
-    test("updates (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            updates: [],
-            total: 0,
-            note: "Update tracking not yet implemented",
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/service-providers/wilson-sonsini/updates")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.serviceProviders.updates("wilson-sonsini");
-        expect(response).toEqual({
-            entity_id: "ody_sp_019cb8ac-l234-749e-a75e-m2n334o97g49",
-            updates: [],
-            total: 0,
-            note: "Update tracking not yet implemented",
-        });
-    });
-
-    test("updates (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/service-providers/provider_id/updates")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.serviceProviders.updates("provider_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("updates (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/service-providers/provider_id/updates")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.serviceProviders.updates("provider_id");
-        }).rejects.toThrow(Captain.NotFoundError);
     });
 });
