@@ -12,20 +12,30 @@
  *         urls: ["https://example.com/documents/report.pdf", "https://example.com/documents/memo.txt", "https://example.com/documents/data.csv"],
  *         processing_type: "advanced"
  *     }
+ *
+ * @example
+ *     {
+ *         url: "https://stripe.com/about",
+ *         processing_type: "advanced"
+ *     }
  */
 export interface IndexUrlRequestV2 {
-    /** A single public URL to a hosted document. Supported types: PDF, DOCX, DOC, XLSX, XLS, CSV, TSV, TXT, MD, JSON, YAML, YML, PNG, JPG, JPEG, GIF, BMP, TIFF. Provide either 'url' or 'urls', not both. */
+    /** UUID for request deduplication */
+    "Idempotency-Key"?: string;
+    /** A single public URL to a document or web page. Hosted files (PDF, DOCX, etc.) are indexed directly. Web pages (HTML) are automatically scraped  -  text and images are extracted. Provide either 'url' or 'urls', not both. */
     url?: string;
-    /** An array of public URLs to hosted documents. Provide either 'url' or 'urls', not both. */
+    /** An array of public URLs to documents or web pages. Each URL is auto-detected  -  hosted files are indexed directly, web pages are scraped. Provide either 'url' or 'urls', not both. */
     urls?: string[];
-    /** Document processing type. 'advanced' uses agentic OCR with AI-enhanced extraction for complex layouts, tables, figures, charts, and documents containing images. 'basic' provides reliable OCR optimized for general document indexing and high-volume processing. */
+    /** Processing mode. For hosted documents: 'advanced' enables AI-enhanced extraction for complex layouts, tables, figures, and charts; 'basic' provides standard document processing. For web pages: 'advanced' extracts both text content and page images; 'basic' extracts text content only (faster, lower cost). */
     processing_type: IndexUrlRequestV2.ProcessingType;
     /** Custom metadata to attach to all indexed chunks. Keys must be strings. Values: str, int, float, bool, or array of strings. */
     custom_metadata?: Record<string, unknown>;
+    /** Relative path to a JavaScript parsing script for JSON files (e.g. 'research/paper-parser'). When provided, .json files are processed through a sandboxed V8 isolate that executes the script to extract text and metadata. Without this parameter, .json files are indexed as raw text. Scripts are org-scoped and managed in the Parser Studio. */
+    parsing_script?: string;
 }
 
 export namespace IndexUrlRequestV2 {
-    /** Document processing type. 'advanced' uses agentic OCR with AI-enhanced extraction for complex layouts, tables, figures, charts, and documents containing images. 'basic' provides reliable OCR optimized for general document indexing and high-volume processing. */
+    /** Processing mode. For hosted documents: 'advanced' enables AI-enhanced extraction for complex layouts, tables, figures, and charts; 'basic' provides standard document processing. For web pages: 'advanced' extracts both text content and page images; 'basic' extracts text content only (faster, lower cost). */
     export const ProcessingType = {
         Advanced: "advanced",
         Basic: "basic",

@@ -31,21 +31,26 @@ export class PatentsClient {
      * @throws {@link Captain.UnauthorizedError}
      *
      * @example
-     *     await client.patents.search()
+     *     await client.patents.search({
+     *         q: "machine learning",
+     *         limit: 10
+     *     })
      */
     public search(
-        request: Captain.PatentsSearchRequest = {},
+        request: Captain.PatentsSearchRequest,
         requestOptions?: PatentsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.PatentsSearchResponse> {
         return core.HttpResponsePromise.fromPromise(this.__search(request, requestOptions));
     }
 
     private async __search(
-        request: Captain.PatentsSearchRequest = {},
+        request: Captain.PatentsSearchRequest,
         requestOptions?: PatentsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const { limit } = request;
+    ): Promise<core.WithRawResponse<Captain.PatentsSearchResponse>> {
+        const { q, assignee, limit } = request;
         const _queryParams: Record<string, unknown> = {
+            q,
+            assignee,
             limit,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
@@ -74,7 +79,7 @@ export class PatentsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.PatentsSearchResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -99,9 +104,13 @@ export class PatentsClient {
     }
 
     /**
-     * Get detailed patent information including abstract, claims, inventors, citations, and prosecution history. Returns comprehensive patent profile.
+     * Get patent details by patent number.
      *
-     * @param {string} id
+     * Uses Google Patents search engine to find structured patent data including title, abstract, assignee, inventors, filing date, and publication date.
+     *
+     * Returns a direct link to the patent on Google Patents.
+     *
+     * @param {string} id - Patent ID or number
      * @param {PatentsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -113,14 +122,14 @@ export class PatentsClient {
     public getById(
         id: string,
         requestOptions?: PatentsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.PatentsGetByIdResponse> {
         return core.HttpResponsePromise.fromPromise(this.__getById(id, requestOptions));
     }
 
     private async __getById(
         id: string,
         requestOptions?: PatentsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.PatentsGetByIdResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -147,7 +156,7 @@ export class PatentsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.PatentsGetByIdResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -176,7 +185,7 @@ export class PatentsClient {
     /**
      * Download patent file wrapper or PDF document. Returns patent documentation and prosecution history files.
      *
-     * @param {string} entityId
+     * @param {string} entityId - Patent entity ID
      * @param {PatentsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -189,14 +198,14 @@ export class PatentsClient {
     public getFile(
         entityId: string,
         requestOptions?: PatentsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.PatentsGetFileResponse> {
         return core.HttpResponsePromise.fromPromise(this.__getFile(entityId, requestOptions));
     }
 
     private async __getFile(
         entityId: string,
         requestOptions?: PatentsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.PatentsGetFileResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -223,7 +232,7 @@ export class PatentsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.PatentsGetFileResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {

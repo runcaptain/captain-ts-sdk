@@ -5,6 +5,10 @@
  *     {}
  */
 export interface InvestorsSearchRequest {
+    /** Investor name or keyword (e.g., 'Sequoia Capital') */
+    q?: string;
+    /** Filter by investor type */
+    investor_type?: string;
     /** Page number */
     page?: number;
     /** Results per page */

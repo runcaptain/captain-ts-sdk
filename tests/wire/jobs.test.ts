@@ -15,47 +15,121 @@ describe("JobsClient", () => {
         });
 
         const rawResponseBody = {
-            job_id: "job_s3_abc123",
+            job_id: "abc123xyz-1234567890",
             collection_name: "my_documents",
-            status: "running",
-            job_type: "index_s3",
-            progress_message: "Embedding documents...",
+            job_type: "index_s3_directory",
+            status: "pending",
+            progress_message: "Job pending",
             progress: {
-                current_stage: "embedding",
-                stage_description: "Generating vector embeddings...",
-                files_total: 142,
-                files_processed: 85,
+                current_stage: "scanning",
+                stage_description: "stage_description",
+                files_total: 1,
+                files_processed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                elapsed_seconds: 1,
             },
-            created_at: "2025-01-20T08:00:00Z",
-            updated_at: "2025-01-20T08:15:30Z",
-            started_at: "2025-01-20T08:00:05Z",
-            estimated_time_remaining_seconds: 120,
+            files: [
+                {
+                    uri: "uri",
+                    status: "queued",
+                    stage: "stage",
+                    progress_message: "progress_message",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T09:30:00Z",
+                },
+            ],
+            files_page: { limit: 1, next_cursor: "next_cursor", total_estimated: 1 },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: { amount: 1.1, currency: "currency" },
+                credits: { used: 1.1, remaining: 1.1 },
+                rate: { per_credit: 1.1, currency: "currency" },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 0,
         };
-        server
-            .mockEndpoint()
-            .get("/v2/jobs/job_s3_abc123")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
 
-        const response = await client.jobs.getJobStatusV2("job_s3_abc123");
+        server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.jobs.getJobStatusV2("job_id");
         expect(response).toEqual({
-            job_id: "job_s3_abc123",
+            job_id: "abc123xyz-1234567890",
             collection_name: "my_documents",
-            status: "running",
-            job_type: "index_s3",
-            progress_message: "Embedding documents...",
+            job_type: "index_s3_directory",
+            status: "pending",
+            progress_message: "Job pending",
             progress: {
-                current_stage: "embedding",
-                stage_description: "Generating vector embeddings...",
-                files_total: 142,
-                files_processed: 85,
+                current_stage: "scanning",
+                stage_description: "stage_description",
+                files_total: 1,
+                files_processed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                elapsed_seconds: 1,
             },
-            created_at: "2025-01-20T08:00:00Z",
-            updated_at: "2025-01-20T08:15:30Z",
-            started_at: "2025-01-20T08:00:05Z",
-            estimated_time_remaining_seconds: 120,
+            files: [
+                {
+                    uri: "uri",
+                    status: "queued",
+                    stage: "stage",
+                    progress_message: "progress_message",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T09:30:00Z",
+                },
+            ],
+            files_page: {
+                limit: 1,
+                next_cursor: "next_cursor",
+                total_estimated: 1,
+            },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: {
+                    amount: 1.1,
+                    currency: "currency",
+                },
+                credits: {
+                    used: 1.1,
+                    remaining: 1.1,
+                },
+                rate: {
+                    per_credit: 1.1,
+                    currency: "currency",
+                },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 0,
         });
     });
 
@@ -68,7 +142,1351 @@ describe("JobsClient", () => {
             environment: server.baseUrl,
         });
 
+        const rawResponseBody = {
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "Scanning bucket for files...",
+            progress: {
+                current_stage: "scanning",
+                stage_description: "Scanning bucket for files...",
+                elapsed_seconds: 5,
+            },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: { amount: 1.1, currency: "currency" },
+                credits: { used: 1.1, remaining: 1.1 },
+                rate: { per_credit: 1.1, currency: "currency" },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:30:05Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 30,
+        };
+
+        server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.jobs.getJobStatusV2("job_id");
+        expect(response).toEqual({
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "Scanning bucket for files...",
+            progress: {
+                current_stage: "scanning",
+                stage_description: "Scanning bucket for files...",
+                elapsed_seconds: 5,
+            },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: {
+                    amount: 1.1,
+                    currency: "currency",
+                },
+                credits: {
+                    used: 1.1,
+                    remaining: 1.1,
+                },
+                rate: {
+                    per_credit: 1.1,
+                    currency: "currency",
+                },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:30:05Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 30,
+        });
+    });
+
+    test("get_job_status_v2 (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "Extracting content: 5/25 files",
+            progress: {
+                current_stage: "extracting",
+                stage_description: "Extracting content from documents...",
+                files_total: 25,
+                files_processed: 5,
+                files_failed: 0,
+                files_skipped: 2,
+                elapsed_seconds: 45,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "extracting",
+                    progress_message: "Content extracted",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:30:40Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/report2.pdf",
+                    status: "processing",
+                    stage: "extracting",
+                    progress_message: "Extracting content...",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:30:45Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/data.xlsx",
+                    status: "queued",
+                    progress_message: "Waiting to process",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:30:10Z",
+                },
+            ],
+            files_page: { limit: 50, total_estimated: 25 },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: { amount: 1.1, currency: "currency" },
+                credits: { used: 1.1, remaining: 1.1 },
+                rate: { per_credit: 1.1, currency: "currency" },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:30:45Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 100,
+        };
+
+        server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.jobs.getJobStatusV2("job_id");
+        expect(response).toEqual({
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "Extracting content: 5/25 files",
+            progress: {
+                current_stage: "extracting",
+                stage_description: "Extracting content from documents...",
+                files_total: 25,
+                files_processed: 5,
+                files_failed: 0,
+                files_skipped: 2,
+                elapsed_seconds: 45,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "extracting",
+                    progress_message: "Content extracted",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:30:40Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/report2.pdf",
+                    status: "processing",
+                    stage: "extracting",
+                    progress_message: "Extracting content...",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:30:45Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/data.xlsx",
+                    status: "queued",
+                    progress_message: "Waiting to process",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:30:10Z",
+                },
+            ],
+            files_page: {
+                limit: 50,
+                total_estimated: 25,
+            },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: {
+                    amount: 1.1,
+                    currency: "currency",
+                },
+                credits: {
+                    used: 1.1,
+                    remaining: 1.1,
+                },
+                rate: {
+                    per_credit: 1.1,
+                    currency: "currency",
+                },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:30:45Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 100,
+        });
+    });
+
+    test("get_job_status_v2 (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "Chunking documents: 15/25 files",
+            progress: {
+                current_stage: "chunking",
+                stage_description: "Splitting large documents into chunks...",
+                files_total: 25,
+                files_processed: 15,
+                files_failed: 1,
+                files_skipped: 2,
+                elapsed_seconds: 120,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "chunking",
+                    progress_message: "Split into 45 chunks",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:32:00Z",
+                },
+            ],
+            files_page: { limit: 50, total_estimated: 25 },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: { amount: 1.1, currency: "currency" },
+                credits: { used: 1.1, remaining: 1.1 },
+                rate: { per_credit: 1.1, currency: "currency" },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:32:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 50,
+        };
+
+        server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.jobs.getJobStatusV2("job_id");
+        expect(response).toEqual({
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "Chunking documents: 15/25 files",
+            progress: {
+                current_stage: "chunking",
+                stage_description: "Splitting large documents into chunks...",
+                files_total: 25,
+                files_processed: 15,
+                files_failed: 1,
+                files_skipped: 2,
+                elapsed_seconds: 120,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "chunking",
+                    progress_message: "Split into 45 chunks",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:32:00Z",
+                },
+            ],
+            files_page: {
+                limit: 50,
+                total_estimated: 25,
+            },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: {
+                    amount: 1.1,
+                    currency: "currency",
+                },
+                credits: {
+                    used: 1.1,
+                    remaining: 1.1,
+                },
+                rate: {
+                    per_credit: 1.1,
+                    currency: "currency",
+                },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:32:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 50,
+        });
+    });
+
+    test("get_job_status_v2 (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "AI tagging: 20/25 files",
+            progress: {
+                current_stage: "tagging",
+                stage_description: "AI tagging and summarization...",
+                files_total: 25,
+                files_processed: 20,
+                files_failed: 1,
+                files_skipped: 2,
+                elapsed_seconds: 180,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "tagging",
+                    progress_message: "AI tags generated",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:33:00Z",
+                },
+            ],
+            files_page: { limit: 50, total_estimated: 25 },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: { amount: 1.1, currency: "currency" },
+                credits: { used: 1.1, remaining: 1.1 },
+                rate: { per_credit: 1.1, currency: "currency" },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:33:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 25,
+        };
+
+        server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.jobs.getJobStatusV2("job_id");
+        expect(response).toEqual({
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "AI tagging: 20/25 files",
+            progress: {
+                current_stage: "tagging",
+                stage_description: "AI tagging and summarization...",
+                files_total: 25,
+                files_processed: 20,
+                files_failed: 1,
+                files_skipped: 2,
+                elapsed_seconds: 180,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "tagging",
+                    progress_message: "AI tags generated",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:33:00Z",
+                },
+            ],
+            files_page: {
+                limit: 50,
+                total_estimated: 25,
+            },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: {
+                    amount: 1.1,
+                    currency: "currency",
+                },
+                credits: {
+                    used: 1.1,
+                    remaining: 1.1,
+                },
+                rate: {
+                    per_credit: 1.1,
+                    currency: "currency",
+                },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:33:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 25,
+        });
+    });
+
+    test("get_job_status_v2 (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "Generating embeddings...",
+            progress: {
+                current_stage: "embedding",
+                stage_description: "Generating vector embeddings...",
+                files_total: 25,
+                files_processed: 22,
+                files_failed: 1,
+                files_skipped: 2,
+                elapsed_seconds: 240,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "embedding",
+                    progress_message: "Embeddings generated",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:34:00Z",
+                },
+            ],
+            files_page: { limit: 50, total_estimated: 25 },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: { amount: 1.1, currency: "currency" },
+                credits: { used: 1.1, remaining: 1.1 },
+                rate: { per_credit: 1.1, currency: "currency" },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:34:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 15,
+        };
+
+        server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.jobs.getJobStatusV2("job_id");
+        expect(response).toEqual({
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "Generating embeddings...",
+            progress: {
+                current_stage: "embedding",
+                stage_description: "Generating vector embeddings...",
+                files_total: 25,
+                files_processed: 22,
+                files_failed: 1,
+                files_skipped: 2,
+                elapsed_seconds: 240,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "embedding",
+                    progress_message: "Embeddings generated",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:34:00Z",
+                },
+            ],
+            files_page: {
+                limit: 50,
+                total_estimated: 25,
+            },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: {
+                    amount: 1.1,
+                    currency: "currency",
+                },
+                credits: {
+                    used: 1.1,
+                    remaining: 1.1,
+                },
+                rate: {
+                    per_credit: 1.1,
+                    currency: "currency",
+                },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:34:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 15,
+        });
+    });
+
+    test("get_job_status_v2 (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "Finalizing job...",
+            progress: {
+                current_stage: "finalizing",
+                stage_description: "Tracking usage...",
+                files_total: 25,
+                files_processed: 22,
+                files_failed: 1,
+                files_skipped: 2,
+                elapsed_seconds: 280,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "finalizing",
+                    progress_message: "Indexed successfully",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:34:40Z",
+                },
+            ],
+            files_page: { limit: 50, total_estimated: 25 },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: { amount: 1.1, currency: "currency" },
+                credits: { used: 1.1, remaining: 1.1 },
+                rate: { per_credit: 1.1, currency: "currency" },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:34:40Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 5,
+        };
+
+        server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.jobs.getJobStatusV2("job_id");
+        expect(response).toEqual({
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "running",
+            progress_message: "Finalizing job...",
+            progress: {
+                current_stage: "finalizing",
+                stage_description: "Tracking usage...",
+                files_total: 25,
+                files_processed: 22,
+                files_failed: 1,
+                files_skipped: 2,
+                elapsed_seconds: 280,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "finalizing",
+                    progress_message: "Indexed successfully",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:34:40Z",
+                },
+            ],
+            files_page: {
+                limit: 50,
+                total_estimated: 25,
+            },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: {
+                    amount: 1.1,
+                    currency: "currency",
+                },
+                credits: {
+                    used: 1.1,
+                    remaining: 1.1,
+                },
+                rate: {
+                    per_credit: 1.1,
+                    currency: "currency",
+                },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:34:40Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T09:30:00Z",
+            estimated_time_remaining_seconds: 5,
+        });
+    });
+
+    test("get_job_status_v2 (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "completed",
+            progress_message: "Job completed successfully",
+            progress: {
+                current_stage: "finalizing",
+                stage_description: "Job completed",
+                files_total: 25,
+                files_processed: 22,
+                files_failed: 1,
+                files_skipped: 2,
+                elapsed_seconds: 300,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "finalizing",
+                    progress_message: "Indexed successfully",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:35:00Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/corrupt.pdf",
+                    status: "failed",
+                    stage: "extracting",
+                    progress_message: "Failed to extract content",
+                    error_code: "EXTRACTION_FAILED",
+                    error_message: "Could not parse PDF: file may be corrupted",
+                    updated_at: "2024-01-15T10:31:30Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/already_indexed.pdf",
+                    status: "skipped",
+                    progress_message: "File already indexed (skip_existing=true)",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:30:10Z",
+                },
+            ],
+            files_page: { limit: 50, total_estimated: 25 },
+            result: { files_indexed: 22, files_failed: 1, files_skipped: 2, duration_seconds: 300 },
+            billing: {
+                cost: { amount: 0.55, currency: "USD" },
+                credits: { used: 55, remaining: 945 },
+                rate: { per_credit: 0.01, currency: "USD" },
+                processing_type: "basic",
+                pages_processed: 22,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:35:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T10:35:00Z",
+            estimated_time_remaining_seconds: 0,
+        };
+
+        server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.jobs.getJobStatusV2("job_id");
+        expect(response).toEqual({
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "completed",
+            progress_message: "Job completed successfully",
+            progress: {
+                current_stage: "finalizing",
+                stage_description: "Job completed",
+                files_total: 25,
+                files_processed: 22,
+                files_failed: 1,
+                files_skipped: 2,
+                elapsed_seconds: 300,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "finalizing",
+                    progress_message: "Indexed successfully",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:35:00Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/corrupt.pdf",
+                    status: "failed",
+                    stage: "extracting",
+                    progress_message: "Failed to extract content",
+                    error_code: "EXTRACTION_FAILED",
+                    error_message: "Could not parse PDF: file may be corrupted",
+                    updated_at: "2024-01-15T10:31:30Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/already_indexed.pdf",
+                    status: "skipped",
+                    progress_message: "File already indexed (skip_existing=true)",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:30:10Z",
+                },
+            ],
+            files_page: {
+                limit: 50,
+                total_estimated: 25,
+            },
+            result: {
+                files_indexed: 22,
+                files_failed: 1,
+                files_skipped: 2,
+                duration_seconds: 300,
+            },
+            billing: {
+                cost: {
+                    amount: 0.55,
+                    currency: "USD",
+                },
+                credits: {
+                    used: 55,
+                    remaining: 945,
+                },
+                rate: {
+                    per_credit: 0.01,
+                    currency: "USD",
+                },
+                processing_type: "basic",
+                pages_processed: 22,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:35:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T10:35:00Z",
+            estimated_time_remaining_seconds: 0,
+        });
+    });
+
+    test("get_job_status_v2 (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "completed_with_failures",
+            progress_message: "Job completed with errors: 229/230 files indexed, 1 failed",
+            progress: {
+                current_stage: "finalizing",
+                stage_description: "Job completed",
+                files_total: 230,
+                files_processed: 230,
+                files_failed: 1,
+                files_skipped: 0,
+                elapsed_seconds: 2490,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "finalizing",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:35:00Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/corrupt.pdf",
+                    status: "failed",
+                    stage: "extracting",
+                    progress_message: "Failed to extract content",
+                    error_code: "EXTRACTION_FAILED",
+                    error_message: "Could not parse PDF: file may be corrupted",
+                    updated_at: "2024-01-15T10:31:30Z",
+                },
+            ],
+            files_page: { limit: 50, total_estimated: 230 },
+            result: { files_indexed: 229, files_failed: 1, files_skipped: 0, duration_seconds: 175 },
+            billing: {
+                cost: { amount: 1.1, currency: "currency" },
+                credits: { used: 1337, remaining: -1 },
+                rate: { per_credit: 0.01, currency: "USD" },
+                processing_type: "basic",
+                pages_processed: 229,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:35:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T10:35:00Z",
+            estimated_time_remaining_seconds: 0,
+        };
+
+        server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.jobs.getJobStatusV2("job_id");
+        expect(response).toEqual({
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "completed_with_failures",
+            progress_message: "Job completed with errors: 229/230 files indexed, 1 failed",
+            progress: {
+                current_stage: "finalizing",
+                stage_description: "Job completed",
+                files_total: 230,
+                files_processed: 230,
+                files_failed: 1,
+                files_skipped: 0,
+                elapsed_seconds: 2490,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "finalizing",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:35:00Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/corrupt.pdf",
+                    status: "failed",
+                    stage: "extracting",
+                    progress_message: "Failed to extract content",
+                    error_code: "EXTRACTION_FAILED",
+                    error_message: "Could not parse PDF: file may be corrupted",
+                    updated_at: "2024-01-15T10:31:30Z",
+                },
+            ],
+            files_page: {
+                limit: 50,
+                total_estimated: 230,
+            },
+            result: {
+                files_indexed: 229,
+                files_failed: 1,
+                files_skipped: 0,
+                duration_seconds: 175,
+            },
+            billing: {
+                cost: {
+                    amount: 1.1,
+                    currency: "currency",
+                },
+                credits: {
+                    used: 1337,
+                    remaining: -1,
+                },
+                rate: {
+                    per_credit: 0.01,
+                    currency: "USD",
+                },
+                processing_type: "basic",
+                pages_processed: 229,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:35:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T10:35:00Z",
+            estimated_time_remaining_seconds: 0,
+        });
+    });
+
+    test("get_job_status_v2 (10)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "failed",
+            progress_message: "Job failed: States.TaskFailed",
+            progress: {
+                current_stage: "extracting",
+                stage_description: "Job failed during processing",
+                files_total: 25,
+                files_processed: 8,
+                files_failed: 3,
+                files_skipped: 0,
+                elapsed_seconds: 120,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/huge_file.pdf",
+                    status: "failed",
+                    stage: "extracting",
+                    progress_message: "File too large",
+                    error_code: "FILE_TOO_LARGE",
+                    error_message: "File exceeds maximum size limit of 100MB",
+                    updated_at: "2024-01-15T10:32:00Z",
+                },
+            ],
+            files_page: { limit: 50, total_estimated: 25 },
+            result: {
+                files_indexed: 8,
+                files_failed: 3,
+                files_skipped: 0,
+                duration_seconds: 120,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: { amount: 1.1, currency: "currency" },
+                credits: { used: 1.1, remaining: 1.1 },
+                rate: { per_credit: 1.1, currency: "currency" },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "JOB_FAILED",
+            error_message: "Lambda function timed out after 15 minutes",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:32:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T10:32:00Z",
+            estimated_time_remaining_seconds: 0,
+        };
+
+        server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.jobs.getJobStatusV2("job_id");
+        expect(response).toEqual({
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "failed",
+            progress_message: "Job failed: States.TaskFailed",
+            progress: {
+                current_stage: "extracting",
+                stage_description: "Job failed during processing",
+                files_total: 25,
+                files_processed: 8,
+                files_failed: 3,
+                files_skipped: 0,
+                elapsed_seconds: 120,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/huge_file.pdf",
+                    status: "failed",
+                    stage: "extracting",
+                    progress_message: "File too large",
+                    error_code: "FILE_TOO_LARGE",
+                    error_message: "File exceeds maximum size limit of 100MB",
+                    updated_at: "2024-01-15T10:32:00Z",
+                },
+            ],
+            files_page: {
+                limit: 50,
+                total_estimated: 25,
+            },
+            result: {
+                files_indexed: 8,
+                files_failed: 3,
+                files_skipped: 0,
+                duration_seconds: 120,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: {
+                    amount: 1.1,
+                    currency: "currency",
+                },
+                credits: {
+                    used: 1.1,
+                    remaining: 1.1,
+                },
+                rate: {
+                    per_credit: 1.1,
+                    currency: "currency",
+                },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "JOB_FAILED",
+            error_message: "Lambda function timed out after 15 minutes",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T09:30:00Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:32:00Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T10:32:00Z",
+            estimated_time_remaining_seconds: 0,
+        });
+    });
+
+    test("get_job_status_v2 (11)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "cancelled",
+            progress_message: "Job was cancelled",
+            progress: {
+                current_stage: "cancelled",
+                stage_description: "Job was cancelled",
+                files_total: 25,
+                files_processed: 10,
+                files_failed: 0,
+                files_skipped: 0,
+                elapsed_seconds: 90,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "tagging",
+                    progress_message: "Indexed successfully",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:31:30Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/report2.pdf",
+                    status: "cancelled",
+                    stage: "extracting",
+                    progress_message: "Cancelled by user",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:31:30Z",
+                },
+            ],
+            files_page: { limit: 50, total_estimated: 25 },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: { amount: 1.1, currency: "currency" },
+                credits: { used: 1.1, remaining: 1.1 },
+                rate: { per_credit: 1.1, currency: "currency" },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T10:31:30Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:31:30Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T10:31:30Z",
+            estimated_time_remaining_seconds: 0,
+        };
+
+        server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.jobs.getJobStatusV2("job_id");
+        expect(response).toEqual({
+            job_id: "abc123xyz-1234567890",
+            collection_name: "my_documents",
+            job_type: "index_s3_directory",
+            status: "cancelled",
+            progress_message: "Job was cancelled",
+            progress: {
+                current_stage: "cancelled",
+                stage_description: "Job was cancelled",
+                files_total: 25,
+                files_processed: 10,
+                files_failed: 0,
+                files_skipped: 0,
+                elapsed_seconds: 90,
+            },
+            files: [
+                {
+                    uri: "s3://my-bucket/reports/report1.pdf",
+                    status: "completed",
+                    stage: "tagging",
+                    progress_message: "Indexed successfully",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:31:30Z",
+                },
+                {
+                    uri: "s3://my-bucket/reports/report2.pdf",
+                    status: "cancelled",
+                    stage: "extracting",
+                    progress_message: "Cancelled by user",
+                    error_code: "error_code",
+                    error_message: "error_message",
+                    updated_at: "2024-01-15T10:31:30Z",
+                },
+            ],
+            files_page: {
+                limit: 50,
+                total_estimated: 25,
+            },
+            result: {
+                files_indexed: 1,
+                files_failed: 1,
+                files_skipped: 1,
+                duration_seconds: 1,
+                warnings: ["warnings"],
+            },
+            billing: {
+                cost: {
+                    amount: 1.1,
+                    currency: "currency",
+                },
+                credits: {
+                    used: 1.1,
+                    remaining: 1.1,
+                },
+                rate: {
+                    per_credit: 1.1,
+                    currency: "currency",
+                },
+                processing_type: "basic",
+                pages_processed: 1,
+            },
+            error_code: "error_code",
+            error_message: "error_message",
+            cancelled_by: "cancelled_by",
+            cancelled_at: "2024-01-15T10:31:30Z",
+            created_at: "2024-01-15T10:30:00Z",
+            updated_at: "2024-01-15T10:31:30Z",
+            started_at: "2024-01-15T10:30:00Z",
+            completed_at: "2024-01-15T10:31:30Z",
+            estimated_time_remaining_seconds: 0,
+        });
+    });
+
+    test("get_job_status_v2 (12)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
         const rawResponseBody = { key: "value" };
+
         server.mockEndpoint().get("/v2/jobs/job_id").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
@@ -76,7 +1494,7 @@ describe("JobsClient", () => {
         }).rejects.toThrow(Captain.NotFoundError);
     });
 
-    test("cancel_job_v2", async () => {
+    test("delete_job_v2", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
             maxRetries: 0,
@@ -88,23 +1506,107 @@ describe("JobsClient", () => {
         const rawResponseBody = {
             job_id: "job_s3_abc123",
             status: "cancelled",
-            message: "Job cancelled successfully",
+            message: "Job deleted successfully",
             cancelled_at: "2025-01-20T08:20:00Z",
         };
+
         server
             .mockEndpoint()
-            .post("/v2/jobs/job_s3_abc123/cancel")
+            .delete("/v2/jobs/job_s3_abc123")
             .respondWith()
             .statusCode(200)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.jobs.cancelJobV2("job_s3_abc123");
+        const response = await client.jobs.deleteJobV2("job_s3_abc123");
         expect(response).toEqual({
             job_id: "job_s3_abc123",
             status: "cancelled",
-            message: "Job cancelled successfully",
+            message: "Job deleted successfully",
             cancelled_at: "2025-01-20T08:20:00Z",
         });
+    });
+
+    test("rollback_job_v2 (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            job_id: "abc123xyz-1234567890",
+            status: "rolled_back",
+            message: "Successfully rolled back job. Removed 3 files from collection.",
+            files_removed: ["report1.pdf", "report2.pdf", "quarterly_summary.xlsx"],
+            rolled_back_at: "2024-01-15T10:35:00Z",
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/jobs/abc123xyz-1234567890/rollback")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.jobs.rollbackJobV2("abc123xyz-1234567890");
+        expect(response).toEqual({
+            job_id: "abc123xyz-1234567890",
+            status: "rolled_back",
+            message: "Successfully rolled back job. Removed 3 files from collection.",
+            files_removed: ["report1.pdf", "report2.pdf", "quarterly_summary.xlsx"],
+            rolled_back_at: "2024-01-15T10:35:00Z",
+        });
+    });
+
+    test("rollback_job_v2 (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/jobs/job_id/rollback")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.jobs.rollbackJobV2("job_id");
+        }).rejects.toThrow(Captain.NotFoundError);
+    });
+
+    test("rollback_job_v2 (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .patch("/v2/jobs/job_id/rollback")
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.jobs.rollbackJobV2("job_id");
+        }).rejects.toThrow(Captain.ConflictError);
     });
 });

@@ -3,7 +3,15 @@
 /**
  * @example
  *     {
- *         q: "climate change policy"
+ *         q: "latest technology trends",
+ *         limit: 10
+ *     }
+ *
+ * @example
+ *     {
+ *         q: "climate change",
+ *         author: "Coral Davenport",
+ *         limit: 10
  *     }
  */
 export interface SearchDatasetRequest {
@@ -11,4 +19,6 @@ export interface SearchDatasetRequest {
     q: string;
     /** Maximum number of results to return (default: 10, max: 100) */
     limit?: number;
+    /** Filter results by author/byline name. Used as an AND condition with `q` â€” returns only articles matching BOTH the query topic AND the specified author. For all articles by an author regardless of topic, use a broad query like `q=*` with `author`. */
+    author?: string;
 }

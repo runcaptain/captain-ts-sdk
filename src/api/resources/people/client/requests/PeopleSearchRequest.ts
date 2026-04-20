@@ -2,13 +2,32 @@
 
 /**
  * @example
- *     {}
+ *     {
+ *         q: "engineers at Anthropic in San Francisco",
+ *         limit: 5,
+ *         offset: 0
+ *     }
+ *
+ * @example
+ *     {
+ *         q: "senior data scientists",
+ *         company: "fintech",
+ *         location: "New York",
+ *         limit: 10,
+ *         offset: 0
+ *     }
  */
 export interface PeopleSearchRequest {
+    /** Person name or search query */
+    q: string;
+    /** Filter by current company */
+    company?: string;
     /** Filter by job title */
     title?: string;
     /** Filter by location */
     location?: string;
-    /** Maximum results */
+    /** Maximum results per page (1-500). For limits above 100, query expansion is used automatically. */
     limit?: number;
+    /** Number of results to skip for pagination. Use with limit to page through results. */
+    offset?: number;
 }

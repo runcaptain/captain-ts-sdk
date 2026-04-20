@@ -36,15 +36,17 @@ export class DealsClient {
     public search(
         request: Captain.DealsSearchRequest = {},
         requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.DealsSearchResponse> {
         return core.HttpResponsePromise.fromPromise(this.__search(request, requestOptions));
     }
 
     private async __search(
         request: Captain.DealsSearchRequest = {},
         requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.DealsSearchResponse>> {
         const {
+            q,
+            company,
             deal_type: dealType,
             min_amount: minAmount,
             max_amount: maxAmount,
@@ -54,6 +56,8 @@ export class DealsClient {
             page_size: pageSize,
         } = request;
         const _queryParams: Record<string, unknown> = {
+            q,
+            company,
             deal_type: dealType,
             min_amount: minAmount,
             max_amount: maxAmount,
@@ -88,7 +92,7 @@ export class DealsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.DealsSearchResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -115,7 +119,7 @@ export class DealsClient {
     /**
      * Get comprehensive deal information including amount, type, date, company, and investor participants. This is the primary endpoint for deal overview data.
      *
-     * @param {string} id
+     * @param {string} id - Deal entity ID
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -127,14 +131,14 @@ export class DealsClient {
     public bio(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.DealsBioResponse> {
         return core.HttpResponsePromise.fromPromise(this.__bio(id, requestOptions));
     }
 
     private async __bio(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.DealsBioResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -161,7 +165,7 @@ export class DealsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.DealsBioResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -188,84 +192,9 @@ export class DealsClient {
     }
 
     /**
-     * Get comprehensive deal data combining bio, investors, valuation, and terms in a single response. Use this for complete deal intelligence without multiple API calls.
-     *
-     * @param {string} id
-     * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.deals.detailed("deal_openai_0")
-     */
-    public detailed(
-        id: string,
-        requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__detailed(id, requestOptions));
-    }
-
-    private async __detailed(
-        id: string,
-        requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/deals/${core.url.encodePathParam(id)}/detailed`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/deals/{id}/detailed",
-        );
-    }
-
-    /**
      * Get all investors participating in the deal including lead and follow-on investors. Returns investor names, roles, and investment amounts.
      *
-     * @param {string} id
+     * @param {string} id - Deal entity ID
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -277,14 +206,14 @@ export class DealsClient {
     public investors(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.DealsInvestorsResponse> {
         return core.HttpResponsePromise.fromPromise(this.__investors(id, requestOptions));
     }
 
     private async __investors(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.DealsInvestorsResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -311,7 +240,7 @@ export class DealsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.DealsInvestorsResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -340,7 +269,7 @@ export class DealsClient {
     /**
      * Get service providers involved in the deal including legal counsel, investment bankers, and financial advisors. Returns firm names and service types.
      *
-     * @param {string} id
+     * @param {string} id - Deal entity ID
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -353,14 +282,14 @@ export class DealsClient {
     public serviceProviders(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.DealsServiceProvidersResponse> {
         return core.HttpResponsePromise.fromPromise(this.__serviceProviders(id, requestOptions));
     }
 
     private async __serviceProviders(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.DealsServiceProvidersResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -387,7 +316,10 @@ export class DealsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.DealsServiceProvidersResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -418,7 +350,7 @@ export class DealsClient {
     /**
      * Get valuation information including pre-money and post-money valuations, equity percentage, and pricing details. Useful for understanding deal economics.
      *
-     * @param {string} id
+     * @param {string} id - Deal entity ID
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -430,14 +362,14 @@ export class DealsClient {
     public valuation(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.DealsValuationResponse> {
         return core.HttpResponsePromise.fromPromise(this.__valuation(id, requestOptions));
     }
 
     private async __valuation(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.DealsValuationResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -464,7 +396,7 @@ export class DealsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.DealsValuationResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -493,7 +425,7 @@ export class DealsClient {
     /**
      * Get current stock price and market data for the company involved in this deal. Only applicable for public companies. Returns real-time stock quotes and market metrics.
      *
-     * @param {string} id
+     * @param {string} id - Deal entity ID
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -506,14 +438,14 @@ export class DealsClient {
     public stockInfo(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.DealsStockInfoResponse> {
         return core.HttpResponsePromise.fromPromise(this.__stockInfo(id, requestOptions));
     }
 
     private async __stockInfo(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.DealsStockInfoResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -540,7 +472,7 @@ export class DealsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.DealsStockInfoResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -569,9 +501,9 @@ export class DealsClient {
     }
 
     /**
-     * Coming Soon: Get capitalization table showing ownership breakdown after the deal. Will return equity ownership percentages, share counts, and investor stakes when implemented.
+     * **Coming Soon** - Get capitalization table showing ownership breakdown after the deal.
      *
-     * @param {string} id
+     * @param {string} id - Deal entity ID
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -581,17 +513,14 @@ export class DealsClient {
      * @example
      *     await client.deals.capTable("deal_openai_0")
      */
-    public capTable(
-        id: string,
-        requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    public capTable(id: string, requestOptions?: DealsClient.RequestOptions): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__capTable(id, requestOptions));
     }
 
     private async __capTable(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<void>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -618,7 +547,7 @@ export class DealsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: undefined, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -647,9 +576,9 @@ export class DealsClient {
     }
 
     /**
-     * Coming Soon: Get information about deal tranches and payment schedules for structured financing. Will return tranche amounts, dates, and conditions when implemented.
+     * **Coming Soon** - Get information about deal tranches and payment schedules for structured financing.
      *
-     * @param {string} id
+     * @param {string} id - Deal entity ID
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -659,17 +588,14 @@ export class DealsClient {
      * @example
      *     await client.deals.tranche("deal_openai_0")
      */
-    public tranche(
-        id: string,
-        requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    public tranche(id: string, requestOptions?: DealsClient.RequestOptions): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__tranche(id, requestOptions));
     }
 
     private async __tranche(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<void>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -696,7 +622,7 @@ export class DealsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: undefined, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -727,7 +653,7 @@ export class DealsClient {
     /**
      * Get lenders participating in debt financing deals. Returns lender names, amounts, and terms for venture debt and credit facilities.
      *
-     * @param {string} id
+     * @param {string} id - Deal entity ID
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -739,14 +665,14 @@ export class DealsClient {
     public debtLenders(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.DealsDebtLendersResponse> {
         return core.HttpResponsePromise.fromPromise(this.__debtLenders(id, requestOptions));
     }
 
     private async __debtLenders(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.DealsDebtLendersResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -773,7 +699,7 @@ export class DealsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.DealsDebtLendersResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -800,9 +726,9 @@ export class DealsClient {
     }
 
     /**
-     * Coming Soon: Get valuation multiples for the deal including revenue multiple, EBITDA multiple, and comparable transaction metrics. Will return detailed valuation analysis when implemented.
+     * **Coming Soon** - Get valuation multiples for the deal including revenue multiple, EBITDA multiple, and comparable transaction metrics.
      *
-     * @param {string} id
+     * @param {string} id - Deal entity ID
      * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -812,17 +738,14 @@ export class DealsClient {
      * @example
      *     await client.deals.multiples("deal_openai_0")
      */
-    public multiples(
-        id: string,
-        requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    public multiples(id: string, requestOptions?: DealsClient.RequestOptions): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__multiples(id, requestOptions));
     }
 
     private async __multiples(
         id: string,
         requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<void>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -849,7 +772,7 @@ export class DealsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: undefined, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -874,81 +797,6 @@ export class DealsClient {
             _response.rawResponse,
             "GET",
             "/v2/datasets/odyssey/deals/{id}/multiples",
-        );
-    }
-
-    /**
-     * Get changelog of updates to deal information. Returns history of changes to deal data with timestamps and modified fields.
-     *
-     * @param {string} id
-     * @param {DealsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.deals.updates("deal_openai_0")
-     */
-    public updates(
-        id: string,
-        requestOptions?: DealsClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__updates(id, requestOptions));
-    }
-
-    private async __updates(
-        id: string,
-        requestOptions?: DealsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/deals/${core.url.encodePathParam(id)}/updates`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/deals/{id}/updates",
         );
     }
 }

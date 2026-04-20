@@ -1,6 +1,6 @@
 # Reference
 ## Collections
-<details><summary><code>client.collections.<a href="/src/api/resources/collections/client/Client.ts">listCollectionsV2</a>() -> Captain.CollectionListResponseV2</code></summary>
+<details><summary><code>client.collections.<a href="/src/api/resources/collections/client/Client.ts">listCollectionsV2</a>({ ...params }) -> Captain.CollectionListResponseV2</code></summary>
 <dl>
 <dd>
 
@@ -41,6 +41,14 @@ await client.collections.listCollectionsV2();
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.ListCollectionsV2Request` 
+    
+</dd>
+</dl>
 
 <dl>
 <dd>
@@ -102,7 +110,7 @@ await client.collections.createCollectionV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to create
     
 </dd>
 </dl>
@@ -173,7 +181,7 @@ await client.collections.deleteCollectionV2("my_documents");
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to delete
     
 </dd>
 </dl>
@@ -207,7 +215,7 @@ await client.collections.deleteCollectionV2("my_documents");
 
 Move a collection from one environment to another (e.g., development to production) without reindexing.
 
-All files, indexed data, and vector embeddings are preserved. The collection's internal ID stays the same â€” only the environment label changes.
+All files, indexed data, and vector embeddings are preserved. The collection's internal ID stays the same  -  only the environment label changes.
 
 ## Use Cases
 - Promote a development collection to production after testing
@@ -250,7 +258,7 @@ await client.collections.changeCollectionEnvironmentV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to move
     
 </dd>
 </dl>
@@ -321,7 +329,7 @@ await client.collections.listDocumentsV2("my_documents");
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection
     
 </dd>
 </dl>
@@ -376,7 +384,7 @@ Remove all documents from a collection while keeping the collection structure.
 <dd>
 
 ```typescript
-await client.collections.wipeCollectionDocumentsV2("my_documents");
+await client.collections.wipeCollectionDocumentsV2("customer_profiles");
 
 ```
 </dd>
@@ -392,7 +400,7 @@ await client.collections.wipeCollectionDocumentsV2("my_documents");
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to wipe
     
 </dd>
 </dl>
@@ -439,7 +447,7 @@ Delete a specific document from a collection.
 <dd>
 
 ```typescript
-await client.collections.deleteDocumentV2("my_documents", "doc_abc123");
+await client.collections.deleteDocumentV2("customer_feedback", "a1b2c3d4e5f678901234567890abcdef");
 
 ```
 </dd>
@@ -455,7 +463,7 @@ await client.collections.deleteDocumentV2("my_documents", "doc_abc123");
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection
     
 </dd>
 </dl>
@@ -463,7 +471,7 @@ await client.collections.deleteDocumentV2("my_documents", "doc_abc123");
 <dl>
 <dd>
 
-**document_id:** `string` 
+**document_id:** `string` — ID of the document to delete
     
 </dd>
 </dl>
@@ -496,45 +504,7 @@ await client.collections.deleteDocumentV2("my_documents", "doc_abc123");
 <dl>
 <dd>
 
-Execute a natural language query against a collection.
-
-When `inference=true`, returns an AI-generated response with relevant documents.
-When `inference=false`, returns raw search results with content and metadata.
-
-## Streaming (SSE)
-
-When `stream: true` and `inference: true`, the response is a Server-Sent Events stream. Every `data:` field is a JSON object with a `type` discriminator.
-
-### SSE Event Types
-
-| `type` value | Schema | Description |
-|---|---|---|
-| `text.delta` | `QueryStreamTextEvent` | Incremental text chunk of the AI response. |
-| `tool.start` | `QueryStreamToolStartEvent` | The agent is performing a knowledge-base search. |
-| `tool.end` | `QueryStreamToolEndEvent` | A tool call completed. `tool_call_id` correlates with the preceding `tool.start`. |
-| `stream_complete` | `QueryStreamCompleteEvent` | Stream finished successfully. Close the connection. |
-| `stream_error` | `QueryStreamErrorEvent` | An error occurred. Close the connection. |
-
-### Example SSE Stream
-
-```
-data: {"type":"tool.start","seq":1,"run_id":"run_abc","tool_call_id":"tc_1","name":"searchKnowledgeBase","args":{"query":"revenue projections Q4"}}
-
-data: {"type":"tool.end","seq":2,"run_id":"run_abc","tool_call_id":"tc_1","name":"searchKnowledgeBase","ok":true,"result_summary":{"resultCount":12}}
-
-data: {"type":"text.delta","seq":3,"run_id":"run_abc","data":"Based on the documents"}
-data: {"type":"text.delta","seq":4,"run_id":"run_abc","data":" provided, the revenue"}
-data: {"type":"text.delta","seq":5,"run_id":"run_abc","data":" projections for Q4 show"}
-data: {"type":"text.delta","seq":6,"run_id":"run_abc","data":" a 15% increase over Q3."}
-
-data: {"type":"stream_complete","metadata":{"totalResults":12,"totalSearches":1},"stats":{"totalTokens":150}}
-```
-
-### Notes
-
-- The agent may perform multiple searches per query. Each search produces a `tool.start` / `tool.end` pair.
-- Text chunks are interleaved between tool events â€” text arrives after the agent has gathered results from a search.
-- Connect with `Accept: text/event-stream` and set a generous timeout (120s+) for long responses.
+Execute a natural language query with server-sent streaming. Yields QueryStreamEvent union members (text.delta, tool.start, tool.end, stream_complete, stream_error) as they arrive.
 </dd>
 </dl>
 </dd>
@@ -570,7 +540,7 @@ for await (const item of response) {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to query
     
 </dd>
 </dl>
@@ -647,8 +617,22 @@ data: {"type":"stream_complete","metadata":{"totalResults":12,"totalSearches":1}
 ### Notes
 
 - The agent may perform multiple searches per query. Each search produces a `tool.start` / `tool.end` pair.
-- Text chunks are interleaved between tool events â€” text arrives after the agent has gathered results from a search.
+- Text chunks are interleaved between tool events  -  text arrives after the agent has gathered results from a search.
 - Connect with `Accept: text/event-stream` and set a generous timeout (120s+) for long responses.
+
+## Bounding Box Data
+
+Set `include_bbox: true` (inference=false only) to receive element-level layout coordinates for each search result. Each result will include a `layout` object with normalized bounding box blocks for PDF and DOCX files.
+
+Each block contains:
+- `type`: element type (text, title, section_header, list_item, table, figure, key_value, header, footer)
+- `content`: the text content
+- `page`: page number
+- `bbox`: normalized 0-1 coordinates `{ top, left, width, height }` relative to page dimensions
+- `confidence`: extraction confidence (high/low) when available
+- `image_url`: presigned URL for figure/chart images when available
+
+Files without OCR data (TXT, CSV, images) will have `layout: null`.
 </dd>
 </dl>
 </dd>
@@ -665,9 +649,10 @@ data: {"type":"stream_complete","metadata":{"totalResults":12,"totalSearches":1}
 ```typescript
 await client.query.collectionV2("my_documents", {
     query: "What are the key terms in the contract?",
-    inference: false,
+    inference: true,
     rerank: true,
-    top_k: 10
+    top_k: 10,
+    include_bbox: false
 });
 
 ```
@@ -684,7 +669,7 @@ await client.query.collectionV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to query
     
 </dd>
 </dl>
@@ -763,7 +748,7 @@ await client.indexing.indexS3BucketV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -841,7 +826,7 @@ await client.indexing.indexS3FileV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -916,7 +901,7 @@ await client.indexing.indexGcsBucketV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -992,7 +977,7 @@ await client.indexing.indexGcsFileV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -1070,7 +1055,7 @@ await client.indexing.indexS3DirectoryV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -1146,7 +1131,7 @@ await client.indexing.indexGcsDirectoryV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -1222,7 +1207,7 @@ await client.indexing.indexAzureContainerV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -1299,7 +1284,7 @@ await client.indexing.indexAzureFileV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -1376,7 +1361,7 @@ await client.indexing.indexAzureDirectoryV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -1416,7 +1401,7 @@ await client.indexing.indexAzureDirectoryV2("my_documents", {
 <dl>
 <dd>
 
-Index all files from a Cloudflare R2 bucket into a collection. R2 is S3-compatible â€” provide your R2 API token's Access Key ID and Secret Access Key. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
+Index all files from a Cloudflare R2 bucket into a collection. R2 is S3-compatible  -  provide your R2 API token's Access Key ID and Secret Access Key. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
 </dd>
 </dl>
 </dd>
@@ -1453,7 +1438,7 @@ await client.indexing.indexR2BucketV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -1531,7 +1516,7 @@ await client.indexing.indexR2FileV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -1609,7 +1594,7 @@ await client.indexing.indexR2DirectoryV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -1649,13 +1634,29 @@ await client.indexing.indexR2DirectoryV2("my_documents", {
 <dl>
 <dd>
 
-Index documents from public URLs into a collection. No cloud storage credentials required.
+Index documents or web pages from public URLs into a collection. No cloud storage credentials required.
 
 You can provide either:
-- `url` â€” a single URL string for one document
-- `urls` â€” an array of URL strings for multiple documents
+- `url`  -  a single URL string
+- `urls`  -  an array of URL strings
 
-Supported file types: PDF, DOCX, DOC, XLSX, XLS, CSV, TSV, TXT, MD, JSON, YAML, YML, PNG, JPG, JPEG, GIF, BMP, TIFF. Documents are downloaded and processed through the same pipeline as cloud storage indexing.
+## Smart Content Detection
+
+The endpoint automatically detects whether a URL points to a hosted file or a web page:
+
+- **Hosted files** (PDF, DOCX, XLSX, CSV, TXT, images, etc.) are downloaded and processed directly through the indexing pipeline.
+- **Web pages** (HTML) are automatically scraped  -  text content is extracted as markdown and page images are downloaded and indexed. Bot-protected pages are handled via web unlocker technology.
+
+## Supported Content
+
+- **Documents**: PDF, DOCX, DOC, XLSX, XLS, CSV, TSV, TXT, MD, JSON, YAML, YML
+- **Images**: PNG, JPG, JPEG, GIF, BMP, TIFF
+- **Web pages**: Any public URL serving HTML  -  text and images are extracted automatically
+
+## Processing Modes for Web Pages
+
+- **advanced**: Extracts text content as markdown AND downloads and indexes all page images
+- **basic**: Extracts text content only  -  faster and lower cost
 
 Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
 </dd>
@@ -1691,7 +1692,7 @@ await client.indexing.indexUrlV2("my_documents", {
 <dl>
 <dd>
 
-**collection_name:** `string` 
+**collection_name:** `string` — Name of the collection to index into
     
 </dd>
 </dl>
@@ -1700,6 +1701,335 @@ await client.indexing.indexUrlV2("my_documents", {
 <dd>
 
 **request:** `Captain.IndexUrlRequestV2` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IndexingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.indexing.<a href="/src/api/resources/indexing/client/Client.ts">indexYoutubeV2</a>(collection_name, { ...params }) -> Captain.IndexJobResponseV2</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Index YouTube video transcripts into a collection.
+
+Fetches transcripts from YouTube videos using auto-generated or manual captions, formats them with inline timestamps, and indexes the text for semantic search.
+
+You can provide either:
+- `url`  -  a single YouTube video URL
+- `urls`  -  an array of YouTube video URLs (max 20)
+
+Transcripts are always processed as basic text (no OCR needed). Each transcript is formatted with `[HH:MM:SS]` timestamp markers so search results can reference specific moments in the video.
+
+## Supported URL Formats
+- `youtube.com/watch?v=VIDEO_ID`
+- `youtu.be/VIDEO_ID`
+- `youtube.com/shorts/VIDEO_ID`
+
+## Auto-Injected Metadata
+The following metadata is automatically added to indexed chunks:
+- `youtube_video_id`  -  the video ID
+- `youtube_url`  -  the original video URL
+- `youtube_language`  -  transcript language
+- `youtube_duration_seconds`  -  total video duration
+
+Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.indexing.indexYoutubeV2("my_collection", {
+    url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**collection_name:** `string` — Name of the collection to index into
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Captain.IndexYoutubeRequestV2` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IndexingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.indexing.<a href="/src/api/resources/indexing/client/Client.ts">indexTextV2</a>(collection_name, { ...params }) -> Captain.IndexJobResponseV2</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Index plain text content into a collection.
+
+Accepts raw text content in the request body, saves it as a document, and indexes it for semantic search. No file upload or cloud storage needed.
+
+Text is always processed as basic (no OCR). Ideal for indexing scraped content, notes, articles, or any plain text data.
+
+Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.indexing.indexTextV2("my_collection", {
+    content: "Machine learning is a subset of artificial intelligence that enables systems to learn and improve from experience...",
+    filename: "ml_notes.txt"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**collection_name:** `string` — Name of the collection to index into
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Captain.IndexTextRequestV2` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IndexingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.indexing.<a href="/src/api/resources/indexing/client/Client.ts">indexFileV2</a>(collection_name, { ...params }) -> Captain.IndexJobResponseV2</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Upload and index files directly into a collection via multipart form-data.
+
+Upload one or more files (max 20) in a single request. Supports PDF, DOCX, XLSX, CSV, TXT, images, and other document types. Files are processed through the same pipeline as cloud storage indexing.
+
+## Supported File Types
+PDF, DOCX, DOC, XLSX, XLS, CSV, TSV, TXT, MD, JSON, YAML, YML, PNG, JPG, JPEG, GIF, BMP, TIFF
+
+## Size Limits
+- Maximum 100MB per file
+- Maximum 20 files per request
+
+## Processing Modes
+- **advanced**: AI-enhanced extraction for complex layouts, tables, figures, charts, and documents containing images (2.5 credits/page)
+- **basic**: Standard document processing optimized for general indexing (1 credit/page)
+
+Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.indexing.indexFileV2("my_collection", {
+    files: [fs.createReadStream("/path/to/your/file")],
+    processing_type: "advanced"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**collection_name:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Captain.IndexFileV2Request` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `IndexingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.indexing.<a href="/src/api/resources/indexing/client/Client.ts">validateParsingScriptV2</a>({ ...params }) -> Captain.ValidateParsingScriptResponseV2</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Validates a JavaScript parsing script without running it against real data. Upload your .js file as multipart/form-data under the file field. Checks that the script parses cleanly and exports a default function. Use this before uploading a script to catch syntax errors and structural problems. The return-type contract (must return a string) is enforced at indexing time by json_handler against your real JSON.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.indexing.validateParsingScriptV2({
+    file: fs.createReadStream("/path/to/your/file")
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.ValidateParsingScriptV2Request` 
     
 </dd>
 </dl>
@@ -1772,7 +2102,7 @@ Each file in the `files` array has a status:
 <dd>
 
 ```typescript
-await client.jobs.getJobStatusV2("job_s3_abc123");
+await client.jobs.getJobStatusV2("job_id");
 
 ```
 </dd>
@@ -1788,7 +2118,7 @@ await client.jobs.getJobStatusV2("job_s3_abc123");
 <dl>
 <dd>
 
-**job_id:** `string` 
+**job_id:** `string` — The job ID returned from an indexing request
     
 </dd>
 </dl>
@@ -1808,7 +2138,7 @@ await client.jobs.getJobStatusV2("job_s3_abc123");
 </dl>
 </details>
 
-<details><summary><code>client.jobs.<a href="/src/api/resources/jobs/client/Client.ts">cancelJobV2</a>(job_id) -> Captain.JobCancelResponseV2</code></summary>
+<details><summary><code>client.jobs.<a href="/src/api/resources/jobs/client/Client.ts">deleteJobV2</a>(job_id) -> Captain.JobCancelResponseV2</code></summary>
 <dl>
 <dd>
 
@@ -1820,7 +2150,7 @@ await client.jobs.getJobStatusV2("job_s3_abc123");
 <dl>
 <dd>
 
-Cancel an indexing job.
+Cancel and delete an indexing job.
 
 Behavior:
 - If job is pending or running -> transitions to cancelled
@@ -1839,7 +2169,7 @@ Behavior:
 <dd>
 
 ```typescript
-await client.jobs.cancelJobV2("job_s3_abc123");
+await client.jobs.deleteJobV2("job_s3_abc123");
 
 ```
 </dd>
@@ -1855,7 +2185,80 @@ await client.jobs.cancelJobV2("job_s3_abc123");
 <dl>
 <dd>
 
-**job_id:** `string` 
+**job_id:** `string` — The job ID to delete/cancel
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `JobsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.jobs.<a href="/src/api/resources/jobs/client/Client.ts">rollbackJobV2</a>(job_id) -> Captain.JobRollbackResponseV2</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Rollback a completed or failed indexing job  -  removes all indexed files and their associated data.
+
+## Behavior
+- **Running job**: Returns `409 Conflict`  -  cancel the job first using `DELETE /v2/jobs/{job_id}`
+- **Completed/Failed/Cancelled job**: Deletes all files indexed by this job and returns the list of files removed
+- **Not found**: Returns `404`
+
+## Use Cases
+- Undo a completed indexing job that indexed incorrect data
+- Clean up partial data from a failed job
+- Remove test data after development/staging indexing runs
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.jobs.rollbackJobV2("abc123xyz-1234567890");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**job_id:** `string` — The job ID to rollback
     
 </dd>
 </dl>
@@ -1908,8 +2311,9 @@ Returns a list of search results with title, URL, snippet, and date.
 <dd>
 
 ```typescript
-await client.datasets.searchDataset("dataset_name", {
-    q: "climate change policy"
+await client.datasets.searchDataset("nytimes", {
+    q: "latest technology trends",
+    limit: 10
 });
 
 ```
@@ -1970,19 +2374,10 @@ Search for articles across multiple news datasets in a single request.
 
 Searches the same query across all specified datasets simultaneously. If no datasets are specified, searches all available datasets.
 
-## Supported Datasets
-- `nytimes` - New York Times
-- `washpost` - Washington Post
-- `sfstandard` - SF Standard
-- `sacbee` - Sacramento Bee
-- `sfchronicle` - San Francisco Chronicle
-- `newyorker` - The New Yorker
-- `theatlantic` - The Atlantic
-- `sjmercury` - San Jose Mercury News
-- `latimes` - Los Angeles Times
+Contact your Account Executive for available datasets.
 
 ## Response
-Returns results grouped by dataset source, with title, URL, snippet, and date for each article.
+Returns results grouped by dataset source, with title, URL, snippet, author, and date for each article.
 </dd>
 </dl>
 </dd>
@@ -1999,8 +2394,8 @@ Returns results grouped by dataset source, with title, URL, snippet, and date fo
 ```typescript
 await client.datasets.batchSearchDatasets({
     q: "artificial intelligence regulation",
-    datasets: ["nytimes", "washpost", "theatlantic"],
-    limit: 10
+    limit: 10,
+    datasets: ["nytimes", "washpost", "theatlantic"]
 });
 
 ```
@@ -2116,8 +2511,7 @@ await client.datasets.getDatasetArticle("dataset_name", "https://www.example.com
 </dl>
 </details>
 
-## General
-<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">search</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.datasets.<a href="/src/api/resources/datasets/client/Client.ts">searchMedicalPapers</a>({ ...params }) -> Captain.ScientificAskResponse</code></summary>
 <dl>
 <dd>
 
@@ -2129,7 +2523,12 @@ await client.datasets.getDatasetArticle("dataset_name", "https://www.example.com
 <dl>
 <dd>
 
-Search across all entity types (companies, people, investors, funds, deals, etc.) in a unified query. Returns matching entities with their type and basic information. Use this for broad discovery before drilling into specific entity types.
+Search medical and biomedical papers with a natural-language question.
+Federates PubMed, PMC full-text, ClinicalTrials.gov, and Semantic Scholar,
+then synthesizes a cited answer.
+
+`stream=true` returns text/event-stream with `tool_use`, `tool_result_summary`,
+`text_delta`, and `done` event types.
 </dd>
 </dl>
 </dd>
@@ -2144,7 +2543,83 @@ Search across all entity types (companies, people, investors, funds, deals, etc.
 <dd>
 
 ```typescript
-await client.general.search();
+await client.datasets.searchMedicalPapers({
+    question: "What is the evidence that BRCA1-mutated breast cancer patients benefit from PARP inhibitors?",
+    max_sources: 10,
+    include_trials: true,
+    recency_years: 10
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.ScientificAskRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `DatasetsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## General
+<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">search</a>({ ...params }) -> Captain.GeneralSearchResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cross-entity search across companies and people.
+
+Returns the company match first, then executives (C-suite) at that company, then other employees.
+
+Supports `limit` parameter to control results count (default: 25, max: 100).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.general.search({
+    q: "AI safety researchers at OpenAI",
+    limit: 10
+});
 
 ```
 </dd>
@@ -2180,7 +2655,7 @@ await client.general.search();
 </dl>
 </details>
 
-<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">searchShared</a>() -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">searchShared</a>({ ...params }) -> Captain.GeneralSearchSharedResponse</code></summary>
 <dl>
 <dd>
 
@@ -2192,7 +2667,9 @@ await client.general.search();
 <dl>
 <dd>
 
-Search for entities shared across your organization. Returns entities that multiple team members have accessed or tagged. Useful for discovering commonly referenced companies, investors, or people within your team.
+Shared/saved search across entities.
+
+Same as cross-entity search with shared filter support. Returns companies and people matching the query.
 </dd>
 </dl>
 </dd>
@@ -2223,6 +2700,14 @@ await client.general.searchShared();
 <dl>
 <dd>
 
+**request:** `Captain.GeneralSearchSharedRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **requestOptions:** `GeneralClient.RequestOptions` 
     
 </dd>
@@ -2235,7 +2720,7 @@ await client.general.searchShared();
 </dl>
 </details>
 
-<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">entityPeople</a>(entity_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">entityPeople</a>(entity_id, { ...params }) -> Captain.GeneralEntityPeopleResponse</code></summary>
 <dl>
 <dd>
 
@@ -2247,7 +2732,11 @@ await client.general.searchShared();
 <dl>
 <dd>
 
-Get people associated with any entity (company employees, fund team members, investor partners, etc.). Returns names, titles, and LinkedIn profiles for key people.
+Get people associated with an entity (company employees/leadership).
+
+Returns executives first (C-suite, VP, Director), then other employees. Results are deduplicated.
+
+Supports `limit` parameter (default: 25, max: 100).
 </dd>
 </dl>
 </dd>
@@ -2278,7 +2767,15 @@ await client.general.entityPeople("openai");
 <dl>
 <dd>
 
-**entity_id:** `string` 
+**entity_id:** `string` — Entity ID (any type)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Captain.GeneralEntityPeopleRequest` 
     
 </dd>
 </dl>
@@ -2298,7 +2795,7 @@ await client.general.entityPeople("openai");
 </dl>
 </details>
 
-<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">entityLocations</a>(entity_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">entityLocations</a>(entity_id) -> Captain.GeneralEntityLocationsResponse</code></summary>
 <dl>
 <dd>
 
@@ -2341,7 +2838,7 @@ await client.general.entityLocations("openai");
 <dl>
 <dd>
 
-**entity_id:** `string` 
+**entity_id:** `string` — Entity ID (any type)
     
 </dd>
 </dl>
@@ -2361,7 +2858,7 @@ await client.general.entityLocations("openai");
 </dl>
 </details>
 
-<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">entityAffiliates</a>(entity_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">entityAffiliates</a>(entity_id) -> Captain.GeneralEntityAffiliatesResponse</code></summary>
 <dl>
 <dd>
 
@@ -2404,7 +2901,7 @@ await client.general.entityAffiliates("openai");
 <dl>
 <dd>
 
-**entity_id:** `string` 
+**entity_id:** `string` — Entity ID (any type)
     
 </dd>
 </dl>
@@ -2424,7 +2921,7 @@ await client.general.entityAffiliates("openai");
 </dl>
 </details>
 
-<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">entityNews</a>(entity_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">entityNews</a>(entity_id, { ...params }) -> Captain.GeneralEntityNewsResponse</code></summary>
 <dl>
 <dd>
 
@@ -2467,7 +2964,7 @@ await client.general.entityNews("openai");
 <dl>
 <dd>
 
-**entity_id:** `string` 
+**entity_id:** `string` — Entity ID (any type)
     
 </dd>
 </dl>
@@ -2475,62 +2972,7 @@ await client.general.entityNews("openai");
 <dl>
 <dd>
 
-**requestOptions:** `GeneralClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.general.<a href="/src/api/resources/general/client/Client.ts">entityUpdates</a>(entity_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of data updates for any entity. Returns history of changes to the entity's profile, tracking when information was added or modified. Useful for monitoring data freshness.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.general.entityUpdates("openai");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**entity_id:** `string` 
+**request:** `Captain.GeneralEntityNewsRequest` 
     
 </dd>
 </dl>
@@ -2551,7 +2993,7 @@ await client.general.entityUpdates("openai");
 </details>
 
 ## Companies
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">search</a>() -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">search</a>({ ...params }) -> Captain.CompaniesSearchResponse</code></summary>
 <dl>
 <dd>
 
@@ -2563,7 +3005,20 @@ await client.general.entityUpdates("openai");
 <dl>
 <dd>
 
-Search for companies by name, industry, or location. Returns matching company profiles with employee count, industry classification, founding date, and headquarters. Use this to find company entity IDs for detailed lookups.
+Search for companies by name or natural language description.
+
+## Search Modes
+
+- **Direct lookup**: Short queries like `Stripe` or `OpenAI` resolve to a single company match
+- **Natural language search**: Longer queries like `AI startups in San Francisco raising Series B` return up to 5 matching companies with surface-level data
+
+The endpoint auto-detects which mode to use based on the query.
+
+## Response Fields
+
+Each result includes: name, website, description, employee_count, industry, location, founded, size, total_funding_raised, latest_funding_stage, tags, and linkedin_url.
+
+Use the entity_id or company identifier from results to call detail endpoints (bio, financing, investors, full).
 </dd>
 </dl>
 </dd>
@@ -2578,7 +3033,10 @@ Search for companies by name, industry, or location. Returns matching company pr
 <dd>
 
 ```typescript
-await client.companies.search();
+await client.companies.search({
+    q: "OpenAI",
+    limit: 10
+});
 
 ```
 </dd>
@@ -2590,6 +3048,14 @@ await client.companies.search();
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.CompaniesSearchRequest` 
+    
+</dd>
+</dl>
 
 <dl>
 <dd>
@@ -2606,7 +3072,74 @@ await client.companies.search();
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">bio</a>(company_id) -> unknown</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">full</a>(company_id) -> Captain.CompaniesFullResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the complete company record with ALL available data fields.
+
+Returns everything: base profile, funding details with amounts and investors, employee analytics and growth rates, executive changes, office locations, job postings, industry classifications, subsidiaries, and more.
+
+Use this after identifying a company via search to get the full picture.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.companies.full("anthropic.com");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CompaniesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">bio</a>(company_id) -> Captain.CompaniesBioResponse</code></summary>
 <dl>
 <dd>
 
@@ -2649,7 +3182,7 @@ await client.companies.bio("019cb8ac-adee-749e-a75e-a1c236f20f72");
 <dl>
 <dd>
 
-**company_id:** `string` 
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
     
 </dd>
 </dl>
@@ -2669,70 +3202,7 @@ await client.companies.bio("019cb8ac-adee-749e-a75e-a1c236f20f72");
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">industries</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get industry classifications including NAICS codes, SIC codes, and industry descriptions. Useful for filtering companies by vertical or sector.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.companies.industries("openai.com");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**company_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `CompaniesClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">financials</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">financials</a>(company_id, { ...params }) -> Captain.CompaniesFinancialsResponse</code></summary>
 <dl>
 <dd>
 
@@ -2775,7 +3245,15 @@ await client.companies.financials("ody_co_sample_msft");
 <dl>
 <dd>
 
-**company_id:** `string` 
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Captain.CompaniesFinancialsRequest` 
     
 </dd>
 </dl>
@@ -2795,7 +3273,7 @@ await client.companies.financials("ody_co_sample_msft");
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">financialsRecent</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">financialsRecent</a>(company_id) -> Captain.CompaniesFinancialsRecentResponse</code></summary>
 <dl>
 <dd>
 
@@ -2838,7 +3316,7 @@ await client.companies.financialsRecent("openai.com");
 <dl>
 <dd>
 
-**company_id:** `string` 
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
     
 </dd>
 </dl>
@@ -2858,7 +3336,7 @@ await client.companies.financialsRecent("openai.com");
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">financingRecent</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">financingRecent</a>(company_id) -> Captain.CompaniesFinancingRecentResponse</code></summary>
 <dl>
 <dd>
 
@@ -2901,7 +3379,7 @@ await client.companies.financingRecent("openai.com");
 <dl>
 <dd>
 
-**company_id:** `string` 
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
     
 </dd>
 </dl>
@@ -2921,7 +3399,7 @@ await client.companies.financingRecent("openai.com");
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">activeInvestors</a>(company_id) -> unknown</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">activeInvestors</a>(company_id) -> Captain.CompaniesActiveInvestorsResponse</code></summary>
 <dl>
 <dd>
 
@@ -2964,7 +3442,7 @@ await client.companies.activeInvestors("openai.com");
 <dl>
 <dd>
 
-**company_id:** `string` 
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
     
 </dd>
 </dl>
@@ -2984,70 +3462,7 @@ await client.companies.activeInvestors("openai.com");
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">allInvestors</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get complete investor history including historical investors from all funding rounds. Returns comprehensive list of all investors who have participated in company financing.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.companies.allInvestors("openai.com");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**company_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `CompaniesClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">deals</a>(company_id) -> unknown</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">deals</a>(company_id) -> Captain.CompaniesDealsResponse</code></summary>
 <dl>
 <dd>
 
@@ -3090,7 +3505,7 @@ await client.companies.deals("openai.com");
 <dl>
 <dd>
 
-**company_id:** `string` 
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
     
 </dd>
 </dl>
@@ -3110,7 +3525,7 @@ await client.companies.deals("openai.com");
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">serviceProviders</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">serviceProviders</a>(company_id) -> Captain.CompaniesServiceProvidersResponse</code></summary>
 <dl>
 <dd>
 
@@ -3153,7 +3568,7 @@ await client.companies.serviceProviders("openai.com");
 <dl>
 <dd>
 
-**company_id:** `string` 
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
     
 </dd>
 </dl>
@@ -3173,7 +3588,7 @@ await client.companies.serviceProviders("openai.com");
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">serviceProvidersDeal</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">serviceProvidersDeal</a>(company_id) -> Captain.CompaniesServiceProvidersDealResponse</code></summary>
 <dl>
 <dd>
 
@@ -3216,7 +3631,7 @@ await client.companies.serviceProvidersDeal("openai.com");
 <dl>
 <dd>
 
-**company_id:** `string` 
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
     
 </dd>
 </dl>
@@ -3236,7 +3651,7 @@ await client.companies.serviceProvidersDeal("openai.com");
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">debtFinancingRecent</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">debtFinancingRecent</a>(company_id) -> Captain.CompaniesDebtFinancingRecentResponse</code></summary>
 <dl>
 <dd>
 
@@ -3279,7 +3694,7 @@ await client.companies.debtFinancingRecent("openai.com");
 <dl>
 <dd>
 
-**company_id:** `string` 
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
     
 </dd>
 </dl>
@@ -3299,7 +3714,7 @@ await client.companies.debtFinancingRecent("openai.com");
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">similar</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">similar</a>(company_id, { ...params }) -> Captain.CompaniesSimilarResponse</code></summary>
 <dl>
 <dd>
 
@@ -3342,7 +3757,15 @@ await client.companies.similar("openai.com");
 <dl>
 <dd>
 
-**company_id:** `string` 
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Captain.CompaniesSimilarRequest` 
     
 </dd>
 </dl>
@@ -3362,7 +3785,7 @@ await client.companies.similar("openai.com");
 </dl>
 </details>
 
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">socialAnalytics</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">vcExitPredictions</a>(company_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -3374,70 +3797,7 @@ await client.companies.similar("openai.com");
 <dl>
 <dd>
 
-Get social media metrics including LinkedIn followers, Twitter engagement, and Facebook presence. Useful for measuring company online visibility and growth.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.companies.socialAnalytics("openai.com");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**company_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `CompaniesClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">vcExitPredictions</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Coming Soon: Get predicted likelihood and timeline for company exit events (IPO or acquisition). Will return ML-based exit probability scores and estimated exit valuation ranges when implemented.
+**Coming Soon** - Get predicted likelihood and timeline for company exit events (IPO or acquisition).
 </dd>
 </dl>
 </dd>
@@ -3468,70 +3828,7 @@ await client.companies.vcExitPredictions("openai.com");
 <dl>
 <dd>
 
-**company_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `CompaniesClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.companies.<a href="/src/api/resources/companies/client/Client.ts">updates</a>(company_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to company profile data. Returns history of changes to company information with timestamps and modified fields.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.companies.updates("openai.com");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**company_id:** `string` 
+**company_id:** `string` — Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
     
 </dd>
 </dl>
@@ -3552,7 +3849,7 @@ await client.companies.updates("openai.com");
 </details>
 
 ## People
-<details><summary><code>client.people.<a href="/src/api/resources/people/client/Client.ts">search</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.people.<a href="/src/api/resources/people/client/Client.ts">search</a>({ ...params }) -> Captain.PeopleSearchResponse</code></summary>
 <dl>
 <dd>
 
@@ -3564,7 +3861,18 @@ await client.companies.updates("openai.com");
 <dl>
 <dd>
 
-Search for professionals by name, company, title, or location. Returns matching profiles with current position, company, and LinkedIn URL. Use this to find person entity IDs for detailed lookups.
+Search for people by name, company, title, or natural language query. Returns LinkedIn profiles with rich metadata including professional headline, location, bio excerpt, follower count, and school.
+
+Use the returned `entity_id` with `/bio`, `/contact`, or `/education-work` to get full enrichment data.
+
+**Pagination:** Use `offset` and `limit` to page through results. Check `has_more` in the response to determine if more pages are available.
+
+**Large result sets:** Supports up to 500 results per request. For requests exceeding 100 results, the API automatically expands the search with query variations to discover more profiles, then deduplicates by LinkedIn URL.
+
+**Examples:**
+- `?q=engineers at Anthropic in San Francisco&limit=20`
+- `?q=Sam Altman&limit=1`
+- `?q=senior data scientists&company=Stripe&location=New York&limit=50&offset=0`
 </dd>
 </dl>
 </dd>
@@ -3579,7 +3887,11 @@ Search for professionals by name, company, title, or location. Returns matching 
 <dd>
 
 ```typescript
-await client.people.search();
+await client.people.search({
+    q: "engineers at Anthropic in San Francisco",
+    limit: 5,
+    offset: 0
+});
 
 ```
 </dd>
@@ -3615,7 +3927,7 @@ await client.people.search();
 </dl>
 </details>
 
-<details><summary><code>client.people.<a href="/src/api/resources/people/client/Client.ts">bio</a>(person_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.people.<a href="/src/api/resources/people/client/Client.ts">bio</a>(person_id) -> Captain.PeopleBioResponse</code></summary>
 <dl>
 <dd>
 
@@ -3627,7 +3939,7 @@ await client.people.search();
 <dl>
 <dd>
 
-Get comprehensive person profile including headline, summary, current company, location, and social profiles. This is the primary endpoint for person overview data.
+Get complete person profile including bio, contact information (emails, phones, social profiles), work history (all positions with companies, titles, dates), and education (schools, degrees, fields of study). One API call returns everything. Use the entity_id from /people/search results.
 </dd>
 </dl>
 </dd>
@@ -3642,7 +3954,7 @@ Get comprehensive person profile including headline, summary, current company, l
 <dd>
 
 ```typescript
-await client.people.bio("ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05");
+await client.people.bio("019d886b-c9e6-745a-b91f-d7ece19a914c");
 
 ```
 </dd>
@@ -3658,196 +3970,7 @@ await client.people.bio("ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05");
 <dl>
 <dd>
 
-**person_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `PeopleClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.people.<a href="/src/api/resources/people/client/Client.ts">contact</a>(person_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get contact information including email addresses, phone numbers, and social media profiles. Returns verified contact details for outreach.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.people.contact("linkedin.com/in/samaltman");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**person_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `PeopleClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.people.<a href="/src/api/resources/people/client/Client.ts">educationWork</a>(person_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get complete professional history including work experience and education. Returns job positions with companies, titles, dates, and degree information with schools and majors.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.people.educationWork("linkedin.com/in/samaltman");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**person_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `PeopleClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.people.<a href="/src/api/resources/people/client/Client.ts">updates</a>(person_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to person profile data. Returns history of career moves, title changes, and profile updates with timestamps.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.people.updates("linkedin.com/in/samaltman");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**person_id:** `string` 
+**person_id:** `string` — Person entity ID
     
 </dd>
 </dl>
@@ -3868,7 +3991,7 @@ await client.people.updates("linkedin.com/in/samaltman");
 </details>
 
 ## Deals
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">search</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">search</a>({ ...params }) -> Captain.DealsSearchResponse</code></summary>
 <dl>
 <dd>
 
@@ -3931,7 +4054,7 @@ await client.deals.search();
 </dl>
 </details>
 
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">bio</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">bio</a>(id) -> Captain.DealsBioResponse</code></summary>
 <dl>
 <dd>
 
@@ -3974,7 +4097,7 @@ await client.deals.bio("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Deal entity ID
     
 </dd>
 </dl>
@@ -3994,70 +4117,7 @@ await client.deals.bio("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">detailed</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get comprehensive deal data combining bio, investors, valuation, and terms in a single response. Use this for complete deal intelligence without multiple API calls.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.deals.detailed("deal_openai_0");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `DealsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">investors</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">investors</a>(id) -> Captain.DealsInvestorsResponse</code></summary>
 <dl>
 <dd>
 
@@ -4100,7 +4160,7 @@ await client.deals.investors("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Deal entity ID
     
 </dd>
 </dl>
@@ -4120,7 +4180,7 @@ await client.deals.investors("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">serviceProviders</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">serviceProviders</a>(id) -> Captain.DealsServiceProvidersResponse</code></summary>
 <dl>
 <dd>
 
@@ -4163,7 +4223,7 @@ await client.deals.serviceProviders("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Deal entity ID
     
 </dd>
 </dl>
@@ -4183,7 +4243,7 @@ await client.deals.serviceProviders("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">valuation</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">valuation</a>(id) -> Captain.DealsValuationResponse</code></summary>
 <dl>
 <dd>
 
@@ -4226,7 +4286,7 @@ await client.deals.valuation("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Deal entity ID
     
 </dd>
 </dl>
@@ -4246,7 +4306,7 @@ await client.deals.valuation("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">stockInfo</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">stockInfo</a>(id) -> Captain.DealsStockInfoResponse</code></summary>
 <dl>
 <dd>
 
@@ -4289,7 +4349,7 @@ await client.deals.stockInfo("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Deal entity ID
     
 </dd>
 </dl>
@@ -4309,7 +4369,7 @@ await client.deals.stockInfo("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">capTable</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">capTable</a>(id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -4321,7 +4381,7 @@ await client.deals.stockInfo("deal_openai_0");
 <dl>
 <dd>
 
-Coming Soon: Get capitalization table showing ownership breakdown after the deal. Will return equity ownership percentages, share counts, and investor stakes when implemented.
+**Coming Soon** - Get capitalization table showing ownership breakdown after the deal.
 </dd>
 </dl>
 </dd>
@@ -4352,7 +4412,7 @@ await client.deals.capTable("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Deal entity ID
     
 </dd>
 </dl>
@@ -4372,7 +4432,7 @@ await client.deals.capTable("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">tranche</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">tranche</a>(id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -4384,7 +4444,7 @@ await client.deals.capTable("deal_openai_0");
 <dl>
 <dd>
 
-Coming Soon: Get information about deal tranches and payment schedules for structured financing. Will return tranche amounts, dates, and conditions when implemented.
+**Coming Soon** - Get information about deal tranches and payment schedules for structured financing.
 </dd>
 </dl>
 </dd>
@@ -4415,7 +4475,7 @@ await client.deals.tranche("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Deal entity ID
     
 </dd>
 </dl>
@@ -4435,7 +4495,7 @@ await client.deals.tranche("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">debtLenders</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">debtLenders</a>(id) -> Captain.DealsDebtLendersResponse</code></summary>
 <dl>
 <dd>
 
@@ -4478,7 +4538,7 @@ await client.deals.debtLenders("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Deal entity ID
     
 </dd>
 </dl>
@@ -4498,7 +4558,7 @@ await client.deals.debtLenders("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">multiples</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">multiples</a>(id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -4510,7 +4570,7 @@ await client.deals.debtLenders("deal_openai_0");
 <dl>
 <dd>
 
-Coming Soon: Get valuation multiples for the deal including revenue multiple, EBITDA multiple, and comparable transaction metrics. Will return detailed valuation analysis when implemented.
+**Coming Soon** - Get valuation multiples for the deal including revenue multiple, EBITDA multiple, and comparable transaction metrics.
 </dd>
 </dl>
 </dd>
@@ -4541,70 +4601,7 @@ await client.deals.multiples("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `DealsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.deals.<a href="/src/api/resources/deals/client/Client.ts">updates</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to deal information. Returns history of changes to deal data with timestamps and modified fields.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.deals.updates("deal_openai_0");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**id:** `string` 
+**id:** `string` — Deal entity ID
     
 </dd>
 </dl>
@@ -4625,7 +4622,7 @@ await client.deals.updates("deal_openai_0");
 </details>
 
 ## Investors
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">search</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">search</a>({ ...params }) -> Captain.InvestorsSearchResponse</code></summary>
 <dl>
 <dd>
 
@@ -4688,7 +4685,7 @@ await client.investors.search();
 </dl>
 </details>
 
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">bio</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">bio</a>(id) -> Captain.InvestorsBioResponse</code></summary>
 <dl>
 <dd>
 
@@ -4731,7 +4728,7 @@ await client.investors.bio("ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Investor name (e.g., 'Sequoia Capital') or entity ID from /investors/search
     
 </dd>
 </dl>
@@ -4751,7 +4748,7 @@ await client.investors.bio("ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16");
 </dl>
 </details>
 
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">activeInvestments</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">activeInvestments</a>(id, { ...params }) -> Captain.InvestorsActiveInvestmentsResponse</code></summary>
 <dl>
 <dd>
 
@@ -4764,6 +4761,8 @@ await client.investors.bio("ody_inv_019cb8ac-g789-749e-a75e-h7i880j64d16");
 <dd>
 
 Get current portfolio companies that the investor has active positions in. Returns company names, investment dates, and current status.
+
+Supports pagination via `page` and `page_size` query parameters. Response includes `total_in_database` for the full count across all pages.
 </dd>
 </dl>
 </dd>
@@ -4794,7 +4793,15 @@ await client.investors.activeInvestments("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Investor name (e.g., 'Sequoia Capital') or entity ID from /investors/search
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Captain.InvestorsActiveInvestmentsRequest` 
     
 </dd>
 </dl>
@@ -4814,70 +4821,7 @@ await client.investors.activeInvestments("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">allInvestments</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get complete investment history including current portfolio and exited positions. Returns all companies the investor has backed with investment details and outcomes.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.investors.allInvestments("deal_openai_0");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `InvestorsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">preferences</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">preferences</a>(id) -> Captain.InvestorsPreferencesResponse</code></summary>
 <dl>
 <dd>
 
@@ -4920,7 +4864,7 @@ await client.investors.preferences("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Investor name (e.g., 'Sequoia Capital') or entity ID from /investors/search
     
 </dd>
 </dl>
@@ -4940,7 +4884,7 @@ await client.investors.preferences("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">funds</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">funds</a>(id) -> Captain.InvestorsFundsResponse</code></summary>
 <dl>
 <dd>
 
@@ -4983,7 +4927,7 @@ await client.investors.funds("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Investor name (e.g., 'Sequoia Capital') or entity ID from /investors/search
     
 </dd>
 </dl>
@@ -5003,7 +4947,7 @@ await client.investors.funds("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">fundsLatest</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">fundsLatest</a>(id) -> Captain.InvestorsFundsLatestResponse</code></summary>
 <dl>
 <dd>
 
@@ -5046,7 +4990,7 @@ await client.investors.fundsLatest("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Investor name (e.g., 'Sequoia Capital') or entity ID from /investors/search
     
 </dd>
 </dl>
@@ -5066,7 +5010,7 @@ await client.investors.fundsLatest("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">boardSeats</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">boardSeats</a>(id) -> Captain.InvestorsBoardSeatsResponse</code></summary>
 <dl>
 <dd>
 
@@ -5109,7 +5053,7 @@ await client.investors.boardSeats("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Investor name (e.g., 'Sequoia Capital') or entity ID from /investors/search
     
 </dd>
 </dl>
@@ -5129,7 +5073,7 @@ await client.investors.boardSeats("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">serviceProviders</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">serviceProviders</a>(id) -> Captain.InvestorsServiceProvidersResponse</code></summary>
 <dl>
 <dd>
 
@@ -5172,7 +5116,7 @@ await client.investors.serviceProviders("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Investor name (e.g., 'Sequoia Capital') or entity ID from /investors/search
     
 </dd>
 </dl>
@@ -5192,7 +5136,7 @@ await client.investors.serviceProviders("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">serviceProvidersDeal</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">serviceProvidersDeal</a>(id) -> Captain.InvestorsServiceProvidersDealResponse</code></summary>
 <dl>
 <dd>
 
@@ -5235,70 +5179,7 @@ await client.investors.serviceProvidersDeal("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `InvestorsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.investors.<a href="/src/api/resources/investors/client/Client.ts">updates</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to investor profile data. Returns history of changes including new investments, fund raises, and team changes with timestamps.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.investors.updates("deal_openai_0");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**id:** `string` 
+**id:** `string` — Investor name (e.g., 'Sequoia Capital') or entity ID from /investors/search
     
 </dd>
 </dl>
@@ -5319,7 +5200,7 @@ await client.investors.updates("deal_openai_0");
 </details>
 
 ## Funds
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">search</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">search</a>({ ...params }) -> Captain.FundsSearchResponse</code></summary>
 <dl>
 <dd>
 
@@ -5346,7 +5227,10 @@ Search for venture capital and private equity funds by name. Returns matching fu
 <dd>
 
 ```typescript
-await client.funds.search();
+await client.funds.search({
+    q: "Sequoia Capital Fund",
+    limit: 10
+});
 
 ```
 </dd>
@@ -5382,7 +5266,7 @@ await client.funds.search();
 </dl>
 </details>
 
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">bio</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">bio</a>(fund_id) -> Captain.FundsBioResponse</code></summary>
 <dl>
 <dd>
 
@@ -5425,7 +5309,7 @@ await client.funds.bio("sequoia");
 <dl>
 <dd>
 
-**fund_id:** `string` 
+**fund_id:** `string` — Fund entity ID
     
 </dd>
 </dl>
@@ -5445,7 +5329,7 @@ await client.funds.bio("sequoia");
 </dl>
 </details>
 
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">performance</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">performance</a>(fund_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -5457,7 +5341,7 @@ await client.funds.bio("sequoia");
 <dl>
 <dd>
 
-Coming Soon: Get fund performance metrics including IRR, TVPI, DPI, and RVPI. Will return LP-level performance data when implemented with proprietary fund reporting.
+**Coming Soon** - Get fund performance metrics including IRR, TVPI, DPI, and RVPI.
 </dd>
 </dl>
 </dd>
@@ -5488,7 +5372,7 @@ await client.funds.performance("sequoia");
 <dl>
 <dd>
 
-**fund_id:** `string` 
+**fund_id:** `string` — Fund entity ID
     
 </dd>
 </dl>
@@ -5508,7 +5392,7 @@ await client.funds.performance("sequoia");
 </dl>
 </details>
 
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">activeInvestments</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">activeInvestments</a>(fund_id, { ...params }) -> Captain.FundsActiveInvestmentsResponse</code></summary>
 <dl>
 <dd>
 
@@ -5521,6 +5405,8 @@ await client.funds.performance("sequoia");
 <dd>
 
 Get current portfolio companies invested by this specific fund. Returns company names, investment amounts, and current status.
+
+Supports pagination via `page` and `page_size` query parameters. Response includes `total_in_database` for the full count across all pages.
 </dd>
 </dl>
 </dd>
@@ -5551,7 +5437,15 @@ await client.funds.activeInvestments("sequoia");
 <dl>
 <dd>
 
-**fund_id:** `string` 
+**fund_id:** `string` — Fund entity ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Captain.FundsActiveInvestmentsRequest` 
     
 </dd>
 </dl>
@@ -5571,7 +5465,7 @@ await client.funds.activeInvestments("sequoia");
 </dl>
 </details>
 
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">allInvestments</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">commitments</a>(fund_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -5583,70 +5477,7 @@ await client.funds.activeInvestments("sequoia");
 <dl>
 <dd>
 
-Get complete investment history for this specific fund including current and exited positions. Returns all companies backed by the fund with outcomes.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.funds.allInvestments("sequoia");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**fund_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `FundsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">commitments</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get limited partner commitments to the fund including LP names and commitment amounts. Returns investor base and capital structure.
+**Coming Soon** - Get limited partner commitments to the fund including LP names and commitment amounts. Returns investor base and capital structure.
 </dd>
 </dl>
 </dd>
@@ -5677,7 +5508,7 @@ await client.funds.commitments("sequoia");
 <dl>
 <dd>
 
-**fund_id:** `string` 
+**fund_id:** `string` — Fund entity ID
     
 </dd>
 </dl>
@@ -5697,7 +5528,7 @@ await client.funds.commitments("sequoia");
 </dl>
 </details>
 
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">cashFlows</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">cashFlows</a>(fund_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -5709,7 +5540,7 @@ await client.funds.commitments("sequoia");
 <dl>
 <dd>
 
-Coming Soon: Get fund cash flow history including capital calls and distributions. Will return quarterly cash flow statements when implemented with LP reporting data.
+**Coming Soon** - Get fund cash flow history including capital calls and distributions.
 </dd>
 </dl>
 </dd>
@@ -5740,7 +5571,7 @@ await client.funds.cashFlows("sequoia");
 <dl>
 <dd>
 
-**fund_id:** `string` 
+**fund_id:** `string` — Fund entity ID
     
 </dd>
 </dl>
@@ -5760,7 +5591,7 @@ await client.funds.cashFlows("sequoia");
 </dl>
 </details>
 
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">benchmark</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">benchmark</a>(fund_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -5772,7 +5603,7 @@ await client.funds.cashFlows("sequoia");
 <dl>
 <dd>
 
-Coming Soon: Get fund performance compared to industry benchmarks and peer funds. Will return quartile rankings and comparative metrics when implemented.
+**Coming Soon** - Get fund performance compared to industry benchmarks and peer funds.
 </dd>
 </dl>
 </dd>
@@ -5803,7 +5634,7 @@ await client.funds.benchmark("sequoia");
 <dl>
 <dd>
 
-**fund_id:** `string` 
+**fund_id:** `string` — Fund entity ID
     
 </dd>
 </dl>
@@ -5823,7 +5654,7 @@ await client.funds.benchmark("sequoia");
 </dl>
 </details>
 
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">people</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">preferences</a>(fund_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -5835,70 +5666,7 @@ await client.funds.benchmark("sequoia");
 <dl>
 <dd>
 
-Get investment team members for the fund including partners, principals, and associates. Returns names, titles, and LinkedIn profiles.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.funds.people("sequoia");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**fund_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `FundsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">preferences</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get investment criteria and preferences for the fund including stage focus, sector preferences, geography, and check size ranges.
+**Coming Soon** - Get investment criteria and preferences for the fund including stage focus, sector preferences, geography, and check size ranges.
 </dd>
 </dl>
 </dd>
@@ -5929,70 +5697,7 @@ await client.funds.preferences("sequoia");
 <dl>
 <dd>
 
-**fund_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `FundsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.funds.<a href="/src/api/resources/funds/client/Client.ts">updates</a>(fund_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to fund profile data. Returns history of changes including new investments, exits, and team changes with timestamps.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.funds.updates("sequoia");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**fund_id:** `string` 
+**fund_id:** `string` — Fund entity ID
     
 </dd>
 </dl>
@@ -6013,7 +5718,7 @@ await client.funds.updates("sequoia");
 </details>
 
 ## LimitedPartners
-<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsSearch</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsSearch</a>({ ...params }) -> Captain.LpsSearchResponse</code></summary>
 <dl>
 <dd>
 
@@ -6040,7 +5745,10 @@ Search for institutional limited partners including pension funds, endowments, a
 <dd>
 
 ```typescript
-await client.limitedPartners.lpsSearch();
+await client.limitedPartners.lpsSearch({
+    q: "CalPERS",
+    limit: 10
+});
 
 ```
 </dd>
@@ -6076,7 +5784,7 @@ await client.limitedPartners.lpsSearch();
 </dl>
 </details>
 
-<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsBio</a>(lp_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsBio</a>(lp_id) -> Captain.LpsBioResponse</code></summary>
 <dl>
 <dd>
 
@@ -6119,7 +5827,7 @@ await client.limitedPartners.lpsBio("calpers");
 <dl>
 <dd>
 
-**lp_id:** `string` 
+**lp_id:** `string` — LP entity ID
     
 </dd>
 </dl>
@@ -6139,7 +5847,7 @@ await client.limitedPartners.lpsBio("calpers");
 </dl>
 </details>
 
-<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsCommitmentsDetailed</a>(lp_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsCommitmentsDetailed</a>(lp_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -6151,7 +5859,7 @@ await client.limitedPartners.lpsBio("calpers");
 <dl>
 <dd>
 
-Get detailed fund commitments including specific fund names, commitment amounts, vintage years, and commitment status. Returns complete LP portfolio.
+**Coming Soon** - Get detailed fund commitments including specific fund names, commitment amounts, vintage years, and commitment status. Returns complete LP portfolio.
 </dd>
 </dl>
 </dd>
@@ -6182,7 +5890,7 @@ await client.limitedPartners.lpsCommitmentsDetailed("calpers");
 <dl>
 <dd>
 
-**lp_id:** `string` 
+**lp_id:** `string` — LP entity ID
     
 </dd>
 </dl>
@@ -6202,7 +5910,7 @@ await client.limitedPartners.lpsCommitmentsDetailed("calpers");
 </dl>
 </details>
 
-<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsCommitmentsAggregates</a>(lp_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsCommitmentsAggregates</a>(lp_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -6214,7 +5922,7 @@ await client.limitedPartners.lpsCommitmentsDetailed("calpers");
 <dl>
 <dd>
 
-Get aggregated commitment statistics including total commitments by vintage year, fund type, and geography. Returns high-level allocation summary.
+**Coming Soon** - Get aggregated commitment statistics including total commitments by vintage year, fund type, and geography. Returns high-level allocation summary.
 </dd>
 </dl>
 </dd>
@@ -6245,7 +5953,7 @@ await client.limitedPartners.lpsCommitmentsAggregates("calpers");
 <dl>
 <dd>
 
-**lp_id:** `string` 
+**lp_id:** `string` — LP entity ID
     
 </dd>
 </dl>
@@ -6265,7 +5973,7 @@ await client.limitedPartners.lpsCommitmentsAggregates("calpers");
 </dl>
 </details>
 
-<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsAllocationsTarget</a>(lp_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsAllocationsTarget</a>(lp_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -6277,7 +5985,7 @@ await client.limitedPartners.lpsCommitmentsAggregates("calpers");
 <dl>
 <dd>
 
-Get target allocation percentages by asset class, geography, and strategy. Returns investment policy guidelines and target portfolio mix.
+**Coming Soon** - Get target allocation percentages by asset class, geography, and strategy. Returns investment policy guidelines and target portfolio mix.
 </dd>
 </dl>
 </dd>
@@ -6308,7 +6016,7 @@ await client.limitedPartners.lpsAllocationsTarget("calpers");
 <dl>
 <dd>
 
-**lp_id:** `string` 
+**lp_id:** `string` — LP entity ID
     
 </dd>
 </dl>
@@ -6328,7 +6036,7 @@ await client.limitedPartners.lpsAllocationsTarget("calpers");
 </dl>
 </details>
 
-<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsAllocationsActual</a>(lp_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsAllocationsActual</a>(lp_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -6340,7 +6048,7 @@ await client.limitedPartners.lpsAllocationsTarget("calpers");
 <dl>
 <dd>
 
-Get actual current allocation percentages by asset class, geography, and strategy. Returns real portfolio composition and compare to targets.
+**Coming Soon** - Get actual current allocation percentages by asset class, geography, and strategy. Returns real portfolio composition and compare to targets.
 </dd>
 </dl>
 </dd>
@@ -6371,7 +6079,7 @@ await client.limitedPartners.lpsAllocationsActual("calpers");
 <dl>
 <dd>
 
-**lp_id:** `string` 
+**lp_id:** `string` — LP entity ID
     
 </dd>
 </dl>
@@ -6391,7 +6099,7 @@ await client.limitedPartners.lpsAllocationsActual("calpers");
 </dl>
 </details>
 
-<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsCommitmentPreferences</a>(lp_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsCommitmentPreferences</a>(lp_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -6403,7 +6111,7 @@ await client.limitedPartners.lpsAllocationsActual("calpers");
 <dl>
 <dd>
 
-Get commitment preferences including preferred fund sizes, vintage year focus, and investment stage preferences. Useful for GP fundraising targeting.
+**Coming Soon** - Get commitment preferences including preferred fund sizes, vintage year focus, and investment stage preferences. Useful for GP fundraising targeting.
 </dd>
 </dl>
 </dd>
@@ -6434,7 +6142,7 @@ await client.limitedPartners.lpsCommitmentPreferences("calpers");
 <dl>
 <dd>
 
-**lp_id:** `string` 
+**lp_id:** `string` — LP entity ID
     
 </dd>
 </dl>
@@ -6454,7 +6162,7 @@ await client.limitedPartners.lpsCommitmentPreferences("calpers");
 </dl>
 </details>
 
-<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsServiceProviders</a>(lp_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsServiceProviders</a>(lp_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -6466,7 +6174,7 @@ await client.limitedPartners.lpsCommitmentPreferences("calpers");
 <dl>
 <dd>
 
-Get service providers used by the LP including consultants, custodians, and legal advisors. Returns firm names and service types.
+**Coming Soon** - Get service providers used by the LP including consultants, custodians, and legal advisors. Returns firm names and service types.
 </dd>
 </dl>
 </dd>
@@ -6497,70 +6205,7 @@ await client.limitedPartners.lpsServiceProviders("calpers");
 <dl>
 <dd>
 
-**lp_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `LimitedPartnersClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.limitedPartners.<a href="/src/api/resources/limitedPartners/client/Client.ts">lpsUpdates</a>(lp_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to LP profile data. Returns history of changes including new commitments, policy changes, and team updates with timestamps.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.limitedPartners.lpsUpdates("calpers");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**lp_id:** `string` 
+**lp_id:** `string` — LP entity ID
     
 </dd>
 </dl>
@@ -6581,7 +6226,7 @@ await client.limitedPartners.lpsUpdates("calpers");
 </details>
 
 ## ServiceProviders
-<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">search</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">search</a>({ ...params }) -> Captain.ServiceProvidersSearchResponse</code></summary>
 <dl>
 <dd>
 
@@ -6608,7 +6253,10 @@ Search for service providers including law firms, accounting firms, investment b
 <dd>
 
 ```typescript
-await client.serviceProviders.search();
+await client.serviceProviders.search({
+    q: "Wilson Sonsini",
+    limit: 10
+});
 
 ```
 </dd>
@@ -6644,7 +6292,7 @@ await client.serviceProviders.search();
 </dl>
 </details>
 
-<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">bio</a>(provider_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">bio</a>(provider_id) -> Captain.ServiceProvidersBioResponse</code></summary>
 <dl>
 <dd>
 
@@ -6687,7 +6335,7 @@ await client.serviceProviders.bio("wilson-sonsini");
 <dl>
 <dd>
 
-**provider_id:** `string` 
+**provider_id:** `string` — Service provider entity ID
     
 </dd>
 </dl>
@@ -6707,7 +6355,7 @@ await client.serviceProviders.bio("wilson-sonsini");
 </dl>
 </details>
 
-<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">companies</a>(provider_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">companies</a>(provider_id) -> Captain.ServiceProvidersCompaniesResponse</code></summary>
 <dl>
 <dd>
 
@@ -6750,7 +6398,7 @@ await client.serviceProviders.companies("wilson-sonsini");
 <dl>
 <dd>
 
-**provider_id:** `string` 
+**provider_id:** `string` — Service provider entity ID
     
 </dd>
 </dl>
@@ -6770,7 +6418,7 @@ await client.serviceProviders.companies("wilson-sonsini");
 </dl>
 </details>
 
-<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">deals</a>(provider_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">deals</a>(provider_id) -> Captain.ServiceProvidersDealsResponse</code></summary>
 <dl>
 <dd>
 
@@ -6813,7 +6461,7 @@ await client.serviceProviders.deals("wilson-sonsini");
 <dl>
 <dd>
 
-**provider_id:** `string` 
+**provider_id:** `string` — Service provider entity ID
     
 </dd>
 </dl>
@@ -6833,7 +6481,7 @@ await client.serviceProviders.deals("wilson-sonsini");
 </dl>
 </details>
 
-<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">investors</a>(provider_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">investors</a>(provider_id) -> Captain.ServiceProvidersInvestorsResponse</code></summary>
 <dl>
 <dd>
 
@@ -6876,7 +6524,7 @@ await client.serviceProviders.investors("wilson-sonsini");
 <dl>
 <dd>
 
-**provider_id:** `string` 
+**provider_id:** `string` — Service provider entity ID
     
 </dd>
 </dl>
@@ -6896,7 +6544,7 @@ await client.serviceProviders.investors("wilson-sonsini");
 </dl>
 </details>
 
-<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">funds</a>(provider_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">funds</a>(provider_id) -> Captain.ServiceProvidersFundsResponse</code></summary>
 <dl>
 <dd>
 
@@ -6939,7 +6587,7 @@ await client.serviceProviders.funds("wilson-sonsini");
 <dl>
 <dd>
 
-**provider_id:** `string` 
+**provider_id:** `string` — Service provider entity ID
     
 </dd>
 </dl>
@@ -6959,7 +6607,7 @@ await client.serviceProviders.funds("wilson-sonsini");
 </dl>
 </details>
 
-<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">limitedPartners</a>(provider_id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">limitedPartners</a>(provider_id) -> void</code></summary>
 <dl>
 <dd>
 
@@ -6971,7 +6619,7 @@ await client.serviceProviders.funds("wilson-sonsini");
 <dl>
 <dd>
 
-Get limited partners that have engaged this service provider. Returns LP clients with service types and relationship details.
+**Coming Soon** - Get limited partners that have engaged this service provider. Returns LP clients with service types and relationship details.
 </dd>
 </dl>
 </dd>
@@ -7002,70 +6650,7 @@ await client.serviceProviders.limitedPartners("wilson-sonsini");
 <dl>
 <dd>
 
-**provider_id:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**requestOptions:** `ServiceProvidersClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.serviceProviders.<a href="/src/api/resources/serviceProviders/client/Client.ts">updates</a>(provider_id) -> Record&lt;string, unknown&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Get changelog of updates to service provider profile data. Returns history of changes including new engagements, office openings, and team changes with timestamps.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.serviceProviders.updates("wilson-sonsini");
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**provider_id:** `string` 
+**provider_id:** `string` — Service provider entity ID
     
 </dd>
 </dl>
@@ -7086,7 +6671,7 @@ await client.serviceProviders.updates("wilson-sonsini");
 </details>
 
 ## Patents
-<details><summary><code>client.patents.<a href="/src/api/resources/patents/client/Client.ts">search</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.patents.<a href="/src/api/resources/patents/client/Client.ts">search</a>({ ...params }) -> Captain.PatentsSearchResponse</code></summary>
 <dl>
 <dd>
 
@@ -7113,7 +6698,10 @@ Search for patents by title, inventor, assignee, or classification. Returns matc
 <dd>
 
 ```typescript
-await client.patents.search();
+await client.patents.search({
+    q: "machine learning",
+    limit: 10
+});
 
 ```
 </dd>
@@ -7149,7 +6737,7 @@ await client.patents.search();
 </dl>
 </details>
 
-<details><summary><code>client.patents.<a href="/src/api/resources/patents/client/Client.ts">getById</a>(id) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.patents.<a href="/src/api/resources/patents/client/Client.ts">getById</a>(id) -> Captain.PatentsGetByIdResponse</code></summary>
 <dl>
 <dd>
 
@@ -7161,7 +6749,11 @@ await client.patents.search();
 <dl>
 <dd>
 
-Get detailed patent information including abstract, claims, inventors, citations, and prosecution history. Returns comprehensive patent profile.
+Get patent details by patent number.
+
+Uses Google Patents search engine to find structured patent data including title, abstract, assignee, inventors, filing date, and publication date.
+
+Returns a direct link to the patent on Google Patents.
 </dd>
 </dl>
 </dd>
@@ -7192,7 +6784,7 @@ await client.patents.getById("deal_openai_0");
 <dl>
 <dd>
 
-**id:** `string` 
+**id:** `string` — Patent ID or number
     
 </dd>
 </dl>
@@ -7212,7 +6804,7 @@ await client.patents.getById("deal_openai_0");
 </dl>
 </details>
 
-<details><summary><code>client.patents.<a href="/src/api/resources/patents/client/Client.ts">getFile</a>(entityId) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.patents.<a href="/src/api/resources/patents/client/Client.ts">getFile</a>(entityId) -> Captain.PatentsGetFileResponse</code></summary>
 <dl>
 <dd>
 
@@ -7255,7 +6847,7 @@ await client.patents.getFile("US11234567B2");
 <dl>
 <dd>
 
-**entityId:** `string` 
+**entityId:** `string` — Patent entity ID
     
 </dd>
 </dl>
@@ -7276,7 +6868,7 @@ await client.patents.getFile("US11234567B2");
 </details>
 
 ## CreditAnalysis
-<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">newsSearch</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">newsSearch</a>({ ...params }) -> Captain.CreditAnalysisNewsSearchResponse</code></summary>
 <dl>
 <dd>
 
@@ -7303,7 +6895,10 @@ Search for credit-related news and filings including bond issuances, credit rati
 <dd>
 
 ```typescript
-await client.creditAnalysis.newsSearch();
+await client.creditAnalysis.newsSearch({
+    q: "Ares Capital",
+    limit: 10
+});
 
 ```
 </dd>
@@ -7339,7 +6934,7 @@ await client.creditAnalysis.newsSearch();
 </dl>
 </details>
 
-<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">newsRecent</a>() -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">newsRecent</a>({ ...params }) -> Captain.CreditAnalysisNewsRecentResponse</code></summary>
 <dl>
 <dd>
 
@@ -7382,6 +6977,14 @@ await client.creditAnalysis.newsRecent();
 <dl>
 <dd>
 
+**request:** `Captain.CreditAnalysisNewsRecentRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **requestOptions:** `CreditAnalysisClient.RequestOptions` 
     
 </dd>
@@ -7394,7 +6997,7 @@ await client.creditAnalysis.newsRecent();
 </dl>
 </details>
 
-<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">newsDetail</a>(newsId) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">newsDetail</a>(newsId) -> Captain.CreditAnalysisNewsDetailResponse</code></summary>
 <dl>
 <dd>
 
@@ -7437,7 +7040,7 @@ await client.creditAnalysis.newsDetail("abc123def456");
 <dl>
 <dd>
 
-**newsId:** `string` 
+**newsId:** `string` — News article ID
     
 </dd>
 </dl>
@@ -7457,7 +7060,7 @@ await client.creditAnalysis.newsDetail("abc123def456");
 </dl>
 </details>
 
-<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">newsAttachment</a>(newsId) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">newsAttachment</a>(newsId) -> void</code></summary>
 <dl>
 <dd>
 
@@ -7469,7 +7072,7 @@ await client.creditAnalysis.newsDetail("abc123def456");
 <dl>
 <dd>
 
-Download attachment files associated with credit news including prospectuses, indentures, and rating reports. Returns document files.
+**Coming Soon** - Download attachment files associated with credit news including prospectuses, indentures, and rating reports. Returns document files.
 </dd>
 </dl>
 </dd>
@@ -7500,7 +7103,7 @@ await client.creditAnalysis.newsAttachment("abc123def456");
 <dl>
 <dd>
 
-**newsId:** `string` 
+**newsId:** `string` — News article ID
     
 </dd>
 </dl>
@@ -7520,7 +7123,7 @@ await client.creditAnalysis.newsAttachment("abc123def456");
 </dl>
 </details>
 
-<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">newsBulk</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">newsBulk</a>({ ...params }) -> Captain.CreditAnalysisNewsBulkResponse</code></summary>
 <dl>
 <dd>
 
@@ -7585,8 +7188,1338 @@ await client.creditAnalysis.newsBulk({
 </dl>
 </details>
 
-## Fundamentals
-<details><summary><code>client.fundamentals.<a href="/src/api/resources/fundamentals/client/Client.ts">sandbox</a>() -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">listBdcs</a>() -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List all tracked Business Development Companies (BDCs). BDCs are publicly traded private credit funds that disclose every loan quarterly in SEC 10-Q/10-K filings.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.listBdcs();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">bdcSearch</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search across all indexed BDC portfolios for a borrower, industry, or keyword.
+
+Searches loan-level data from ~50 BDC quarterly filings covering $150B+ in direct loans. Returns matching investments with terms (spread, seniority, maturity, fair value).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.bdcSearch({
+    q: "software",
+    seniority: "first_lien",
+    limit: 10
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.CreditAnalysisBdcSearchRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">bdcPortfolio</a>(ticker, { ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Full Schedule of Investments for a specific BDC, parsed from SEC 10-Q/10-K filings.
+
+Each investment includes: borrower name, industry, investment type, seniority, coupon, spread, reference rate, maturity, principal, fair value, and non-accrual status.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.bdcPortfolio("ARCC");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**ticker:** `string` — BDC ticker symbol (e.g., ARCC, BXSL, FSK)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Captain.CreditAnalysisBdcPortfolioRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">bdcStats</a>(ticker) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Aggregate portfolio statistics for a BDC. Returns weighted average spread, non-accrual rate, seniority breakdown, and top industries.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.bdcStats("ARCC");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**ticker:** `string` — BDC ticker symbol
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">borrowerLookup</a>(name) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cross-BDC borrower lookup  -  find a company across all BDC portfolios.
+
+Returns every BDC that holds this borrower's debt, with position sizes, spreads, and valuations. Reveals syndication patterns and allows cross-lender credit deterioration monitoring.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.borrowerLookup("Finastra");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `string` — Borrower/company name
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">marketOverview</a>() -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Comprehensive private credit market snapshot from free public sources.
+
+Returns:
+- **Lending standards** (SLOOS): Net % of banks tightening C&I loan standards
+- **Credit spreads**: ICE BofA High Yield, BBB, BB, CCC spreads
+- **Bank lending**: Total C&I loans outstanding
+- **Interest rates**: 10Y Treasury, SOFR
+- **Financial conditions**: St. Louis Financial Stress Index, Chicago NFCI
+
+Data sourced from Federal Reserve (FRED API), updated daily/weekly/quarterly.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.marketOverview();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">marketSpreads</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Current and historical credit spread data from ICE BofA indices. Returns High Yield, BBB, BB, and CCC spreads with historical trend.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.marketSpreads({
+    history: 30
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.CreditAnalysisMarketSpreadsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">lendingStandards</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Federal Reserve Senior Loan Officer Opinion Survey (SLOOS) data. Shows net % of banks tightening or easing C&I loan standards. Leading indicator for private credit market conditions.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.lendingStandards({
+    history: 20
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.CreditAnalysisLendingStandardsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">fundsSearch</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search private credit funds via SEC Form D filings. Form D is filed when private funds raise capital under Regulation D. Covers fund formations, managers, and capital raised.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.fundsSearch({
+    q: "Ares",
+    strategy: "direct_lending"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.CreditAnalysisFundsSearchRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">fundFormations</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Recent private credit fund formations from SEC Form D filings. Shows new funds launching in the private credit space.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.fundFormations({
+    days_back: 90
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.CreditAnalysisFundFormationsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">listManagers</a>() -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List known private credit fund managers with their strategies and SEC CIK numbers.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.listManagers();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">managerDetail</a>(name) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Detailed information about a private credit fund manager. Combines SEC filing data with known manager intelligence. Returns filing history, fund count, strategy, and recent Form D filings.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.managerDetail("Ares Management");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `string` — Manager name (e.g., 'Ares Management')
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">sbaSearch</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search SBA 7(a) loan data. Contains loan-level data with borrower, lender, terms, and performance for 100,000+ loans (FY2020-present).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.sbaSearch({
+    state: "CA",
+    status: "CHGOFF",
+    limit: 5
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.CreditAnalysisSbaSearchRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">sbaStats</a>() -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Aggregate SBA 7(a) loan statistics. Returns default rates, average loan size, top states, and top industries from 100,000+ indexed loans.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.sbaStats();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">agreementsSearch</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search SEC 8-K filings for credit agreements. When public companies enter material credit facilities, they file the agreement as an exhibit to an 8-K.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.agreementsSearch({
+    borrower: "Dell"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.CreditAnalysisAgreementsSearchRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">agreementDetail</a>(company) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the most recent credit agreement filing for a company. Locates the 8-K filing containing the credit agreement.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.agreementDetail("Alloy");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**company:** `string` — Company name
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">nportFunds</a>() -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List tracked private credit interval funds that file N-PORT. These filings contain loan-by-loan holdings.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.nportFunds();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">nportSearch</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search N-PORT filings for private credit holdings matching a borrower name or keyword.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.nportSearch({
+    q: "Brightstone Capital",
+    limit: 10
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.CreditAnalysisNportSearchRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">nportFundFilings</a>(ticker) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get N-PORT filing list for a specific private credit interval fund.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.nportFundFilings("CCLFX");
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**ticker:** `string` — Fund ticker (e.g., CCLFX, AFT)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">relationshipsSearch</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Search lender-borrower relationships across BDC portfolios. Provide either `lender` (to find their borrowers) or `borrower` (to find their lenders).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.relationshipsSearch({
+    lender: "Ares Capital"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.CreditAnalysisRelationshipsSearchRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.creditAnalysis.<a href="/src/api/resources/creditAnalysis/client/Client.ts">uccPortals</a>({ ...params }) -> Record&lt;string, unknown&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get UCC filing search portal information for free state-level databases. Returns URLs for CA, NY, TX, FL, IL portals and a list of known major private credit lenders.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.creditAnalysis.uccPortals();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Captain.CreditAnalysisUccPortalsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CreditAnalysisClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## SandboxData
+<details><summary><code>client.sandboxData.<a href="/src/api/resources/sandboxData/client/Client.ts">fundamentalsSandbox</a>() -> Captain.FundamentalsSandboxResponse</code></summary>
 <dl>
 <dd>
 
@@ -7613,7 +8546,7 @@ Get sample entities for testing and development. Returns mock company, person, i
 <dd>
 
 ```typescript
-await client.fundamentals.sandbox();
+await client.sandboxData.fundamentalsSandbox();
 
 ```
 </dd>
@@ -7629,7 +8562,7 @@ await client.fundamentals.sandbox();
 <dl>
 <dd>
 
-**requestOptions:** `FundamentalsClient.RequestOptions` 
+**requestOptions:** `SandboxDataClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -7641,7 +8574,7 @@ await client.fundamentals.sandbox();
 </dl>
 </details>
 
-<details><summary><code>client.fundamentals.<a href="/src/api/resources/fundamentals/client/Client.ts">lookupTables</a>() -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.sandboxData.<a href="/src/api/resources/sandboxData/client/Client.ts">fundamentalsLookupTables</a>() -> Captain.FundamentalsLookupTablesResponse</code></summary>
 <dl>
 <dd>
 
@@ -7668,7 +8601,7 @@ Get available reference lookup tables including industry codes, country codes, a
 <dd>
 
 ```typescript
-await client.fundamentals.lookupTables();
+await client.sandboxData.fundamentalsLookupTables();
 
 ```
 </dd>
@@ -7684,7 +8617,7 @@ await client.fundamentals.lookupTables();
 <dl>
 <dd>
 
-**requestOptions:** `FundamentalsClient.RequestOptions` 
+**requestOptions:** `SandboxDataClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -7696,7 +8629,7 @@ await client.fundamentals.lookupTables();
 </dl>
 </details>
 
-<details><summary><code>client.fundamentals.<a href="/src/api/resources/fundamentals/client/Client.ts">lookupTableValues</a>(tableId) -> Record&lt;string, unknown&gt;</code></summary>
+<details><summary><code>client.sandboxData.<a href="/src/api/resources/sandboxData/client/Client.ts">fundamentalsLookupTableValues</a>(tableId) -> Captain.FundamentalsLookupTableValuesResponse</code></summary>
 <dl>
 <dd>
 
@@ -7723,7 +8656,7 @@ Get values from a specific lookup table. Returns table data with codes, descript
 <dd>
 
 ```typescript
-await client.fundamentals.lookupTableValues("sectors");
+await client.sandboxData.fundamentalsLookupTableValues("sectors");
 
 ```
 </dd>
@@ -7739,7 +8672,7 @@ await client.fundamentals.lookupTableValues("sectors");
 <dl>
 <dd>
 
-**tableId:** `string` 
+**tableId:** `string` — Lookup table ID
     
 </dd>
 </dl>
@@ -7747,7 +8680,7 @@ await client.fundamentals.lookupTableValues("sectors");
 <dl>
 <dd>
 
-**requestOptions:** `FundamentalsClient.RequestOptions` 
+**requestOptions:** `SandboxDataClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -7758,3 +8691,4 @@ await client.fundamentals.lookupTableValues("sectors");
 </dd>
 </dl>
 </details>
+

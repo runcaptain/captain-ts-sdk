@@ -13,4 +13,6 @@ export interface CollectionItemV2 {
     database_name: string;
     /** Total number of files indexed in this collection */
     file_count: number;
+    /** Accepts any additional properties */
+    [key: string]: any;
 }

@@ -27,17 +27,16 @@ describe("GeneralClient", () => {
                     linkedin_url: "https://linkedin.com/company/openai",
                 },
                 {
-                    entity_id: null,
                     entity_type: "person",
                     display_name: "Sam Altman",
                     description: "CEO at OpenAI",
-                    website: null,
                     linkedin_url: "https://linkedin.com/in/samaltman",
                 },
             ],
             total_results: 2,
             limit: 10,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/search")
@@ -46,7 +45,10 @@ describe("GeneralClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.general.search();
+        const response = await client.general.search({
+            q: "AI safety researchers at OpenAI",
+            limit: 10,
+        });
         expect(response).toEqual({
             query: "OpenAI",
             results: [
@@ -60,11 +62,9 @@ describe("GeneralClient", () => {
                     linkedin_url: "https://linkedin.com/company/openai",
                 },
                 {
-                    entity_id: null,
                     entity_type: "person",
                     display_name: "Sam Altman",
                     description: "CEO at OpenAI",
-                    website: null,
                     linkedin_url: "https://linkedin.com/in/samaltman",
                 },
             ],
@@ -83,6 +83,7 @@ describe("GeneralClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/search")
@@ -92,7 +93,9 @@ describe("GeneralClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.general.search();
+            return await client.general.search({
+                q: "q",
+            });
         }).rejects.toThrow(Captain.UnauthorizedError);
     });
 
@@ -120,6 +123,7 @@ describe("GeneralClient", () => {
             total_results: 1,
             limit: 10,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/search/shared")
@@ -156,6 +160,7 @@ describe("GeneralClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/search/shared")
@@ -182,20 +187,15 @@ describe("GeneralClient", () => {
             entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
             people: [
                 {
-                    entity_id: null,
                     full_name: "Sam Altman",
                     title: "Chief Executive Officer",
                     linkedin_url: "https://linkedin.com/in/samaltman",
                 },
-                {
-                    entity_id: null,
-                    full_name: "Greg Brockman",
-                    title: "President",
-                    linkedin_url: "https://linkedin.com/in/thegdb",
-                },
+                { full_name: "Greg Brockman", title: "President", linkedin_url: "https://linkedin.com/in/thegdb" },
             ],
             total_count: 2,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/openai/people")
@@ -209,13 +209,11 @@ describe("GeneralClient", () => {
             entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
             people: [
                 {
-                    entity_id: null,
                     full_name: "Sam Altman",
                     title: "Chief Executive Officer",
                     linkedin_url: "https://linkedin.com/in/samaltman",
                 },
                 {
-                    entity_id: null,
                     full_name: "Greg Brockman",
                     title: "President",
                     linkedin_url: "https://linkedin.com/in/thegdb",
@@ -235,6 +233,7 @@ describe("GeneralClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/entity_id/people")
@@ -258,6 +257,7 @@ describe("GeneralClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/entity_id/people")
@@ -293,6 +293,7 @@ describe("GeneralClient", () => {
             ],
             total_count: 1,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/openai/locations")
@@ -327,6 +328,7 @@ describe("GeneralClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/entity_id/locations")
@@ -350,6 +352,7 @@ describe("GeneralClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/entity_id/locations")
@@ -374,11 +377,10 @@ describe("GeneralClient", () => {
 
         const rawResponseBody = {
             entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            affiliates: [
-                { entity_id: null, name: "OpenAI Global LLC", relationship: "subsidiary", website: "openai.com" },
-            ],
+            affiliates: [{ name: "OpenAI Global LLC", relationship: "subsidiary", website: "openai.com" }],
             total_count: 1,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/openai/affiliates")
@@ -392,7 +394,6 @@ describe("GeneralClient", () => {
             entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
             affiliates: [
                 {
-                    entity_id: null,
                     name: "OpenAI Global LLC",
                     relationship: "subsidiary",
                     website: "openai.com",
@@ -412,6 +413,7 @@ describe("GeneralClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/entity_id/affiliates")
@@ -435,6 +437,7 @@ describe("GeneralClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/entity_id/affiliates")
@@ -471,6 +474,7 @@ describe("GeneralClient", () => {
             ],
             total_count: 1,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/openai/news")
@@ -506,6 +510,7 @@ describe("GeneralClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/entity_id/news")
@@ -529,6 +534,7 @@ describe("GeneralClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/general/entity_id/news")
@@ -539,91 +545,6 @@ describe("GeneralClient", () => {
 
         await expect(async () => {
             return await client.general.entityNews("entity_id");
-        }).rejects.toThrow(Captain.NotFoundError);
-    });
-
-    test("entityUpdates (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            updates: [
-                { field: "employee_count", old_value: "3700", new_value: "6593", updated_at: "2024-09-15T12:00:00Z" },
-            ],
-            total_count: 1,
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/general/openai/updates")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.general.entityUpdates("openai");
-        expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            updates: [
-                {
-                    field: "employee_count",
-                    old_value: "3700",
-                    new_value: "6593",
-                    updated_at: "2024-09-15T12:00:00Z",
-                },
-            ],
-            total_count: 1,
-        });
-    });
-
-    test("entityUpdates (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/general/entity_id/updates")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.general.entityUpdates("entity_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("entityUpdates (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/general/entity_id/updates")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.general.entityUpdates("entity_id");
         }).rejects.toThrow(Captain.NotFoundError);
     });
 });
