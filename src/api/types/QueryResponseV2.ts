@@ -12,11 +12,9 @@ export interface QueryResponseV2 {
     summary?: string | undefined;
     /** Alias for summary (v1 compatibility) */
     response?: string | undefined;
-    /** List of relevant documents (when inference=true) */
-    relevant_documents?: Captain.RelevantDocumentV2[] | undefined;
     /** Whether inference mode was used */
     inference?: boolean | undefined;
-    /** Raw search results with content (when inference=false) */
+    /** Search results with chunk content, scores, and source URIs. Returned for both inference=true (the chunks used as context) and inference=false (raw search results). */
     search_results?: Captain.SearchResult[] | undefined;
     /** Total number of search results found */
     total_results?: number | undefined;

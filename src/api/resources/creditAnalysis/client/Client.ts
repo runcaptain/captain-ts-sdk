@@ -31,21 +31,27 @@ export class CreditAnalysisClient {
      * @throws {@link Captain.UnauthorizedError}
      *
      * @example
-     *     await client.creditAnalysis.newsSearch()
+     *     await client.creditAnalysis.newsSearch({
+     *         q: "Ares Capital",
+     *         limit: 10
+     *     })
      */
     public newsSearch(
-        request: Captain.CreditAnalysisNewsSearchRequest = {},
+        request: Captain.CreditAnalysisNewsSearchRequest,
         requestOptions?: CreditAnalysisClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.CreditAnalysisNewsSearchResponse> {
         return core.HttpResponsePromise.fromPromise(this.__newsSearch(request, requestOptions));
     }
 
     private async __newsSearch(
-        request: Captain.CreditAnalysisNewsSearchRequest = {},
+        request: Captain.CreditAnalysisNewsSearchRequest,
         requestOptions?: CreditAnalysisClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const { start_date: startDate, end_date: endDate, limit } = request;
+    ): Promise<core.WithRawResponse<Captain.CreditAnalysisNewsSearchResponse>> {
+        const { q, category, regions, start_date: startDate, end_date: endDate, limit } = request;
         const _queryParams: Record<string, unknown> = {
+            q,
+            category,
+            regions,
             start_date: startDate,
             end_date: endDate,
             limit,
@@ -76,7 +82,10 @@ export class CreditAnalysisClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.CreditAnalysisNewsSearchResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -103,6 +112,7 @@ export class CreditAnalysisClient {
     /**
      * Get most recent credit news and filings. Returns latest credit events, ratings, and bond issuances from the past 30 days.
      *
+     * @param {Captain.CreditAnalysisNewsRecentRequest} request
      * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -111,14 +121,20 @@ export class CreditAnalysisClient {
      *     await client.creditAnalysis.newsRecent()
      */
     public newsRecent(
+        request: Captain.CreditAnalysisNewsRecentRequest = {},
         requestOptions?: CreditAnalysisClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__newsRecent(requestOptions));
+    ): core.HttpResponsePromise<Captain.CreditAnalysisNewsRecentResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__newsRecent(request, requestOptions));
     }
 
     private async __newsRecent(
+        request: Captain.CreditAnalysisNewsRecentRequest = {},
         requestOptions?: CreditAnalysisClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.CreditAnalysisNewsRecentResponse>> {
+        const { limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            limit,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -137,7 +153,7 @@ export class CreditAnalysisClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -145,7 +161,10 @@ export class CreditAnalysisClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.CreditAnalysisNewsRecentResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -172,7 +191,7 @@ export class CreditAnalysisClient {
     /**
      * Get detailed credit news article or filing including full text, metadata, and related entities. Returns comprehensive news item with analysis.
      *
-     * @param {string} newsId
+     * @param {string} newsId - News article ID
      * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -184,14 +203,14 @@ export class CreditAnalysisClient {
     public newsDetail(
         newsId: string,
         requestOptions?: CreditAnalysisClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.CreditAnalysisNewsDetailResponse> {
         return core.HttpResponsePromise.fromPromise(this.__newsDetail(newsId, requestOptions));
     }
 
     private async __newsDetail(
         newsId: string,
         requestOptions?: CreditAnalysisClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.CreditAnalysisNewsDetailResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -218,7 +237,10 @@ export class CreditAnalysisClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.CreditAnalysisNewsDetailResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -245,9 +267,9 @@ export class CreditAnalysisClient {
     }
 
     /**
-     * Download attachment files associated with credit news including prospectuses, indentures, and rating reports. Returns document files.
+     * **Coming Soon** - Download attachment files associated with credit news including prospectuses, indentures, and rating reports. Returns document files.
      *
-     * @param {string} newsId
+     * @param {string} newsId - News article ID
      * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -260,14 +282,14 @@ export class CreditAnalysisClient {
     public newsAttachment(
         newsId: string,
         requestOptions?: CreditAnalysisClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__newsAttachment(newsId, requestOptions));
     }
 
     private async __newsAttachment(
         newsId: string,
         requestOptions?: CreditAnalysisClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<void>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -294,7 +316,7 @@ export class CreditAnalysisClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: undefined, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -338,14 +360,14 @@ export class CreditAnalysisClient {
     public newsBulk(
         request: Captain.CreditAnalysisNewsBulkRequest = {},
         requestOptions?: CreditAnalysisClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.CreditAnalysisNewsBulkResponse> {
         return core.HttpResponsePromise.fromPromise(this.__newsBulk(request, requestOptions));
     }
 
     private async __newsBulk(
         request: Captain.CreditAnalysisNewsBulkRequest = {},
         requestOptions?: CreditAnalysisClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.CreditAnalysisNewsBulkResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -375,7 +397,10 @@ export class CreditAnalysisClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.CreditAnalysisNewsBulkResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -396,6 +421,1460 @@ export class CreditAnalysisClient {
             _response.rawResponse,
             "POST",
             "/v2/datasets/odyssey/credit-analysis/news/bulk",
+        );
+    }
+
+    /**
+     * List all tracked Business Development Companies (BDCs). BDCs are publicly traded private credit funds that disclose every loan quarterly in SEC 10-Q/10-K filings.
+     *
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.listBdcs()
+     */
+    public listBdcs(
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__listBdcs(requestOptions));
+    }
+
+    private async __listBdcs(
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/bdc",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/bdc",
+        );
+    }
+
+    /**
+     * Search across all indexed BDC portfolios for a borrower, industry, or keyword.
+     *
+     * Searches loan-level data from ~50 BDC quarterly filings covering $150B+ in direct loans. Returns matching investments with terms (spread, seniority, maturity, fair value).
+     *
+     * @param {Captain.CreditAnalysisBdcSearchRequest} request
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.bdcSearch({
+     *         q: "software",
+     *         seniority: "first_lien",
+     *         limit: 10
+     *     })
+     */
+    public bdcSearch(
+        request: Captain.CreditAnalysisBdcSearchRequest,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__bdcSearch(request, requestOptions));
+    }
+
+    private async __bdcSearch(
+        request: Captain.CreditAnalysisBdcSearchRequest,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { q, seniority, non_accrual_only: nonAccrualOnly, limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            q,
+            seniority: seniority != null ? seniority : undefined,
+            non_accrual_only: nonAccrualOnly,
+            limit,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/bdc/search",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/bdc/search",
+        );
+    }
+
+    /**
+     * Full Schedule of Investments for a specific BDC, parsed from SEC 10-Q/10-K filings.
+     *
+     * Each investment includes: borrower name, industry, investment type, seniority, coupon, spread, reference rate, maturity, principal, fair value, and non-accrual status.
+     *
+     * @param {string} ticker - BDC ticker symbol (e.g., ARCC, BXSL, FSK)
+     * @param {Captain.CreditAnalysisBdcPortfolioRequest} request
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.bdcPortfolio("ARCC")
+     */
+    public bdcPortfolio(
+        ticker: string,
+        request: Captain.CreditAnalysisBdcPortfolioRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__bdcPortfolio(ticker, request, requestOptions));
+    }
+
+    private async __bdcPortfolio(
+        ticker: string,
+        request: Captain.CreditAnalysisBdcPortfolioRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { quarter, limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            quarter,
+            limit,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                `v2/datasets/odyssey/credit-analysis/bdc/${core.url.encodePathParam(ticker)}/portfolio`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/bdc/{ticker}/portfolio",
+        );
+    }
+
+    /**
+     * Aggregate portfolio statistics for a BDC. Returns weighted average spread, non-accrual rate, seniority breakdown, and top industries.
+     *
+     * @param {string} ticker - BDC ticker symbol
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.bdcStats("ARCC")
+     */
+    public bdcStats(
+        ticker: string,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__bdcStats(ticker, requestOptions));
+    }
+
+    private async __bdcStats(
+        ticker: string,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                `v2/datasets/odyssey/credit-analysis/bdc/${core.url.encodePathParam(ticker)}/stats`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/bdc/{ticker}/stats",
+        );
+    }
+
+    /**
+     * Cross-BDC borrower lookup  -  find a company across all BDC portfolios.
+     *
+     * Returns every BDC that holds this borrower's debt, with position sizes, spreads, and valuations. Reveals syndication patterns and allows cross-lender credit deterioration monitoring.
+     *
+     * @param {string} name - Borrower/company name
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.borrowerLookup("Finastra")
+     */
+    public borrowerLookup(
+        name: string,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__borrowerLookup(name, requestOptions));
+    }
+
+    private async __borrowerLookup(
+        name: string,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                `v2/datasets/odyssey/credit-analysis/borrowers/${core.url.encodePathParam(name)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/borrowers/{name}",
+        );
+    }
+
+    /**
+     * Comprehensive private credit market snapshot from free public sources.
+     *
+     * Returns:
+     * - **Lending standards** (SLOOS): Net % of banks tightening C&I loan standards
+     * - **Credit spreads**: ICE BofA High Yield, BBB, BB, CCC spreads
+     * - **Bank lending**: Total C&I loans outstanding
+     * - **Interest rates**: 10Y Treasury, SOFR
+     * - **Financial conditions**: St. Louis Financial Stress Index, Chicago NFCI
+     *
+     * Data sourced from Federal Reserve (FRED API), updated daily/weekly/quarterly.
+     *
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.marketOverview()
+     */
+    public marketOverview(
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__marketOverview(requestOptions));
+    }
+
+    private async __marketOverview(
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/market/overview",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/market/overview",
+        );
+    }
+
+    /**
+     * Current and historical credit spread data from ICE BofA indices. Returns High Yield, BBB, BB, and CCC spreads with historical trend.
+     *
+     * @param {Captain.CreditAnalysisMarketSpreadsRequest} request
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.marketSpreads({
+     *         history: 30
+     *     })
+     */
+    public marketSpreads(
+        request: Captain.CreditAnalysisMarketSpreadsRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__marketSpreads(request, requestOptions));
+    }
+
+    private async __marketSpreads(
+        request: Captain.CreditAnalysisMarketSpreadsRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { history } = request;
+        const _queryParams: Record<string, unknown> = {
+            history,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/market/spreads",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/market/spreads",
+        );
+    }
+
+    /**
+     * Federal Reserve Senior Loan Officer Opinion Survey (SLOOS) data. Shows net % of banks tightening or easing C&I loan standards. Leading indicator for private credit market conditions.
+     *
+     * @param {Captain.CreditAnalysisLendingStandardsRequest} request
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.lendingStandards({
+     *         history: 20
+     *     })
+     */
+    public lendingStandards(
+        request: Captain.CreditAnalysisLendingStandardsRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__lendingStandards(request, requestOptions));
+    }
+
+    private async __lendingStandards(
+        request: Captain.CreditAnalysisLendingStandardsRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { history } = request;
+        const _queryParams: Record<string, unknown> = {
+            history,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/market/lending-standards",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/market/lending-standards",
+        );
+    }
+
+    /**
+     * Search private credit funds via SEC Form D filings. Form D is filed when private funds raise capital under Regulation D. Covers fund formations, managers, and capital raised.
+     *
+     * @param {Captain.CreditAnalysisFundsSearchRequest} request
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.fundsSearch({
+     *         q: "Ares",
+     *         strategy: "direct_lending"
+     *     })
+     */
+    public fundsSearch(
+        request: Captain.CreditAnalysisFundsSearchRequest,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__fundsSearch(request, requestOptions));
+    }
+
+    private async __fundsSearch(
+        request: Captain.CreditAnalysisFundsSearchRequest,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { q, strategy, limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            q,
+            strategy: strategy != null ? strategy : undefined,
+            limit,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/funds/search",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/funds/search",
+        );
+    }
+
+    /**
+     * Recent private credit fund formations from SEC Form D filings. Shows new funds launching in the private credit space.
+     *
+     * @param {Captain.CreditAnalysisFundFormationsRequest} request
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.fundFormations({
+     *         days_back: 90
+     *     })
+     */
+    public fundFormations(
+        request: Captain.CreditAnalysisFundFormationsRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__fundFormations(request, requestOptions));
+    }
+
+    private async __fundFormations(
+        request: Captain.CreditAnalysisFundFormationsRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { days_back: daysBack, limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            days_back: daysBack,
+            limit,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/funds/formations",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/funds/formations",
+        );
+    }
+
+    /**
+     * List known private credit fund managers with their strategies and SEC CIK numbers.
+     *
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.listManagers()
+     */
+    public listManagers(
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__listManagers(requestOptions));
+    }
+
+    private async __listManagers(
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/funds/managers",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/funds/managers",
+        );
+    }
+
+    /**
+     * Detailed information about a private credit fund manager. Combines SEC filing data with known manager intelligence. Returns filing history, fund count, strategy, and recent Form D filings.
+     *
+     * @param {string} name - Manager name (e.g., 'Ares Management')
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.managerDetail("Ares Management")
+     */
+    public managerDetail(
+        name: string,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__managerDetail(name, requestOptions));
+    }
+
+    private async __managerDetail(
+        name: string,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                `v2/datasets/odyssey/credit-analysis/funds/managers/${core.url.encodePathParam(name)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/funds/managers/{name}",
+        );
+    }
+
+    /**
+     * Search SBA 7(a) loan data. Contains loan-level data with borrower, lender, terms, and performance for 100,000+ loans (FY2020-present).
+     *
+     * @param {Captain.CreditAnalysisSbaSearchRequest} request
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.sbaSearch({
+     *         state: "CA",
+     *         status: "CHGOFF",
+     *         limit: 5
+     *     })
+     */
+    public sbaSearch(
+        request: Captain.CreditAnalysisSbaSearchRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__sbaSearch(request, requestOptions));
+    }
+
+    private async __sbaSearch(
+        request: Captain.CreditAnalysisSbaSearchRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { borrower, lender, state, naics, status, min_amount: minAmount, limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            borrower,
+            lender,
+            state,
+            naics,
+            status: status != null ? status : undefined,
+            min_amount: minAmount,
+            limit,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/sba/search",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/sba/search",
+        );
+    }
+
+    /**
+     * Aggregate SBA 7(a) loan statistics. Returns default rates, average loan size, top states, and top industries from 100,000+ indexed loans.
+     *
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.sbaStats()
+     */
+    public sbaStats(
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__sbaStats(requestOptions));
+    }
+
+    private async __sbaStats(
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/sba/stats",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/sba/stats",
+        );
+    }
+
+    /**
+     * Search SEC 8-K filings for credit agreements. When public companies enter material credit facilities, they file the agreement as an exhibit to an 8-K.
+     *
+     * @param {Captain.CreditAnalysisAgreementsSearchRequest} request
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.agreementsSearch({
+     *         borrower: "Dell"
+     *     })
+     */
+    public agreementsSearch(
+        request: Captain.CreditAnalysisAgreementsSearchRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__agreementsSearch(request, requestOptions));
+    }
+
+    private async __agreementsSearch(
+        request: Captain.CreditAnalysisAgreementsSearchRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { borrower, lender, date_from: dateFrom, limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            borrower,
+            lender,
+            date_from: dateFrom,
+            limit,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/agreements/search",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/agreements/search",
+        );
+    }
+
+    /**
+     * Get the most recent credit agreement filing for a company. Locates the 8-K filing containing the credit agreement.
+     *
+     * @param {string} company - Company name
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.agreementDetail("Alloy")
+     */
+    public agreementDetail(
+        company: string,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__agreementDetail(company, requestOptions));
+    }
+
+    private async __agreementDetail(
+        company: string,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                `v2/datasets/odyssey/credit-analysis/agreements/${core.url.encodePathParam(company)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/agreements/{company}",
+        );
+    }
+
+    /**
+     * List tracked private credit interval funds that file N-PORT. These filings contain loan-by-loan holdings.
+     *
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.nportFunds()
+     */
+    public nportFunds(
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__nportFunds(requestOptions));
+    }
+
+    private async __nportFunds(
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/nport/funds",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/nport/funds",
+        );
+    }
+
+    /**
+     * Search N-PORT filings for private credit holdings matching a borrower name or keyword.
+     *
+     * @param {Captain.CreditAnalysisNportSearchRequest} request
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.nportSearch({
+     *         q: "Brightstone Capital",
+     *         limit: 10
+     *     })
+     */
+    public nportSearch(
+        request: Captain.CreditAnalysisNportSearchRequest,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__nportSearch(request, requestOptions));
+    }
+
+    private async __nportSearch(
+        request: Captain.CreditAnalysisNportSearchRequest,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { q, limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            q,
+            limit,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/nport/search",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/nport/search",
+        );
+    }
+
+    /**
+     * Get N-PORT filing list for a specific private credit interval fund.
+     *
+     * @param {string} ticker - Fund ticker (e.g., CCLFX, AFT)
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.nportFundFilings("CCLFX")
+     */
+    public nportFundFilings(
+        ticker: string,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__nportFundFilings(ticker, requestOptions));
+    }
+
+    private async __nportFundFilings(
+        ticker: string,
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                `v2/datasets/odyssey/credit-analysis/nport/${core.url.encodePathParam(ticker)}/filings`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/nport/{ticker}/filings",
+        );
+    }
+
+    /**
+     * Search lender-borrower relationships across BDC portfolios. Provide either `lender` (to find their borrowers) or `borrower` (to find their lenders).
+     *
+     * @param {Captain.CreditAnalysisRelationshipsSearchRequest} request
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.relationshipsSearch({
+     *         lender: "Ares Capital"
+     *     })
+     */
+    public relationshipsSearch(
+        request: Captain.CreditAnalysisRelationshipsSearchRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__relationshipsSearch(request, requestOptions));
+    }
+
+    private async __relationshipsSearch(
+        request: Captain.CreditAnalysisRelationshipsSearchRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { lender, borrower } = request;
+        const _queryParams: Record<string, unknown> = {
+            lender,
+            borrower,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/relationships/search",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/relationships/search",
+        );
+    }
+
+    /**
+     * Get UCC filing search portal information for free state-level databases. Returns URLs for CA, NY, TX, FL, IL portals and a list of known major private credit lenders.
+     *
+     * @param {Captain.CreditAnalysisUccPortalsRequest} request
+     * @param {CreditAnalysisClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.creditAnalysis.uccPortals()
+     */
+    public uccPortals(
+        request: Captain.CreditAnalysisUccPortalsRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): core.HttpResponsePromise<Record<string, unknown>> {
+        return core.HttpResponsePromise.fromPromise(this.__uccPortals(request, requestOptions));
+    }
+
+    private async __uccPortals(
+        request: Captain.CreditAnalysisUccPortalsRequest = {},
+        requestOptions?: CreditAnalysisClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+        const { state } = request;
+        const _queryParams: Record<string, unknown> = {
+            state,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/datasets/odyssey/credit-analysis/relationships/portals",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/credit-analysis/relationships/portals",
         );
     }
 }

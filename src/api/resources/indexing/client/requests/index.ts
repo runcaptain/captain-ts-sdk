@@ -1,6 +1,7 @@
 export { IndexAzureDirectoryRequestV2 } from "./IndexAzureDirectoryRequestV2.js";
 export { IndexAzureFileRequestV2 } from "./IndexAzureFileRequestV2.js";
 export { IndexAzureRequestV2 } from "./IndexAzureRequestV2.js";
+export { IndexFileV2Request } from "./IndexFileV2Request.js";
 export { IndexGcsDirectoryRequestV2 } from "./IndexGcsDirectoryRequestV2.js";
 export { IndexGcsFileRequestV2 } from "./IndexGcsFileRequestV2.js";
 export { IndexGcsRequestV2 } from "./IndexGcsRequestV2.js";
@@ -10,4 +11,7 @@ export { IndexR2RequestV2 } from "./IndexR2RequestV2.js";
 export { IndexS3DirectoryRequestV2 } from "./IndexS3DirectoryRequestV2.js";
 export { IndexS3FileRequestV2 } from "./IndexS3FileRequestV2.js";
 export { IndexS3RequestV2 } from "./IndexS3RequestV2.js";
+export type { IndexTextRequestV2 } from "./IndexTextRequestV2.js";
 export { IndexUrlRequestV2 } from "./IndexUrlRequestV2.js";
+export type { IndexYoutubeRequestV2 } from "./IndexYoutubeRequestV2.js";
+export type { ValidateParsingScriptV2Request } from "./ValidateParsingScriptV2Request.js";

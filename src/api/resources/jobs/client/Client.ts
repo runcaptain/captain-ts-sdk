@@ -50,13 +50,13 @@ export class JobsClient {
      * - **skipped**: Skipped (already indexed, unsupported type, etc.)
      * - **cancelled**: Processing was cancelled
      *
-     * @param {string} job_id
+     * @param {string} job_id - The job ID returned from an indexing request
      * @param {JobsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.NotFoundError}
      *
      * @example
-     *     await client.jobs.getJobStatusV2("job_s3_abc123")
+     *     await client.jobs.getJobStatusV2("job_id")
      */
     public getJobStatusV2(
         job_id: string,
@@ -115,26 +115,26 @@ export class JobsClient {
     }
 
     /**
-     * Cancel an indexing job.
+     * Cancel and delete an indexing job.
      *
      * Behavior:
      * - If job is pending or running -> transitions to cancelled
      * - If job is already completed/failed/cancelled -> returns 200 with current state (idempotent)
      *
-     * @param {string} job_id
+     * @param {string} job_id - The job ID to delete/cancel
      * @param {JobsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @example
-     *     await client.jobs.cancelJobV2("job_s3_abc123")
+     *     await client.jobs.deleteJobV2("job_s3_abc123")
      */
-    public cancelJobV2(
+    public deleteJobV2(
         job_id: string,
         requestOptions?: JobsClient.RequestOptions,
     ): core.HttpResponsePromise<Captain.JobCancelResponseV2> {
-        return core.HttpResponsePromise.fromPromise(this.__cancelJobV2(job_id, requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__deleteJobV2(job_id, requestOptions));
     }
 
-    private async __cancelJobV2(
+    private async __deleteJobV2(
         job_id: string,
         requestOptions?: JobsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.JobCancelResponseV2>> {
@@ -152,9 +152,9 @@ export class JobsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.CaptainEnvironment.Default,
-                `v2/jobs/${core.url.encodePathParam(job_id)}/cancel`,
+                `v2/jobs/${core.url.encodePathParam(job_id)}`,
             ),
-            method: "POST",
+            method: "DELETE",
             headers: _headers,
             queryParameters: requestOptions?.queryParams,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
@@ -175,6 +175,86 @@ export class JobsClient {
             });
         }
 
-        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v2/jobs/{job_id}/cancel");
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "DELETE", "/v2/jobs/{job_id}");
+    }
+
+    /**
+     * Rollback a completed or failed indexing job  -  removes all indexed files and their associated data.
+     *
+     * ## Behavior
+     * - **Running job**: Returns `409 Conflict`  -  cancel the job first using `DELETE /v2/jobs/{job_id}`
+     * - **Completed/Failed/Cancelled job**: Deletes all files indexed by this job and returns the list of files removed
+     * - **Not found**: Returns `404`
+     *
+     * ## Use Cases
+     * - Undo a completed indexing job that indexed incorrect data
+     * - Clean up partial data from a failed job
+     * - Remove test data after development/staging indexing runs
+     *
+     * @param {string} job_id - The job ID to rollback
+     * @param {JobsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Captain.NotFoundError}
+     * @throws {@link Captain.ConflictError}
+     *
+     * @example
+     *     await client.jobs.rollbackJobV2("abc123xyz-1234567890")
+     */
+    public rollbackJobV2(
+        job_id: string,
+        requestOptions?: JobsClient.RequestOptions,
+    ): core.HttpResponsePromise<Captain.JobRollbackResponseV2> {
+        return core.HttpResponsePromise.fromPromise(this.__rollbackJobV2(job_id, requestOptions));
+    }
+
+    private async __rollbackJobV2(
+        job_id: string,
+        requestOptions?: JobsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Captain.JobRollbackResponseV2>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                `v2/jobs/${core.url.encodePathParam(job_id)}/rollback`,
+            ),
+            method: "PATCH",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Captain.JobRollbackResponseV2, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 404:
+                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                case 409:
+                    throw new Captain.ConflictError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.CaptainError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "PATCH", "/v2/jobs/{job_id}/rollback");
     }
 }

@@ -15,30 +15,31 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = {
-            query: "Tesla credit rating",
+            query: "Tesla bond issuance",
             results: [
                 {
-                    news_id: "a1b2c3d4e5f6",
-                    title: "Tesla Credit Rating Upgraded by Moody's",
-                    url: "https://example.com/tesla-credit-upgrade",
+                    news_id: "crd_news_2024_001",
+                    title: "Tesla Issues $1.8B in Investment-Grade Bonds",
+                    source: "Bloomberg",
+                    published_date: "2024-06-15",
+                    category: "bond_issuance",
                     snippet:
-                        "Moody's has upgraded Tesla's corporate credit rating to Baa1, reflecting improved cash flow and market position.",
-                    source: "google",
-                    published_date: null,
+                        "Tesla Inc. sold $1.8 billion in investment-grade bonds, marking the electric-vehicle maker's first debt sale since receiving an upgrade from Moody's...",
                 },
                 {
-                    news_id: "b2c3d4e5f6g7",
-                    title: "Tesla Bond Yields Fall After Strong Q4 Earnings",
-                    url: "https://example.com/tesla-bonds-q4",
+                    news_id: "crd_news_2024_002",
+                    title: "Moody's Upgrades Tesla Credit Rating to Baa1",
+                    source: "Reuters",
+                    published_date: "2024-05-20",
+                    category: "rating_change",
                     snippet:
-                        "Tesla bond yields have decreased following the company's strong fourth-quarter earnings report.",
-                    source: "google",
-                    published_date: null,
+                        "Moody's Investors Service upgraded Tesla's corporate credit rating to Baa1 from Baa3, citing improved profitability and reduced leverage...",
                 },
             ],
-            total: 2,
-            limit: 10,
+            total_results: 2,
+            limit: 20,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/search")
@@ -47,31 +48,34 @@ describe("CreditAnalysisClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.creditAnalysis.newsSearch();
+        const response = await client.creditAnalysis.newsSearch({
+            q: "Ares Capital",
+            limit: 10,
+        });
         expect(response).toEqual({
-            query: "Tesla credit rating",
+            query: "Tesla bond issuance",
             results: [
                 {
-                    news_id: "a1b2c3d4e5f6",
-                    title: "Tesla Credit Rating Upgraded by Moody's",
-                    url: "https://example.com/tesla-credit-upgrade",
+                    news_id: "crd_news_2024_001",
+                    title: "Tesla Issues $1.8B in Investment-Grade Bonds",
+                    source: "Bloomberg",
+                    published_date: "2024-06-15",
+                    category: "bond_issuance",
                     snippet:
-                        "Moody's has upgraded Tesla's corporate credit rating to Baa1, reflecting improved cash flow and market position.",
-                    source: "google",
-                    published_date: null,
+                        "Tesla Inc. sold $1.8 billion in investment-grade bonds, marking the electric-vehicle maker's first debt sale since receiving an upgrade from Moody's...",
                 },
                 {
-                    news_id: "b2c3d4e5f6g7",
-                    title: "Tesla Bond Yields Fall After Strong Q4 Earnings",
-                    url: "https://example.com/tesla-bonds-q4",
+                    news_id: "crd_news_2024_002",
+                    title: "Moody's Upgrades Tesla Credit Rating to Baa1",
+                    source: "Reuters",
+                    published_date: "2024-05-20",
+                    category: "rating_change",
                     snippet:
-                        "Tesla bond yields have decreased following the company's strong fourth-quarter earnings report.",
-                    source: "google",
-                    published_date: null,
+                        "Moody's Investors Service upgraded Tesla's corporate credit rating to Baa1 from Baa3, citing improved profitability and reduced leverage...",
                 },
             ],
-            total: 2,
-            limit: 10,
+            total_results: 2,
+            limit: 20,
         });
     });
 
@@ -85,6 +89,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/search")
@@ -94,7 +99,9 @@ describe("CreditAnalysisClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.creditAnalysis.newsSearch();
+            return await client.creditAnalysis.newsSearch({
+                q: "q",
+            });
         }).rejects.toThrow(Captain.UnauthorizedError);
     });
 
@@ -108,21 +115,21 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = {
-            query: "recent credit financial news",
             results: [
                 {
-                    news_id: "c3d4e5f6g7h8",
-                    title: "Fed Holds Interest Rates Steady at 5.25-5.50%",
-                    url: "https://example.com/fed-rates-hold",
+                    news_id: "crd_news_2024_010",
+                    title: "Apple Prices $5B Multi-Tranche Bond Offering",
+                    source: "Financial Times",
+                    published_date: "2024-11-01",
+                    category: "bond_issuance",
                     snippet:
-                        "The Federal Reserve maintained its benchmark interest rate, signaling patience in the face of persistent inflation.",
-                    source: "google",
-                    published_date: null,
+                        "Apple Inc. priced a $5 billion multi-tranche bond offering across four maturities, with the longest tranche due in 2054...",
                 },
             ],
-            total: 1,
-            limit: 10,
+            total_results: 1,
+            limit: 20,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/recent")
@@ -133,20 +140,19 @@ describe("CreditAnalysisClient", () => {
 
         const response = await client.creditAnalysis.newsRecent();
         expect(response).toEqual({
-            query: "recent credit financial news",
             results: [
                 {
-                    news_id: "c3d4e5f6g7h8",
-                    title: "Fed Holds Interest Rates Steady at 5.25-5.50%",
-                    url: "https://example.com/fed-rates-hold",
+                    news_id: "crd_news_2024_010",
+                    title: "Apple Prices $5B Multi-Tranche Bond Offering",
+                    source: "Financial Times",
+                    published_date: "2024-11-01",
+                    category: "bond_issuance",
                     snippet:
-                        "The Federal Reserve maintained its benchmark interest rate, signaling patience in the face of persistent inflation.",
-                    source: "google",
-                    published_date: null,
+                        "Apple Inc. priced a $5 billion multi-tranche bond offering across four maturities, with the longest tranche due in 2054...",
                 },
             ],
-            total: 1,
-            limit: 10,
+            total_results: 1,
+            limit: 20,
         });
     });
 
@@ -160,6 +166,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/recent")
@@ -183,15 +190,16 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = {
-            news_id: "a1b2c3d4e5f6",
-            title: "Tesla Credit Rating Upgraded by Moody's",
-            url: "https://example.com/tesla-credit-upgrade",
-            snippet:
-                "Moody's has upgraded Tesla's corporate credit rating to Baa1, reflecting improved cash flow and market position.",
-            source: "google",
-            query: "Tesla credit rating",
-            cached_at: 1697385600,
+            news_id: "crd_news_2024_001",
+            title: "Tesla Issues $1.8B in Investment-Grade Bonds",
+            content:
+                "Tesla Inc. sold $1.8 billion in investment-grade bonds on Thursday, marking the electric-vehicle maker's first debt sale since receiving a credit rating upgrade from Moody's last month. The offering included two tranches: a 5-year bond at 4.85% and a 10-year bond at 5.25%.",
+            source: "Bloomberg",
+            published_date: "2024-06-15",
+            category: "bond_issuance",
+            related_entities: ["Tesla Inc.", "Moody's"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/abc123def456")
@@ -202,14 +210,14 @@ describe("CreditAnalysisClient", () => {
 
         const response = await client.creditAnalysis.newsDetail("abc123def456");
         expect(response).toEqual({
-            news_id: "a1b2c3d4e5f6",
-            title: "Tesla Credit Rating Upgraded by Moody's",
-            url: "https://example.com/tesla-credit-upgrade",
-            snippet:
-                "Moody's has upgraded Tesla's corporate credit rating to Baa1, reflecting improved cash flow and market position.",
-            source: "google",
-            query: "Tesla credit rating",
-            cached_at: 1697385600,
+            news_id: "crd_news_2024_001",
+            title: "Tesla Issues $1.8B in Investment-Grade Bonds",
+            content:
+                "Tesla Inc. sold $1.8 billion in investment-grade bonds on Thursday, marking the electric-vehicle maker's first debt sale since receiving a credit rating upgrade from Moody's last month. The offering included two tranches: a 5-year bond at 4.85% and a 10-year bond at 5.25%.",
+            source: "Bloomberg",
+            published_date: "2024-06-15",
+            category: "bond_issuance",
+            related_entities: ["Tesla Inc.", "Moody's"],
         });
     });
 
@@ -223,6 +231,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/newsId")
@@ -246,6 +255,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/newsId")
@@ -268,19 +278,15 @@ describe("CreditAnalysisClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "Success" };
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/abc123def456/attachment")
             .respondWith()
             .statusCode(200)
-            .jsonBody(rawResponseBody)
             .build();
 
         const response = await client.creditAnalysis.newsAttachment("abc123def456");
-        expect(response).toEqual({
-            message: "Success",
-        });
+        expect(response).toEqual(undefined);
     });
 
     test("newsAttachment (2)", async () => {
@@ -293,6 +299,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/newsId/attachment")
@@ -316,6 +323,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/newsId/attachment")
@@ -339,6 +347,7 @@ describe("CreditAnalysisClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/credit-analysis/news/newsId/attachment")
@@ -364,24 +373,31 @@ describe("CreditAnalysisClient", () => {
         const rawResponseBody = {
             results: [
                 {
-                    news_id: "d4e5f6g7h8i9",
-                    query: "Apple credit rating",
-                    title: "Apple Maintains AAA Credit Rating",
-                    url: "https://example.com/apple-aaa",
-                    snippet:
-                        "Apple retains its AAA credit rating from S&P, one of only two US companies with the top rating.",
+                    query: "Tesla bond",
+                    matches: [
+                        {
+                            news_id: "crd_news_2024_001",
+                            title: "Tesla Issues $1.8B in Investment-Grade Bonds",
+                            source: "Bloomberg",
+                            published_date: "2024-06-15",
+                        },
+                    ],
                 },
                 {
-                    news_id: "e5f6g7h8i9j0",
-                    query: "Microsoft bonds",
-                    title: "Microsoft Issues $10B in Corporate Bonds",
-                    url: "https://example.com/msft-bonds",
-                    snippet:
-                        "Microsoft has completed a $10 billion corporate bond offering across multiple maturities.",
+                    query: "Apple credit rating",
+                    matches: [
+                        {
+                            news_id: "crd_news_2024_005",
+                            title: "Apple Maintains AAA Rating from S&P",
+                            source: "S&P Global",
+                            published_date: "2024-08-10",
+                        },
+                    ],
                 },
             ],
-            total: 2,
+            total_queries: 2,
         };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/odyssey/credit-analysis/news/bulk")
@@ -397,23 +413,29 @@ describe("CreditAnalysisClient", () => {
         expect(response).toEqual({
             results: [
                 {
-                    news_id: "d4e5f6g7h8i9",
-                    query: "Apple credit rating",
-                    title: "Apple Maintains AAA Credit Rating",
-                    url: "https://example.com/apple-aaa",
-                    snippet:
-                        "Apple retains its AAA credit rating from S&P, one of only two US companies with the top rating.",
+                    query: "Tesla bond",
+                    matches: [
+                        {
+                            news_id: "crd_news_2024_001",
+                            title: "Tesla Issues $1.8B in Investment-Grade Bonds",
+                            source: "Bloomberg",
+                            published_date: "2024-06-15",
+                        },
+                    ],
                 },
                 {
-                    news_id: "e5f6g7h8i9j0",
-                    query: "Microsoft bonds",
-                    title: "Microsoft Issues $10B in Corporate Bonds",
-                    url: "https://example.com/msft-bonds",
-                    snippet:
-                        "Microsoft has completed a $10 billion corporate bond offering across multiple maturities.",
+                    query: "Apple credit rating",
+                    matches: [
+                        {
+                            news_id: "crd_news_2024_005",
+                            title: "Apple Maintains AAA Rating from S&P",
+                            source: "S&P Global",
+                            published_date: "2024-08-10",
+                        },
+                    ],
                 },
             ],
-            total: 2,
+            total_queries: 2,
         });
     });
 
@@ -427,6 +449,7 @@ describe("CreditAnalysisClient", () => {
         });
         const rawRequestBody = {};
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/odyssey/credit-analysis/news/bulk")
@@ -439,5 +462,1043 @@ describe("CreditAnalysisClient", () => {
         await expect(async () => {
             return await client.creditAnalysis.newsBulk();
         }).rejects.toThrow(Captain.UnauthorizedError);
+    });
+
+    test("listBdcs", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            bdcs: [{ ticker: "ARCC", name: "Ares Capital Corporation", cik: "0001287750" }],
+            total: 20,
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/bdc")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.listBdcs();
+        expect(response).toEqual({
+            bdcs: [
+                {
+                    ticker: "ARCC",
+                    name: "Ares Capital Corporation",
+                    cik: "0001287750",
+                },
+            ],
+            total: 20,
+        });
+    });
+
+    test("bdcSearch", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            query: "software",
+            total_results: 45,
+            results: [
+                {
+                    company: "Actfy Buyer, Inc.",
+                    industry: "Software and Services",
+                    investment_type: "First lien senior secured loan",
+                    seniority: "first_lien",
+                    spread_bps: 500,
+                    coupon_pct: 9.32,
+                    maturity_date: "05/2031",
+                    fair_value_mm: 56.9,
+                    non_accrual: false,
+                    bdc_ticker: "ARCC",
+                    bdc_name: "Ares Capital Corporation",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/bdc/search")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.bdcSearch({
+            q: "software",
+            seniority: "first_lien",
+            limit: 10,
+        });
+        expect(response).toEqual({
+            query: "software",
+            total_results: 45,
+            results: [
+                {
+                    company: "Actfy Buyer, Inc.",
+                    industry: "Software and Services",
+                    investment_type: "First lien senior secured loan",
+                    seniority: "first_lien",
+                    spread_bps: 500,
+                    coupon_pct: 9.32,
+                    maturity_date: "05/2031",
+                    fair_value_mm: 56.9,
+                    non_accrual: false,
+                    bdc_ticker: "ARCC",
+                    bdc_name: "Ares Capital Corporation",
+                },
+            ],
+        });
+    });
+
+    test("bdcPortfolio", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            bdc: "Ares Capital Corporation",
+            ticker: "ARCC",
+            filing_date: "2025-04-29",
+            total_investments: 348,
+            non_accrual_count: 3,
+            total_fair_value: 25000,
+            investments: [
+                {
+                    company: "Actfy Buyer, Inc.",
+                    industry: "Software and Services",
+                    investment_type: "First lien senior secured loan",
+                    seniority: "first_lien",
+                    coupon_pct: 9.32,
+                    reference_rate: "SOFR (M)",
+                    spread_bps: 500,
+                    maturity_date: "05/2031",
+                    principal_mm: 56.9,
+                    fair_value_mm: 56.9,
+                    non_accrual: false,
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/bdc/ARCC/portfolio")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.bdcPortfolio("ARCC");
+        expect(response).toEqual({
+            bdc: "Ares Capital Corporation",
+            ticker: "ARCC",
+            filing_date: "2025-04-29",
+            total_investments: 348,
+            non_accrual_count: 3,
+            total_fair_value: 25000,
+            investments: [
+                {
+                    company: "Actfy Buyer, Inc.",
+                    industry: "Software and Services",
+                    investment_type: "First lien senior secured loan",
+                    seniority: "first_lien",
+                    coupon_pct: 9.32,
+                    reference_rate: "SOFR (M)",
+                    spread_bps: 500,
+                    maturity_date: "05/2031",
+                    principal_mm: 56.9,
+                    fair_value_mm: 56.9,
+                    non_accrual: false,
+                },
+            ],
+        });
+    });
+
+    test("bdcStats", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            bdc: "Ares Capital Corporation",
+            ticker: "ARCC",
+            total_investments: 348,
+            total_fair_value_mm: 25000,
+            weighted_avg_spread_bps: 545,
+            non_accrual_rate_pct: 0.86,
+            seniority_breakdown: { first_lien: 281, equity: 46, mezzanine: 21 },
+            top_industries: [{ industry: "Software and Services", count: 85 }],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/bdc/ARCC/stats")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.bdcStats("ARCC");
+        expect(response).toEqual({
+            bdc: "Ares Capital Corporation",
+            ticker: "ARCC",
+            total_investments: 348,
+            total_fair_value_mm: 25000,
+            weighted_avg_spread_bps: 545,
+            non_accrual_rate_pct: 0.86,
+            seniority_breakdown: {
+                first_lien: 281,
+                equity: 46,
+                mezzanine: 21,
+            },
+            top_industries: [
+                {
+                    industry: "Software and Services",
+                    count: 85,
+                },
+            ],
+        });
+    });
+
+    test("borrowerLookup", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            borrower: "Finastra",
+            total_positions: 3,
+            total_lenders: 2,
+            positions: [
+                {
+                    bdc_ticker: "ARCC",
+                    bdc_name: "Ares Capital Corporation",
+                    seniority: "first_lien",
+                    spread_bps: 475,
+                    fair_value_mm: 42.1,
+                    non_accrual: false,
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/borrowers/Finastra")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.borrowerLookup("Finastra");
+        expect(response).toEqual({
+            borrower: "Finastra",
+            total_positions: 3,
+            total_lenders: 2,
+            positions: [
+                {
+                    bdc_ticker: "ARCC",
+                    bdc_name: "Ares Capital Corporation",
+                    seniority: "first_lien",
+                    spread_bps: 475,
+                    fair_value_mm: 42.1,
+                    non_accrual: false,
+                },
+            ],
+        });
+    });
+
+    test("marketOverview", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            timestamp: "2026-04-15T19:49:22Z",
+            lending_standards: {
+                source: "Federal Reserve SLOOS",
+                net_tightening_large_firms: { date: "2026-01-01", value: 5.3 },
+            },
+            credit_spreads: {
+                source: "ICE BofA Index via FRED",
+                high_yield_oas_pct: { date: "2026-04-14", value: 2.84 },
+                ccc_spread_pct: { date: "2026-04-14", value: 9.31 },
+            },
+            bank_lending: { ci_loans_all_banks_bn: { date: "2026-03-01", value: 2827.9 } },
+            rates: {
+                treasury_10y_pct: { date: "2026-04-13", value: 4.3 },
+                sofr_pct: { date: "2026-04-14", value: 4.3 },
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/market/overview")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.marketOverview();
+        expect(response).toEqual({
+            timestamp: "2026-04-15T19:49:22Z",
+            lending_standards: {
+                source: "Federal Reserve SLOOS",
+                net_tightening_large_firms: {
+                    date: "2026-01-01",
+                    value: 5.3,
+                },
+            },
+            credit_spreads: {
+                source: "ICE BofA Index via FRED",
+                high_yield_oas_pct: {
+                    date: "2026-04-14",
+                    value: 2.84,
+                },
+                ccc_spread_pct: {
+                    date: "2026-04-14",
+                    value: 9.31,
+                },
+            },
+            bank_lending: {
+                ci_loans_all_banks_bn: {
+                    date: "2026-03-01",
+                    value: 2827.9,
+                },
+            },
+            rates: {
+                treasury_10y_pct: {
+                    date: "2026-04-13",
+                    value: 4.3,
+                },
+                sofr_pct: {
+                    date: "2026-04-14",
+                    value: 4.3,
+                },
+            },
+        });
+    });
+
+    test("marketSpreads", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            source: "ICE BofA Index via FRED",
+            history_points: 30,
+            spreads: {
+                hy_spread: { name: "ICE BofA US High Yield Spread", current: { date: "2026-04-14", value: 2.84 } },
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/market/spreads")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.marketSpreads({
+            history: 30,
+        });
+        expect(response).toEqual({
+            source: "ICE BofA Index via FRED",
+            history_points: 30,
+            spreads: {
+                hy_spread: {
+                    name: "ICE BofA US High Yield Spread",
+                    current: {
+                        date: "2026-04-14",
+                        value: 2.84,
+                    },
+                },
+            },
+        });
+    });
+
+    test("lendingStandards", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            source: "Federal Reserve SLOOS",
+            frequency: "quarterly",
+            history_points: 20,
+            standards: {
+                lending_standards_large: {
+                    name: "Net % banks tightening C&I  -  large firms",
+                    history: [{ date: "2026-01-01", value: 5.3 }],
+                },
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/market/lending-standards")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.lendingStandards({
+            history: 20,
+        });
+        expect(response).toEqual({
+            source: "Federal Reserve SLOOS",
+            frequency: "quarterly",
+            history_points: 20,
+            standards: {
+                lending_standards_large: {
+                    name: "Net % banks tightening C&I  -  large firms",
+                    history: [
+                        {
+                            date: "2026-01-01",
+                            value: 5.3,
+                        },
+                    ],
+                },
+            },
+        });
+    });
+
+    test("fundsSearch", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            query: "Ares",
+            strategy: "direct_lending",
+            total: 45,
+            results: [{ fund_name: "Ares Senior Direct Lending Fund III", filing_date: "2025-06-15", form_type: "D" }],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/funds/search")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.fundsSearch({
+            q: "Ares",
+            strategy: "direct_lending",
+        });
+        expect(response).toEqual({
+            query: "Ares",
+            strategy: "direct_lending",
+            total: 45,
+            results: [
+                {
+                    fund_name: "Ares Senior Direct Lending Fund III",
+                    filing_date: "2025-06-15",
+                    form_type: "D",
+                },
+            ],
+        });
+    });
+
+    test("fundFormations", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            days_back: 90,
+            total: 120,
+            results: [
+                {
+                    fund_name: "AB Private Credit Investors Middle Market Direct Lending Fund",
+                    filing_date: "2026-01-27",
+                    form_type: "D",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/funds/formations")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.fundFormations({
+            days_back: 90,
+        });
+        expect(response).toEqual({
+            days_back: 90,
+            total: 120,
+            results: [
+                {
+                    fund_name: "AB Private Credit Investors Middle Market Direct Lending Fund",
+                    filing_date: "2026-01-27",
+                    form_type: "D",
+                },
+            ],
+        });
+    });
+
+    test("listManagers", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            managers: [{ name: "Ares Management", strategy: "direct_lending", cik: "0001176948" }],
+            total: 20,
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/funds/managers")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.listManagers();
+        expect(response).toEqual({
+            managers: [
+                {
+                    name: "Ares Management",
+                    strategy: "direct_lending",
+                    cik: "0001176948",
+                },
+            ],
+            total: 20,
+        });
+    });
+
+    test("managerDetail", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            name: "Ares Management",
+            strategy: "direct_lending",
+            form_d_filings_total: 182,
+            sec_name: "ARES MANAGEMENT CORP",
+            tickers: ["ARES"],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/funds/managers/Ares%20Management")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.managerDetail("Ares Management");
+        expect(response).toEqual({
+            name: "Ares Management",
+            strategy: "direct_lending",
+            form_d_filings_total: 182,
+            sec_name: "ARES MANAGEMENT CORP",
+            tickers: ["ARES"],
+        });
+    });
+
+    test("sbaSearch", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            total: 450,
+            results: [
+                {
+                    borrname: "ABC Corp",
+                    borrstate: "CA",
+                    bankname: "Wells Fargo",
+                    grossapproval: 500000,
+                    loanstatus: "CHGOFF",
+                    grosschargeoffamount: 350000,
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/sba/search")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.sbaSearch({
+            state: "CA",
+            status: "CHGOFF",
+            limit: 5,
+        });
+        expect(response).toEqual({
+            total: 450,
+            results: [
+                {
+                    borrname: "ABC Corp",
+                    borrstate: "CA",
+                    bankname: "Wells Fargo",
+                    grossapproval: 500000,
+                    loanstatus: "CHGOFF",
+                    grosschargeoffamount: 350000,
+                },
+            ],
+        });
+    });
+
+    test("sbaStats", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            total_loans: 100000,
+            total_approved_usd: 50947817300,
+            avg_loan_size_usd: 509478,
+            charged_off_count: 1398,
+            charged_off_pct: 1.4,
+            top_states: [{ state: "CA", count: 11641 }],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/sba/stats")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.sbaStats();
+        expect(response).toEqual({
+            total_loans: 100000,
+            total_approved_usd: 50947817300,
+            avg_loan_size_usd: 509478,
+            charged_off_count: 1398,
+            charged_off_pct: 1.4,
+            top_states: [
+                {
+                    state: "CA",
+                    count: 11641,
+                },
+            ],
+        });
+    });
+
+    test("agreementsSearch", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            query: { borrower: "Dell" },
+            total: 15,
+            results: [{ company: "Dell Technologies Inc.", filing_date: "2025-09-15", form_type: "8-K" }],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/agreements/search")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.agreementsSearch({
+            borrower: "Dell",
+        });
+        expect(response).toEqual({
+            query: {
+                borrower: "Dell",
+            },
+            total: 15,
+            results: [
+                {
+                    company: "Dell Technologies Inc.",
+                    filing_date: "2025-09-15",
+                    form_type: "8-K",
+                },
+            ],
+        });
+    });
+
+    test("agreementDetail", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            company: "Alloy",
+            filing_date: "2024-09-12",
+            form_type: "8-K",
+            terms: {
+                note: "Full credit agreement text available on SEC EDGAR",
+                search_url:
+                    "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=Alloy&type=8-K&dateb=&owner=include&count=40",
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/agreements/Alloy")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.agreementDetail("Alloy");
+        expect(response).toEqual({
+            company: "Alloy",
+            filing_date: "2024-09-12",
+            form_type: "8-K",
+            terms: {
+                note: "Full credit agreement text available on SEC EDGAR",
+                search_url:
+                    "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company=Alloy&type=8-K&dateb=&owner=include&count=40",
+            },
+        });
+    });
+
+    test("nportFunds", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            funds: [
+                { ticker: "CCLFX", name: "Cliffwater Corporate Lending Fund", cik: "0001552670" },
+                { ticker: "AFT", name: "Apollo Senior Floating Rate Fund", cik: 1428612 },
+            ],
+            total: 2,
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/nport/funds")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.nportFunds();
+        expect(response).toEqual({
+            funds: [
+                {
+                    ticker: "CCLFX",
+                    name: "Cliffwater Corporate Lending Fund",
+                    cik: "0001552670",
+                },
+                {
+                    ticker: "AFT",
+                    name: "Apollo Senior Floating Rate Fund",
+                    cik: 1428612,
+                },
+            ],
+            total: 2,
+        });
+    });
+
+    test("nportSearch", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            query: "Brightstone Capital",
+            total: 2,
+            results: [
+                { fund_name: "Cliffwater Corporate Lending Fund", filing_date: "2024-12-15", form_type: "NPORT-P" },
+                { fund_name: "Apollo Senior Floating Rate Fund", filing_date: "2024-11-30", form_type: "NPORT-P" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/nport/search")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.nportSearch({
+            q: "Brightstone Capital",
+            limit: 10,
+        });
+        expect(response).toEqual({
+            query: "Brightstone Capital",
+            total: 2,
+            results: [
+                {
+                    fund_name: "Cliffwater Corporate Lending Fund",
+                    filing_date: "2024-12-15",
+                    form_type: "NPORT-P",
+                },
+                {
+                    fund_name: "Apollo Senior Floating Rate Fund",
+                    filing_date: "2024-11-30",
+                    form_type: "NPORT-P",
+                },
+            ],
+        });
+    });
+
+    test("nportFundFilings", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            fund: "Cliffwater Corporate Lending Fund",
+            ticker: "CCLFX",
+            cik: "0001552670",
+            total_filings: 42,
+            filings: [
+                { form: "NPORT-P", date: "2024-12-15", accession: "0001104659-24-123456" },
+                { form: "NPORT-P", date: "2024-09-15", accession: "0001104659-24-098765" },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/nport/CCLFX/filings")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.nportFundFilings("CCLFX");
+        expect(response).toEqual({
+            fund: "Cliffwater Corporate Lending Fund",
+            ticker: "CCLFX",
+            cik: "0001552670",
+            total_filings: 42,
+            filings: [
+                {
+                    form: "NPORT-P",
+                    date: "2024-12-15",
+                    accession: "0001104659-24-123456",
+                },
+                {
+                    form: "NPORT-P",
+                    date: "2024-09-15",
+                    accession: "0001104659-24-098765",
+                },
+            ],
+        });
+    });
+
+    test("relationshipsSearch", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            search_type: "lender",
+            lender: "Ares Capital",
+            borrowers_found: 47,
+            positions: [],
+            source: "BDC SEC filings (10-Q/10-K)",
+            for_full_ucc_data: {
+                instructions: "Search state UCC portals by secured party name for complete filing history",
+                portals: {
+                    DE: "https://corp.delaware.gov/uccsearch/",
+                    CA: "https://bizfileonline.sos.ca.gov/search/ucc",
+                },
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/relationships/search")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.relationshipsSearch({
+            lender: "Ares Capital",
+        });
+        expect(response).toEqual({
+            search_type: "lender",
+            lender: "Ares Capital",
+            borrowers_found: 47,
+            positions: [],
+            source: "BDC SEC filings (10-Q/10-K)",
+            for_full_ucc_data: {
+                instructions: "Search state UCC portals by secured party name for complete filing history",
+                portals: {
+                    DE: "https://corp.delaware.gov/uccsearch/",
+                    CA: "https://bizfileonline.sos.ca.gov/search/ucc",
+                },
+            },
+        });
+    });
+
+    test("uccPortals", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            portals: {
+                DE: {
+                    name: "Delaware Division of Corporations",
+                    url: "https://corp.delaware.gov/uccsearch/",
+                    cost: { value: 10, currency: "USD" },
+                },
+                CA: {
+                    name: "California Secretary of State",
+                    url: "https://bizfileonline.sos.ca.gov/search/ucc",
+                    cost: { value: 0, currency: "USD" },
+                },
+            },
+            known_lenders: [
+                "Ares Capital",
+                "Blue Owl Capital",
+                "Owl Rock",
+                "Blackstone",
+                "KKR Credit",
+                "Golub Capital",
+                "Main Street Capital",
+                "New Mountain Finance",
+                "Oaktree",
+                "HPS Investment",
+            ],
+            note: "UCC filings reveal lender-borrower relationships.",
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/credit-analysis/relationships/portals")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.creditAnalysis.uccPortals();
+        expect(response).toEqual({
+            portals: {
+                DE: {
+                    name: "Delaware Division of Corporations",
+                    url: "https://corp.delaware.gov/uccsearch/",
+                    cost: {
+                        value: 10,
+                        currency: "USD",
+                    },
+                },
+                CA: {
+                    name: "California Secretary of State",
+                    url: "https://bizfileonline.sos.ca.gov/search/ucc",
+                    cost: {
+                        value: 0,
+                        currency: "USD",
+                    },
+                },
+            },
+            known_lenders: [
+                "Ares Capital",
+                "Blue Owl Capital",
+                "Owl Rock",
+                "Blackstone",
+                "KKR Credit",
+                "Golub Capital",
+                "Main Street Capital",
+                "New Mountain Finance",
+                "Oaktree",
+                "HPS Investment",
+            ],
+            note: "UCC filings reveal lender-borrower relationships.",
+        });
     });
 });

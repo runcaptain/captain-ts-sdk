@@ -7,16 +7,22 @@
  *     }
  */
 export interface QueryCollectionV2StreamRequest {
+    /** UUID for request deduplication */
+    "Idempotency-Key"?: string;
     /** The natural language query to search for */
     query: string;
     /** Enable LLM-generated answers based on the relevant sections retrieved. When false, returns raw search results. */
     inference?: boolean;
     /** Number of results to return. Only valid when inference=false. Not supported when inference=true (the agent controls its own search strategy). */
     top_k?: number;
-    /** Enable Voyage AI rerank-2.5 reranking for improved relevance ordering. Adds ~100-300ms latency. */
+    /** Enable reranking for improved relevance ordering. Uses Gemini Flash 2.5 by default, or Voyage AI rerank-2.5 as fallback. Adds ~100-300ms latency. */
     rerank?: boolean;
     /** Filter expression for vector search. Supports: $eq, $ne, $gt, $gte, $lt, $lte, $in, $nin, $and, $or */
     metadata_filter?: Record<string, unknown>;
     /** Custom system prompt to override the default RAG prompt when inference=true. Allows customizing how the LLM processes and responds to the query with the retrieved context. */
     custom_prompt?: string;
+    /** Include normalized bounding box layout data for each search result. Returns element-level positions (titles, paragraphs, tables, figures, form fields) with page coordinates for PDF and DOCX files. Only supported with inference=false. */
+    include_bbox?: boolean;
+    /** When inference=true, include the raw search result chunks that were used as context for the LLM response. Defaults to false. Always true when inference=false. */
+    search_results?: boolean;
 }

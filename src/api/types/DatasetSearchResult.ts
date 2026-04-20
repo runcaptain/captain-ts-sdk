@@ -14,4 +14,6 @@ export interface DatasetSearchResult {
     date?: string | undefined;
     /** Source display name */
     source?: string | undefined;
+    /** Article author/byline if available */
+    author?: string | undefined;
 }

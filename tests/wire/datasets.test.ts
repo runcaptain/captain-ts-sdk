@@ -15,45 +15,75 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = {
-            dataset: "dataset_name",
-            query: "climate change policy",
+            dataset: "nytimes",
+            query: "latest technology trends",
             results: [
                 {
-                    title: "New Climate Policies Announced",
-                    url: "https://www.example.com/2025/01/15/climate/new-policies",
-                    snippet: "The administration unveiled a comprehensive set of climate policies...",
-                    date: "2025-01-15",
-                    source: "Example News",
+                    title: "Meta Lays Off 700 Employees, While Rewarding Top Executives",
+                    url: "https://www.nytimes.com/2026/03/25/technology/meta-layoffs-ai-executives.html",
+                    date: "03/25/2026, 07:22 PM, +0000 UTC",
+                    source: "New York Times",
+                    author: "Eli Tan",
+                },
+                {
+                    title: "People Loved the Dot-Com Boom. The A.I. Boom, Not So Much.",
+                    url: "https://www.nytimes.com/2026/03/15/technology/ai-boom-dot-com.html",
+                    date: "03/15/2026, 08:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "David Streitfeld",
+                },
+                {
+                    title: "Local Opposition Is Slowing A.I. Data Centers",
+                    url: "https://www.nytimes.com/2026/03/10/technology/ai-data-centers-opposition.html",
+                    date: "03/10/2026, 07:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "Lydia DePillis",
                 },
             ],
-            total_results: 5,
-            limit: 5,
+            total_results: 100,
+            limit: 10,
         };
+
         server
             .mockEndpoint()
-            .get("/v2/datasets/dataset_name/search")
+            .get("/v2/datasets/nytimes/search")
             .respondWith()
             .statusCode(200)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.datasets.searchDataset("dataset_name", {
-            q: "climate change policy",
+        const response = await client.datasets.searchDataset("nytimes", {
+            q: "latest technology trends",
+            limit: 10,
         });
         expect(response).toEqual({
-            dataset: "dataset_name",
-            query: "climate change policy",
+            dataset: "nytimes",
+            query: "latest technology trends",
             results: [
                 {
-                    title: "New Climate Policies Announced",
-                    url: "https://www.example.com/2025/01/15/climate/new-policies",
-                    snippet: "The administration unveiled a comprehensive set of climate policies...",
-                    date: "2025-01-15",
-                    source: "Example News",
+                    title: "Meta Lays Off 700 Employees, While Rewarding Top Executives",
+                    url: "https://www.nytimes.com/2026/03/25/technology/meta-layoffs-ai-executives.html",
+                    date: "03/25/2026, 07:22 PM, +0000 UTC",
+                    source: "New York Times",
+                    author: "Eli Tan",
+                },
+                {
+                    title: "People Loved the Dot-Com Boom. The A.I. Boom, Not So Much.",
+                    url: "https://www.nytimes.com/2026/03/15/technology/ai-boom-dot-com.html",
+                    date: "03/15/2026, 08:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "David Streitfeld",
+                },
+                {
+                    title: "Local Opposition Is Slowing A.I. Data Centers",
+                    url: "https://www.nytimes.com/2026/03/10/technology/ai-data-centers-opposition.html",
+                    date: "03/10/2026, 07:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "Lydia DePillis",
                 },
             ],
-            total_results: 5,
-            limit: 5,
+            total_results: 100,
+            limit: 10,
         });
     });
 
@@ -66,20 +96,64 @@ describe("DatasetsClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {
+            dataset: "nytimes",
+            query: "climate change",
+            results: [
+                {
+                    title: "Trump Is Gutting Weather Science and Reducing Disaster Response",
+                    url: "https://www.nytimes.com/2025/07/13/climate/floods-trump-cuts-disaster-preparedness-fema.html",
+                    date: "07/13/2025, 07:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "Lisa Friedman, Megan Mineiro, C. Davenport",
+                },
+                {
+                    title: "Climate Change Can Cause Bridges to 'Fall Apart Like Tinkertoys,' Experts Say",
+                    url: "https://www.nytimes.com/2024/09/02/climate/climate-change-bridges.html",
+                    date: "09/12/2024, 07:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "C. Davenport",
+                },
+            ],
+            total_results: 10,
+            limit: 10,
+        };
+
         server
             .mockEndpoint()
-            .get("/v2/datasets/undefined/search")
+            .get("/v2/datasets/nytimes/search")
             .respondWith()
-            .statusCode(400)
+            .statusCode(200)
             .jsonBody(rawResponseBody)
             .build();
 
-        await expect(async () => {
-            return await client.datasets.searchDataset(undefined, {
-                q: "q",
-            });
-        }).rejects.toThrow(Captain.BadRequestError);
+        const response = await client.datasets.searchDataset("nytimes", {
+            q: "climate change",
+            author: "Coral Davenport",
+            limit: 10,
+        });
+        expect(response).toEqual({
+            dataset: "nytimes",
+            query: "climate change",
+            results: [
+                {
+                    title: "Trump Is Gutting Weather Science and Reducing Disaster Response",
+                    url: "https://www.nytimes.com/2025/07/13/climate/floods-trump-cuts-disaster-preparedness-fema.html",
+                    date: "07/13/2025, 07:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "Lisa Friedman, Megan Mineiro, C. Davenport",
+                },
+                {
+                    title: "Climate Change Can Cause Bridges to 'Fall Apart Like Tinkertoys,' Experts Say",
+                    url: "https://www.nytimes.com/2024/09/02/climate/climate-change-bridges.html",
+                    date: "09/12/2024, 07:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "C. Davenport",
+                },
+            ],
+            total_results: 10,
+            limit: 10,
+        });
     });
 
     test("search_dataset (3)", async () => {
@@ -92,19 +166,20 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
-            .get("/v2/datasets/undefined/search")
+            .get("/v2/datasets/dataset/search")
             .respondWith()
-            .statusCode(401)
+            .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.datasets.searchDataset(undefined, {
+            return await client.datasets.searchDataset("dataset", {
                 q: "q",
             });
-        }).rejects.toThrow(Captain.UnauthorizedError);
+        }).rejects.toThrow(Captain.BadRequestError);
     });
 
     test("search_dataset (4)", async () => {
@@ -117,19 +192,20 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
-            .get("/v2/datasets/undefined/search")
+            .get("/v2/datasets/dataset/search")
             .respondWith()
-            .statusCode(403)
+            .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.datasets.searchDataset(undefined, {
+            return await client.datasets.searchDataset("dataset", {
                 q: "q",
             });
-        }).rejects.toThrow(Captain.ForbiddenError);
+        }).rejects.toThrow(Captain.UnauthorizedError);
     });
 
     test("search_dataset (5)", async () => {
@@ -142,16 +218,43 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
-            .get("/v2/datasets/undefined/search")
+            .get("/v2/datasets/dataset/search")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.datasets.searchDataset("dataset", {
+                q: "q",
+            });
+        }).rejects.toThrow(Captain.ForbiddenError);
+    });
+
+    test("search_dataset (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/dataset/search")
             .respondWith()
             .statusCode(503)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.datasets.searchDataset(undefined, {
+            return await client.datasets.searchDataset("dataset", {
                 q: "q",
             });
         }).rejects.toThrow(Captain.ServiceUnavailableError);
@@ -167,8 +270,8 @@ describe("DatasetsClient", () => {
         });
         const rawRequestBody = {
             q: "artificial intelligence regulation",
-            datasets: ["nytimes", "washpost", "theatlantic"],
             limit: 10,
+            datasets: ["nytimes", "washpost", "theatlantic"],
         };
         const rawResponseBody = {
             query: "artificial intelligence regulation",
@@ -181,26 +284,62 @@ describe("DatasetsClient", () => {
                         "Lawmakers are debating sweeping new rules for artificial intelligence companies amid growing concerns about safety...",
                     date: "Mar 15, 2025",
                     source: "New York Times",
+                    author: "Cecilia Kang",
                 },
                 {
                     title: "The E.U.'s AI Act Takes Effect, Setting a Global Standard",
                     url: "https://www.washingtonpost.com/technology/2025/02/01/eu-ai-act-enforcement/",
-                    snippet: "The European Union's landmark artificial intelligence regulation begins enforcement...",
+                    snippet:
+                        "The European Union's landmark artificial intelligence regulation begins enforcement, with implications for American tech firms...",
                     date: "Feb 1, 2025",
                     source: "Washington Post",
+                    author: "Cat Zakrzewski",
                 },
                 {
                     title: "Why AI Regulation Is Harder Than Anyone Expected",
                     url: "https://www.theatlantic.com/technology/archive/2025/01/ai-regulation-challenges/",
-                    snippet: "The rapid pace of AI development has outstripped regulators' ability to keep up...",
+                    snippet:
+                        "The rapid pace of AI development has outstripped regulators' ability to keep up, raising questions about the future of oversight...",
                     date: "Jan 20, 2025",
                     source: "The Atlantic",
                 },
             ],
             total_results: 8400,
-            results_by_dataset: {},
+            results_by_dataset: {
+                nytimes: [
+                    {
+                        title: "Congress Moves to Regulate A.I., but Faces Industry Pushback",
+                        url: "https://www.nytimes.com/2025/03/15/technology/ai-regulation-congress.html",
+                        snippet:
+                            "Lawmakers are debating sweeping new rules for artificial intelligence companies amid growing concerns about safety...",
+                        date: "Mar 15, 2025",
+                        source: "New York Times",
+                    },
+                ],
+                washpost: [
+                    {
+                        title: "The E.U.'s AI Act Takes Effect, Setting a Global Standard",
+                        url: "https://www.washingtonpost.com/technology/2025/02/01/eu-ai-act-enforcement/",
+                        snippet:
+                            "The European Union's landmark artificial intelligence regulation begins enforcement, with implications for American tech firms...",
+                        date: "Feb 1, 2025",
+                        source: "Washington Post",
+                    },
+                ],
+                theatlantic: [
+                    {
+                        title: "Why AI Regulation Is Harder Than Anyone Expected",
+                        url: "https://www.theatlantic.com/technology/archive/2025/01/ai-regulation-challenges/",
+                        snippet:
+                            "The rapid pace of AI development has outstripped regulators' ability to keep up, raising questions about the future of oversight...",
+                        date: "Jan 20, 2025",
+                        source: "The Atlantic",
+                    },
+                ],
+            },
             errors: {},
         };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/batch-search")
@@ -212,8 +351,8 @@ describe("DatasetsClient", () => {
 
         const response = await client.datasets.batchSearchDatasets({
             q: "artificial intelligence regulation",
-            datasets: ["nytimes", "washpost", "theatlantic"],
             limit: 10,
+            datasets: ["nytimes", "washpost", "theatlantic"],
         });
         expect(response).toEqual({
             query: "artificial intelligence regulation",
@@ -226,24 +365,59 @@ describe("DatasetsClient", () => {
                         "Lawmakers are debating sweeping new rules for artificial intelligence companies amid growing concerns about safety...",
                     date: "Mar 15, 2025",
                     source: "New York Times",
+                    author: "Cecilia Kang",
                 },
                 {
                     title: "The E.U.'s AI Act Takes Effect, Setting a Global Standard",
                     url: "https://www.washingtonpost.com/technology/2025/02/01/eu-ai-act-enforcement/",
-                    snippet: "The European Union's landmark artificial intelligence regulation begins enforcement...",
+                    snippet:
+                        "The European Union's landmark artificial intelligence regulation begins enforcement, with implications for American tech firms...",
                     date: "Feb 1, 2025",
                     source: "Washington Post",
+                    author: "Cat Zakrzewski",
                 },
                 {
                     title: "Why AI Regulation Is Harder Than Anyone Expected",
                     url: "https://www.theatlantic.com/technology/archive/2025/01/ai-regulation-challenges/",
-                    snippet: "The rapid pace of AI development has outstripped regulators' ability to keep up...",
+                    snippet:
+                        "The rapid pace of AI development has outstripped regulators' ability to keep up, raising questions about the future of oversight...",
                     date: "Jan 20, 2025",
                     source: "The Atlantic",
                 },
             ],
             total_results: 8400,
-            results_by_dataset: {},
+            results_by_dataset: {
+                nytimes: [
+                    {
+                        title: "Congress Moves to Regulate A.I., but Faces Industry Pushback",
+                        url: "https://www.nytimes.com/2025/03/15/technology/ai-regulation-congress.html",
+                        snippet:
+                            "Lawmakers are debating sweeping new rules for artificial intelligence companies amid growing concerns about safety...",
+                        date: "Mar 15, 2025",
+                        source: "New York Times",
+                    },
+                ],
+                washpost: [
+                    {
+                        title: "The E.U.'s AI Act Takes Effect, Setting a Global Standard",
+                        url: "https://www.washingtonpost.com/technology/2025/02/01/eu-ai-act-enforcement/",
+                        snippet:
+                            "The European Union's landmark artificial intelligence regulation begins enforcement, with implications for American tech firms...",
+                        date: "Feb 1, 2025",
+                        source: "Washington Post",
+                    },
+                ],
+                theatlantic: [
+                    {
+                        title: "Why AI Regulation Is Harder Than Anyone Expected",
+                        url: "https://www.theatlantic.com/technology/archive/2025/01/ai-regulation-challenges/",
+                        snippet:
+                            "The rapid pace of AI development has outstripped regulators' ability to keep up, raising questions about the future of oversight...",
+                        date: "Jan 20, 2025",
+                        source: "The Atlantic",
+                    },
+                ],
+            },
             errors: {},
         });
     });
@@ -256,8 +430,81 @@ describe("DatasetsClient", () => {
             organizationId: "test",
             environment: server.baseUrl,
         });
+        const rawRequestBody = { q: "artificial intelligence", author: "Cecilia Kang", limit: 10 };
+        const rawResponseBody = {
+            query: "artificial intelligence",
+            datasets_searched: ["nytimes", "washpost", "theatlantic", "sfstandard", "latimes"],
+            results: [
+                {
+                    title: "Emboldened by Trump, A.I. Companies Lobby for Fewer Rules",
+                    url: "https://www.nytimes.com/2025/03/24/technology/trump-ai-regulation.html",
+                    date: "03/24/2025, 07:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "Cecilia Kang",
+                },
+                {
+                    title: "Inside Trump's Plan to Halt Hundreds of Regulations",
+                    url: "https://www.nytimes.com/2025/04/15/us/politics/trump-doge-regulations.html",
+                    date: "04/16/2025, 07:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "Cecilia Kang",
+                },
+            ],
+            total_results: 10,
+            results_by_dataset: {},
+            errors: {},
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/datasets/batch-search")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.datasets.batchSearchDatasets({
+            q: "artificial intelligence",
+            author: "Cecilia Kang",
+            limit: 10,
+        });
+        expect(response).toEqual({
+            query: "artificial intelligence",
+            datasets_searched: ["nytimes", "washpost", "theatlantic", "sfstandard", "latimes"],
+            results: [
+                {
+                    title: "Emboldened by Trump, A.I. Companies Lobby for Fewer Rules",
+                    url: "https://www.nytimes.com/2025/03/24/technology/trump-ai-regulation.html",
+                    date: "03/24/2025, 07:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "Cecilia Kang",
+                },
+                {
+                    title: "Inside Trump's Plan to Halt Hundreds of Regulations",
+                    url: "https://www.nytimes.com/2025/04/15/us/politics/trump-doge-regulations.html",
+                    date: "04/16/2025, 07:00 AM, +0000 UTC",
+                    source: "New York Times",
+                    author: "Cecilia Kang",
+                },
+            ],
+            total_results: 10,
+            results_by_dataset: {},
+            errors: {},
+        });
+    });
+
+    test("batch_search_datasets (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
         const rawRequestBody = { q: "q" };
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/batch-search")
@@ -274,7 +521,7 @@ describe("DatasetsClient", () => {
         }).rejects.toThrow(Captain.BadRequestError);
     });
 
-    test("batch_search_datasets (3)", async () => {
+    test("batch_search_datasets (4)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
             maxRetries: 0,
@@ -284,6 +531,7 @@ describe("DatasetsClient", () => {
         });
         const rawRequestBody = { q: "q" };
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/batch-search")
@@ -300,7 +548,7 @@ describe("DatasetsClient", () => {
         }).rejects.toThrow(Captain.UnauthorizedError);
     });
 
-    test("batch_search_datasets (4)", async () => {
+    test("batch_search_datasets (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
             maxRetries: 0,
@@ -310,6 +558,7 @@ describe("DatasetsClient", () => {
         });
         const rawRequestBody = { q: "q" };
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .post("/v2/datasets/batch-search")
@@ -344,6 +593,7 @@ describe("DatasetsClient", () => {
             chars: 4250,
             content: "The full article content in markdown format...",
         };
+
         server
             .mockEndpoint()
             .get(
@@ -379,16 +629,17 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
-            .get("/v2/datasets/undefined/url")
+            .get("/v2/datasets/dataset/url")
             .respondWith()
             .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.datasets.getDatasetArticle(undefined, "url");
+            return await client.datasets.getDatasetArticle("dataset", "url");
         }).rejects.toThrow(Captain.BadRequestError);
     });
 
@@ -402,16 +653,17 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
-            .get("/v2/datasets/undefined/url")
+            .get("/v2/datasets/dataset/url")
             .respondWith()
             .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.datasets.getDatasetArticle(undefined, "url");
+            return await client.datasets.getDatasetArticle("dataset", "url");
         }).rejects.toThrow(Captain.UnauthorizedError);
     });
 
@@ -425,16 +677,17 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
-            .get("/v2/datasets/undefined/url")
+            .get("/v2/datasets/dataset/url")
             .respondWith()
             .statusCode(403)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.datasets.getDatasetArticle(undefined, "url");
+            return await client.datasets.getDatasetArticle("dataset", "url");
         }).rejects.toThrow(Captain.ForbiddenError);
     });
 
@@ -448,16 +701,243 @@ describe("DatasetsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
-            .get("/v2/datasets/undefined/url")
+            .get("/v2/datasets/dataset/url")
             .respondWith()
             .statusCode(503)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.datasets.getDatasetArticle(undefined, "url");
+            return await client.datasets.getDatasetArticle("dataset", "url");
         }).rejects.toThrow(Captain.ServiceUnavailableError);
+    });
+
+    test("searchMedicalPapers (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            question: "What is the evidence that BRCA1-mutated breast cancer patients benefit from PARP inhibitors?",
+            max_sources: 10,
+            include_trials: true,
+            recency_years: 10,
+        };
+        const rawResponseBody = {
+            domain: "medical",
+            answer: "Strong evidence supports PARP inhibitor use in BRCA1-mutated breast cancer across the metastatic and adjuvant settings. The OlympiAD phase 3 trial showed olaparib monotherapy extended progression-free survival versus standard chemotherapy in metastatic HER2-negative disease (7.0 vs. 4.2 months; HR 0.58) [PMID:28578601]. EMBRACA demonstrated similar benefit with talazoparib (8.6 vs. 5.6 months; HR 0.54) [PMID:30110579]. In the adjuvant setting, OlympiA [NCT:NCT02000622] showed improvements in overall survival (HR 0.68) and invasive disease-free survival [PMID:34081848].",
+            sources: [
+                {
+                    type: "pubmed",
+                    pmid: "28578601",
+                    title: "Olaparib for Metastatic Breast Cancer in Patients with a Germline BRCA Mutation.",
+                    journal: "The New England journal of medicine",
+                    year: 2017,
+                    doi: "10.1056/NEJMoa1706450",
+                },
+                {
+                    type: "pubmed",
+                    pmid: "30110579",
+                    title: "Talazoparib in Patients with Advanced Breast Cancer and a Germline BRCA Mutation.",
+                    journal: "The New England journal of medicine",
+                    year: 2018,
+                    doi: "10.1056/NEJMoa1802905",
+                },
+                {
+                    type: "clinical_trial",
+                    nct_id: "NCT02000622",
+                    title: "Olaparib as Adjuvant Treatment in Patients With Germline BRCA Mutated High Risk HER2 Negative Primary Breast Cancer (OlympiA)",
+                    phase: "PHASE3",
+                    status: "ACTIVE_NOT_RECRUITING",
+                },
+                {
+                    type: "pubmed",
+                    pmid: "34081848",
+                    title: "Adjuvant Olaparib for Patients with BRCA1- or BRCA2-Mutated Breast Cancer.",
+                    journal: "The New England journal of medicine",
+                    year: 2021,
+                    doi: "10.1056/NEJMoa2105215",
+                },
+            ],
+            gaps: [
+                "Long-term (>10 year) survival data for patients on adjuvant olaparib",
+                "Head-to-head comparative efficacy between BRCA1 and BRCA2 subgroups",
+            ],
+            tool_calls: 5,
+            latency_ms: 7420,
+        };
+
+        server
+            .mockEndpoint()
+            .post("/v2/datasets/scientific/medical/ask")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.datasets.searchMedicalPapers({
+            question: "What is the evidence that BRCA1-mutated breast cancer patients benefit from PARP inhibitors?",
+            max_sources: 10,
+            include_trials: true,
+            recency_years: 10,
+        });
+        expect(response).toEqual({
+            domain: "medical",
+            answer: "Strong evidence supports PARP inhibitor use in BRCA1-mutated breast cancer across the metastatic and adjuvant settings. The OlympiAD phase 3 trial showed olaparib monotherapy extended progression-free survival versus standard chemotherapy in metastatic HER2-negative disease (7.0 vs. 4.2 months; HR 0.58) [PMID:28578601]. EMBRACA demonstrated similar benefit with talazoparib (8.6 vs. 5.6 months; HR 0.54) [PMID:30110579]. In the adjuvant setting, OlympiA [NCT:NCT02000622] showed improvements in overall survival (HR 0.68) and invasive disease-free survival [PMID:34081848].",
+            sources: [
+                {
+                    type: "pubmed",
+                    pmid: "28578601",
+                    title: "Olaparib for Metastatic Breast Cancer in Patients with a Germline BRCA Mutation.",
+                    journal: "The New England journal of medicine",
+                    year: 2017,
+                    doi: "10.1056/NEJMoa1706450",
+                },
+                {
+                    type: "pubmed",
+                    pmid: "30110579",
+                    title: "Talazoparib in Patients with Advanced Breast Cancer and a Germline BRCA Mutation.",
+                    journal: "The New England journal of medicine",
+                    year: 2018,
+                    doi: "10.1056/NEJMoa1802905",
+                },
+                {
+                    type: "clinical_trial",
+                    nct_id: "NCT02000622",
+                    title: "Olaparib as Adjuvant Treatment in Patients With Germline BRCA Mutated High Risk HER2 Negative Primary Breast Cancer (OlympiA)",
+                    phase: "PHASE3",
+                    status: "ACTIVE_NOT_RECRUITING",
+                },
+                {
+                    type: "pubmed",
+                    pmid: "34081848",
+                    title: "Adjuvant Olaparib for Patients with BRCA1- or BRCA2-Mutated Breast Cancer.",
+                    journal: "The New England journal of medicine",
+                    year: 2021,
+                    doi: "10.1056/NEJMoa2105215",
+                },
+            ],
+            gaps: [
+                "Long-term (>10 year) survival data for patients on adjuvant olaparib",
+                "Head-to-head comparative efficacy between BRCA1 and BRCA2 subgroups",
+            ],
+            tool_calls: 5,
+            latency_ms: 7420,
+        });
+    });
+
+    test("searchMedicalPapers (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { question: "foo" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/v2/datasets/scientific/medical/ask")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.datasets.searchMedicalPapers({
+                question: "foo",
+            });
+        }).rejects.toThrow(Captain.BadRequestError);
+    });
+
+    test("searchMedicalPapers (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { question: "foo" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/v2/datasets/scientific/medical/ask")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.datasets.searchMedicalPapers({
+                question: "foo",
+            });
+        }).rejects.toThrow(Captain.UnauthorizedError);
+    });
+
+    test("searchMedicalPapers (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { question: "foo" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/v2/datasets/scientific/medical/ask")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.datasets.searchMedicalPapers({
+                question: "foo",
+            });
+        }).rejects.toThrow(Captain.ForbiddenError);
+    });
+
+    test("searchMedicalPapers (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { question: "foo" };
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/v2/datasets/scientific/medical/ask")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.datasets.searchMedicalPapers({
+                question: "foo",
+            });
+        }).rejects.toThrow(Captain.UnprocessableEntityError);
     });
 });

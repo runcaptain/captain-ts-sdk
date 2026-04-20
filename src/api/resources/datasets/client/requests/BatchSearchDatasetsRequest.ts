@@ -4,7 +4,14 @@
  * @example
  *     {
  *         q: "artificial intelligence regulation",
- *         datasets: ["nytimes", "washpost", "theatlantic"],
+ *         limit: 10,
+ *         datasets: ["nytimes", "washpost", "theatlantic"]
+ *     }
+ *
+ * @example
+ *     {
+ *         q: "artificial intelligence",
+ *         author: "Cecilia Kang",
  *         limit: 10
  *     }
  */
@@ -15,4 +22,6 @@ export interface BatchSearchDatasetsRequest {
     datasets?: string[];
     /** Maximum number of results to return (default: 10, max: 100) */
     limit?: number;
+    /** Filter results by author/byline name. Used as an AND condition with `q`  -  returns only articles matching BOTH the query topic AND the specified author. For all articles by an author regardless of topic, use a broad query like `q=*` with `author`. */
+    author?: string;
 }

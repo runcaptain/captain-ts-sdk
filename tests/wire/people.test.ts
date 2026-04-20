@@ -15,20 +15,48 @@ describe("PeopleClient", () => {
         });
 
         const rawResponseBody = {
-            query: "Sam Altman",
+            query: "engineers at Anthropic in San Francisco",
             results: [
                 {
-                    entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-                    full_name: "Sam Altman",
-                    headline: "CEO at OpenAI",
-                    company: "OpenAI",
+                    entity_id: "019d886b-c9e6-745a-b91f-d7ece19a914c",
+                    full_name: "Felix Rieseberg",
+                    headline: "Member of Technical Staff at Anthropic. Previously at Notion, Stripe, Slack",
+                    company: "Anthropic",
                     location: "San Francisco, California, United States",
-                    linkedin_url: "https://linkedin.com/in/samaltman",
+                    linkedin_url: "https://www.linkedin.com/in/felixrieseberg",
+                    description: "Member of Technical Staff at Anthropic. Previously at Notion, Stripe, Slack",
+                    followers: 6000,
+                    school: "University of Oxford",
+                },
+                {
+                    entity_id: "019d886b-c9f9-74f9-9939-022e77575b43",
+                    full_name: "Emmanuel Ameisen",
+                    headline: "Research at Anthropic. Previously Staff ML Engineer at Stripe",
+                    company: "Anthropic",
+                    location: "San Francisco Bay Area",
+                    linkedin_url: "https://www.linkedin.com/in/ameisen",
+                    description: "Research at Anthropic. Previously Staff ML Engineer at Stripe, leading ML efforts",
+                    followers: 9000,
+                    school: "Universit� Paris Sud",
+                },
+                {
+                    entity_id: "019d886b-ca12-7421-8a3e-1f2e3d4c5b6a",
+                    full_name: "Scott Goodfriend",
+                    headline: "Research engineer working on adversarial robustness at Anthropic",
+                    company: "Anthropic",
+                    location: "Berkeley, California, United States",
+                    linkedin_url: "https://www.linkedin.com/in/scottgoodfriend",
+                    description: "Research engineer working on adversarial robustness at Anthropic",
+                    followers: 527,
+                    school: "UC Berkeley",
                 },
             ],
-            total_results: 1,
-            limit: 10,
+            total_results: 5,
+            limit: 5,
+            offset: 0,
+            has_more: false,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/search")
@@ -37,21 +65,52 @@ describe("PeopleClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.people.search();
+        const response = await client.people.search({
+            q: "engineers at Anthropic in San Francisco",
+            limit: 5,
+            offset: 0,
+        });
         expect(response).toEqual({
-            query: "Sam Altman",
+            query: "engineers at Anthropic in San Francisco",
             results: [
                 {
-                    entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-                    full_name: "Sam Altman",
-                    headline: "CEO at OpenAI",
-                    company: "OpenAI",
+                    entity_id: "019d886b-c9e6-745a-b91f-d7ece19a914c",
+                    full_name: "Felix Rieseberg",
+                    headline: "Member of Technical Staff at Anthropic. Previously at Notion, Stripe, Slack",
+                    company: "Anthropic",
                     location: "San Francisco, California, United States",
-                    linkedin_url: "https://linkedin.com/in/samaltman",
+                    linkedin_url: "https://www.linkedin.com/in/felixrieseberg",
+                    description: "Member of Technical Staff at Anthropic. Previously at Notion, Stripe, Slack",
+                    followers: 6000,
+                    school: "University of Oxford",
+                },
+                {
+                    entity_id: "019d886b-c9f9-74f9-9939-022e77575b43",
+                    full_name: "Emmanuel Ameisen",
+                    headline: "Research at Anthropic. Previously Staff ML Engineer at Stripe",
+                    company: "Anthropic",
+                    location: "San Francisco Bay Area",
+                    linkedin_url: "https://www.linkedin.com/in/ameisen",
+                    description: "Research at Anthropic. Previously Staff ML Engineer at Stripe, leading ML efforts",
+                    followers: 9000,
+                    school: "Universit\uFFFD Paris Sud",
+                },
+                {
+                    entity_id: "019d886b-ca12-7421-8a3e-1f2e3d4c5b6a",
+                    full_name: "Scott Goodfriend",
+                    headline: "Research engineer working on adversarial robustness at Anthropic",
+                    company: "Anthropic",
+                    location: "Berkeley, California, United States",
+                    linkedin_url: "https://www.linkedin.com/in/scottgoodfriend",
+                    description: "Research engineer working on adversarial robustness at Anthropic",
+                    followers: 527,
+                    school: "UC Berkeley",
                 },
             ],
-            total_results: 1,
-            limit: 10,
+            total_results: 5,
+            limit: 5,
+            offset: 0,
+            has_more: false,
         });
     });
 
@@ -64,7 +123,69 @@ describe("PeopleClient", () => {
             environment: server.baseUrl,
         });
 
+        const rawResponseBody = {
+            query: "senior data scientists",
+            results: [
+                {
+                    entity_id: "019d886b-d123-7456-abcd-ef0123456789",
+                    full_name: "Manoj Krishnan",
+                    headline: "Data Science | FinTech | Ex-Block, OnDeck, JPMC",
+                    company: "Block",
+                    location: "New York City Metropolitan Area",
+                    linkedin_url: "https://www.linkedin.com/in/manojkrishnan",
+                },
+            ],
+            total_results: 1,
+            limit: 10,
+            offset: 0,
+            has_more: false,
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/people/search")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.people.search({
+            q: "senior data scientists",
+            company: "fintech",
+            location: "New York",
+            limit: 10,
+            offset: 0,
+        });
+        expect(response).toEqual({
+            query: "senior data scientists",
+            results: [
+                {
+                    entity_id: "019d886b-d123-7456-abcd-ef0123456789",
+                    full_name: "Manoj Krishnan",
+                    headline: "Data Science | FinTech | Ex-Block, OnDeck, JPMC",
+                    company: "Block",
+                    location: "New York City Metropolitan Area",
+                    linkedin_url: "https://www.linkedin.com/in/manojkrishnan",
+                },
+            ],
+            total_results: 1,
+            limit: 10,
+            offset: 0,
+            has_more: false,
+        });
+    });
+
+    test("search (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/search")
@@ -74,7 +195,9 @@ describe("PeopleClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.people.search();
+            return await client.people.search({
+                q: "q",
+            });
         }).rejects.toThrow(Captain.UnauthorizedError);
     });
 
@@ -88,51 +211,188 @@ describe("PeopleClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-            full_name: "Sam Altman",
-            headline: "CEO at OpenAI",
-            summary: "Sam Altman is the CEO of OpenAI. Previously, he was president of Y Combinator.",
-            location: { city: "San Francisco", state: "California", country: "United States" },
+            entity_id: "019d886b-c9e6-745a-b91f-d7ece19a914c",
+            full_name: "felix rieseberg",
+            location: { city: "san francisco", state: "california", country: "united states" },
             current_company: {
-                name: "OpenAI",
-                title: "Chief Executive Officer",
-                start_date: "2019-03",
-                company_id: null,
+                name: "anthropic",
+                title: "member of technical staff, manager",
+                start_date: "2025-05",
+                company_id: "LGrXE14x4Kvzj2cbaeRUngOCTuJA",
             },
-            linkedin_url: "https://linkedin.com/in/samaltman",
-            profile_image_url: null,
-            follower_count: 500000,
-            connection_count: null,
+            linkedin_url: "linkedin.com/in/felixrieseberg",
+            experience: [
+                {
+                    company: "anthropic",
+                    company_id: "LGrXE14x4Kvzj2cbaeRUngOCTuJA",
+                    title: "member of technical staff, manager",
+                    location: "San Francisco, CA",
+                    start_date: "2025-05",
+                    end_date: null,
+                    is_current: true,
+                    duration_months: 28,
+                },
+                {
+                    company: "notion",
+                    company_id: "110R2pF79UUm1rvabTzH1wBV3FPg",
+                    title: "engineering manager",
+                    location: "San Francisco, CA",
+                    start_date: "2023-03",
+                    end_date: "2025-05",
+                    is_current: false,
+                    duration_months: 22,
+                },
+                {
+                    company: "stripe",
+                    company_id: "B6lbBlTq2mHxZr2J6tB4cAmaLJaE",
+                    title: "staff engineer",
+                    location: "San Francisco, CA",
+                    start_date: "2021-07",
+                    end_date: "2022-06",
+                    is_current: false,
+                    duration_months: 21,
+                },
+                {
+                    company: "Slack",
+                    company_id: "019cb8ac-adee-749e-a75e-a1c236f20f82",
+                    title: "Software Engineer",
+                    location: "San Francisco, CA",
+                    start_date: "2018-09-01",
+                    end_date: "2020-05-31",
+                    is_current: false,
+                    duration_months: 21,
+                },
+                {
+                    company: "Microsoft",
+                    company_id: "019cb8ac-adee-749e-a75e-a1c236f20f83",
+                    title: "Software Engineer",
+                    location: "Redmond, WA",
+                    start_date: "2016-07-01",
+                    end_date: "2018-08-31",
+                    is_current: false,
+                    duration_months: 26,
+                },
+            ],
+            education: [
+                {
+                    school: "university of oxford",
+                    degree: "master of science",
+                    field_of_study: "social science",
+                    start_date: "2010-01",
+                    end_date: "2011",
+                },
+            ],
+            emails: ["felixrieseberg@electronjs.org", "felix@felixrieseberg.com", "felix.rieseberg@microsoft.com"],
+            phone_numbers: ["+13477668781"],
+            twitter_url: "twitter.com/felixrieseberg",
+            facebook_url: "facebook.com/felixrieseberg",
+            github_url: "github.com/felixrieseberg",
+            social_profiles: {
+                linkedin: "linkedin.com/in/felix-rieseberg-13432942",
+                twitter: "twitter.com/felixrieseberg",
+                github: "github.com/felixrieseberg",
+            },
+            total_positions: 17,
+            total_degrees: 5,
         };
+
         server
             .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05/bio")
+            .get("/v2/datasets/odyssey/people/019d886b-c9e6-745a-b91f-d7ece19a914c/bio")
             .respondWith()
             .statusCode(200)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.people.bio("ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05");
+        const response = await client.people.bio("019d886b-c9e6-745a-b91f-d7ece19a914c");
         expect(response).toEqual({
-            entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-            full_name: "Sam Altman",
-            headline: "CEO at OpenAI",
-            summary: "Sam Altman is the CEO of OpenAI. Previously, he was president of Y Combinator.",
+            entity_id: "019d886b-c9e6-745a-b91f-d7ece19a914c",
+            full_name: "felix rieseberg",
             location: {
-                city: "San Francisco",
-                state: "California",
-                country: "United States",
+                city: "san francisco",
+                state: "california",
+                country: "united states",
             },
             current_company: {
-                name: "OpenAI",
-                title: "Chief Executive Officer",
-                start_date: "2019-03",
-                company_id: null,
+                name: "anthropic",
+                title: "member of technical staff, manager",
+                start_date: "2025-05",
+                company_id: "LGrXE14x4Kvzj2cbaeRUngOCTuJA",
             },
-            linkedin_url: "https://linkedin.com/in/samaltman",
-            profile_image_url: null,
-            follower_count: 500000,
-            connection_count: null,
+            linkedin_url: "linkedin.com/in/felixrieseberg",
+            experience: [
+                {
+                    company: "anthropic",
+                    company_id: "LGrXE14x4Kvzj2cbaeRUngOCTuJA",
+                    title: "member of technical staff, manager",
+                    location: "San Francisco, CA",
+                    start_date: "2025-05",
+                    end_date: null,
+                    is_current: true,
+                    duration_months: 28,
+                },
+                {
+                    company: "notion",
+                    company_id: "110R2pF79UUm1rvabTzH1wBV3FPg",
+                    title: "engineering manager",
+                    location: "San Francisco, CA",
+                    start_date: "2023-03",
+                    end_date: "2025-05",
+                    is_current: false,
+                    duration_months: 22,
+                },
+                {
+                    company: "stripe",
+                    company_id: "B6lbBlTq2mHxZr2J6tB4cAmaLJaE",
+                    title: "staff engineer",
+                    location: "San Francisco, CA",
+                    start_date: "2021-07",
+                    end_date: "2022-06",
+                    is_current: false,
+                    duration_months: 21,
+                },
+                {
+                    company: "Slack",
+                    company_id: "019cb8ac-adee-749e-a75e-a1c236f20f82",
+                    title: "Software Engineer",
+                    location: "San Francisco, CA",
+                    start_date: "2018-09-01",
+                    end_date: "2020-05-31",
+                    is_current: false,
+                    duration_months: 21,
+                },
+                {
+                    company: "Microsoft",
+                    company_id: "019cb8ac-adee-749e-a75e-a1c236f20f83",
+                    title: "Software Engineer",
+                    location: "Redmond, WA",
+                    start_date: "2016-07-01",
+                    end_date: "2018-08-31",
+                    is_current: false,
+                    duration_months: 26,
+                },
+            ],
+            education: [
+                {
+                    school: "university of oxford",
+                    degree: "master of science",
+                    field_of_study: "social science",
+                    start_date: "2010-01",
+                    end_date: "2011",
+                },
+            ],
+            emails: ["felixrieseberg@electronjs.org", "felix@felixrieseberg.com", "felix.rieseberg@microsoft.com"],
+            phone_numbers: ["+13477668781"],
+            twitter_url: "twitter.com/felixrieseberg",
+            facebook_url: "facebook.com/felixrieseberg",
+            github_url: "github.com/felixrieseberg",
+            social_profiles: {
+                linkedin: "linkedin.com/in/felix-rieseberg-13432942",
+                twitter: "twitter.com/felixrieseberg",
+                github: "github.com/felixrieseberg",
+            },
+            total_positions: 17,
+            total_degrees: 5,
         });
     });
 
@@ -146,6 +406,7 @@ describe("PeopleClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/person_id/bio")
@@ -169,6 +430,7 @@ describe("PeopleClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/people/person_id/bio")
@@ -179,321 +441,6 @@ describe("PeopleClient", () => {
 
         await expect(async () => {
             return await client.people.bio("person_id");
-        }).rejects.toThrow(Captain.NotFoundError);
-    });
-
-    test("contact (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-            emails: ["sam@openai.com"],
-            phone_numbers: [],
-            social_profiles: { linkedin: "https://linkedin.com/in/samaltman", twitter: "https://twitter.com/sama" },
-            linkedin_url: "https://linkedin.com/in/samaltman",
-            twitter_url: "https://twitter.com/sama",
-            facebook_url: null,
-            github_url: null,
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/linkedin.com%2Fin%2Fsamaltman/contact")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.people.contact("linkedin.com/in/samaltman");
-        expect(response).toEqual({
-            entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-            emails: ["sam@openai.com"],
-            phone_numbers: [],
-            social_profiles: {
-                linkedin: "https://linkedin.com/in/samaltman",
-                twitter: "https://twitter.com/sama",
-            },
-            linkedin_url: "https://linkedin.com/in/samaltman",
-            twitter_url: "https://twitter.com/sama",
-            facebook_url: null,
-            github_url: null,
-        });
-    });
-
-    test("contact (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/person_id/contact")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.people.contact("person_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("contact (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/person_id/contact")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.people.contact("person_id");
-        }).rejects.toThrow(Captain.NotFoundError);
-    });
-
-    test("educationWork (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-            experience: [
-                {
-                    company: "OpenAI",
-                    company_id: null,
-                    title: "Chief Executive Officer",
-                    location: "San Francisco, California",
-                    start_date: "2019-03",
-                    end_date: null,
-                    is_current: true,
-                    description: null,
-                    duration_months: 72,
-                },
-                {
-                    company: "Y Combinator",
-                    company_id: null,
-                    title: "President",
-                    location: "Mountain View, California",
-                    start_date: "2014-02",
-                    end_date: "2019-03",
-                    is_current: false,
-                    description: null,
-                    duration_months: 61,
-                },
-            ],
-            education: [
-                {
-                    school: "Stanford University",
-                    degree: "Bachelor of Science",
-                    field_of_study: "Computer Science",
-                    start_date: "2003",
-                    end_date: "2005",
-                    activities: null,
-                    gpa: null,
-                },
-            ],
-            total_positions: 2,
-            total_years_experience: 11.1,
-            total_degrees: 1,
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/linkedin.com%2Fin%2Fsamaltman/education-work")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.people.educationWork("linkedin.com/in/samaltman");
-        expect(response).toEqual({
-            entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-            experience: [
-                {
-                    company: "OpenAI",
-                    company_id: null,
-                    title: "Chief Executive Officer",
-                    location: "San Francisco, California",
-                    start_date: "2019-03",
-                    end_date: null,
-                    is_current: true,
-                    description: null,
-                    duration_months: 72,
-                },
-                {
-                    company: "Y Combinator",
-                    company_id: null,
-                    title: "President",
-                    location: "Mountain View, California",
-                    start_date: "2014-02",
-                    end_date: "2019-03",
-                    is_current: false,
-                    description: null,
-                    duration_months: 61,
-                },
-            ],
-            education: [
-                {
-                    school: "Stanford University",
-                    degree: "Bachelor of Science",
-                    field_of_study: "Computer Science",
-                    start_date: "2003",
-                    end_date: "2005",
-                    activities: null,
-                    gpa: null,
-                },
-            ],
-            total_positions: 2,
-            total_years_experience: 11.1,
-            total_degrees: 1,
-        });
-    });
-
-    test("educationWork (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/person_id/education-work")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.people.educationWork("person_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("educationWork (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/person_id/education-work")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.people.educationWork("person_id");
-        }).rejects.toThrow(Captain.NotFoundError);
-    });
-
-    test("updates (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-            updates: [],
-            total_updates: 0,
-            last_updated: "2024-10-15T14:30:00Z",
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/linkedin.com%2Fin%2Fsamaltman/updates")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.people.updates("linkedin.com/in/samaltman");
-        expect(response).toEqual({
-            entity_id: "ody_pe_019cb8ac-f123-749e-a75e-e5f669g53c05",
-            updates: [],
-            total_updates: 0,
-            last_updated: "2024-10-15T14:30:00Z",
-        });
-    });
-
-    test("updates (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/person_id/updates")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.people.updates("person_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("updates (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/people/person_id/updates")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.people.updates("person_id");
         }).rejects.toThrow(Captain.NotFoundError);
     });
 });

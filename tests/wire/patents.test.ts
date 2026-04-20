@@ -41,8 +41,8 @@ describe("PatentsClient", () => {
                     patent_url: "https://patents.google.com/patent/US11345678B2/en",
                 },
             ],
-            error: null,
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/search")
@@ -51,7 +51,10 @@ describe("PatentsClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.patents.search();
+        const response = await client.patents.search({
+            q: "machine learning",
+            limit: 10,
+        });
         expect(response).toEqual({
             query: "OpenAI",
             total_results: 2,
@@ -79,7 +82,6 @@ describe("PatentsClient", () => {
                     patent_url: "https://patents.google.com/patent/US11345678B2/en",
                 },
             ],
-            error: null,
         });
     });
 
@@ -93,6 +95,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/search")
@@ -102,7 +105,9 @@ describe("PatentsClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.patents.search();
+            return await client.patents.search({
+                q: "q",
+            });
         }).rejects.toThrow(Captain.UnauthorizedError);
     });
 
@@ -116,19 +121,20 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = {
-            patent: {
-                patent_number: "US11234567B2",
-                title: "Method and System for Training Large Language Models",
-                abstract:
-                    "A method for training transformer-based language models using reinforcement learning from human feedback.",
-                filing_date: "2022-03-15",
-                publication_date: "2023-09-20",
-                assignee: "OpenAI Inc.",
-                inventors: ["John Schulman", "Ilya Sutskever"],
-                patent_url: "https://patents.google.com/patent/US11234567B2/en",
-            },
-            error: null,
+            patent_id: "US11475380B2",
+            title: "Methods and systems for training machine learning models with reduced computation",
+            abstract:
+                "Systems and methods for training large-scale neural networks using mixed-precision arithmetic and gradient compression techniques to reduce computational requirements while maintaining model quality.",
+            filing_date: "2020-03-15",
+            grant_date: "2022-10-18",
+            assignee: "Anthropic",
+            inventors: ["Chris Olah", "Sam McCandlish"],
+            claims: [
+                "A method for training a neural network comprising applying mixed-precision floating point operations...",
+            ],
+            classifications: ["G06N 3/08", "G06F 17/16"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/deal_openai_0")
@@ -139,18 +145,18 @@ describe("PatentsClient", () => {
 
         const response = await client.patents.getById("deal_openai_0");
         expect(response).toEqual({
-            patent: {
-                patent_number: "US11234567B2",
-                title: "Method and System for Training Large Language Models",
-                abstract:
-                    "A method for training transformer-based language models using reinforcement learning from human feedback.",
-                filing_date: "2022-03-15",
-                publication_date: "2023-09-20",
-                assignee: "OpenAI Inc.",
-                inventors: ["John Schulman", "Ilya Sutskever"],
-                patent_url: "https://patents.google.com/patent/US11234567B2/en",
-            },
-            error: null,
+            patent_id: "US11475380B2",
+            title: "Methods and systems for training machine learning models with reduced computation",
+            abstract:
+                "Systems and methods for training large-scale neural networks using mixed-precision arithmetic and gradient compression techniques to reduce computational requirements while maintaining model quality.",
+            filing_date: "2020-03-15",
+            grant_date: "2022-10-18",
+            assignee: "Anthropic",
+            inventors: ["Chris Olah", "Sam McCandlish"],
+            claims: [
+                "A method for training a neural network comprising applying mixed-precision floating point operations...",
+            ],
+            classifications: ["G06N 3/08", "G06F 17/16"],
         });
     });
 
@@ -164,6 +170,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/id")
@@ -187,6 +194,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/id")
@@ -210,17 +218,11 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = {
-            patent_id: "US11234567B2",
-            patent_url: "https://patents.google.com/patent/US11234567B2/en",
-            pdf_url: "https://patents.google.com/patent/US11234567B2/en",
-            source: "google_patents",
-            search_results: [
-                {
-                    title: "US11234567B2 - Method and System for Training Large Language Models",
-                    url: "https://patents.google.com/patent/US11234567B2/en",
-                },
-            ],
+            patent_id: "US11475380B2",
+            file_url: "https://patents.google.com/patent/US11475380B2/en",
+            file_type: "pdf",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/US11234567B2/file")
@@ -231,16 +233,9 @@ describe("PatentsClient", () => {
 
         const response = await client.patents.getFile("US11234567B2");
         expect(response).toEqual({
-            patent_id: "US11234567B2",
-            patent_url: "https://patents.google.com/patent/US11234567B2/en",
-            pdf_url: "https://patents.google.com/patent/US11234567B2/en",
-            source: "google_patents",
-            search_results: [
-                {
-                    title: "US11234567B2 - Method and System for Training Large Language Models",
-                    url: "https://patents.google.com/patent/US11234567B2/en",
-                },
-            ],
+            patent_id: "US11475380B2",
+            file_url: "https://patents.google.com/patent/US11475380B2/en",
+            file_type: "pdf",
         });
     });
 
@@ -254,6 +249,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/entityId/file")
@@ -277,6 +273,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/entityId/file")
@@ -300,6 +297,7 @@ describe("PatentsClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/patents/entityId/file")

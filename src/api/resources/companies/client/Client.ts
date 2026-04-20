@@ -23,22 +23,48 @@ export class CompaniesClient {
     }
 
     /**
-     * Search for companies by name, industry, or location. Returns matching company profiles with employee count, industry classification, founding date, and headquarters. Use this to find company entity IDs for detailed lookups.
+     * Search for companies by name or natural language description.
      *
+     * ## Search Modes
+     *
+     * - **Direct lookup**: Short queries like `Stripe` or `OpenAI` resolve to a single company match
+     * - **Natural language search**: Longer queries like `AI startups in San Francisco raising Series B` return up to 5 matching companies with surface-level data
+     *
+     * The endpoint auto-detects which mode to use based on the query.
+     *
+     * ## Response Fields
+     *
+     * Each result includes: name, website, description, employee_count, industry, location, founded, size, total_funding_raised, latest_funding_stage, tags, and linkedin_url.
+     *
+     * Use the entity_id or company identifier from results to call detail endpoints (bio, financing, investors, full).
+     *
+     * @param {Captain.CompaniesSearchRequest} request
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
      *
      * @example
-     *     await client.companies.search()
+     *     await client.companies.search({
+     *         q: "OpenAI",
+     *         limit: 10
+     *     })
      */
-    public search(requestOptions?: CompaniesClient.RequestOptions): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__search(requestOptions));
+    public search(
+        request: Captain.CompaniesSearchRequest,
+        requestOptions?: CompaniesClient.RequestOptions,
+    ): core.HttpResponsePromise<Captain.CompaniesSearchResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__search(request, requestOptions));
     }
 
     private async __search(
+        request: Captain.CompaniesSearchRequest,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.CompaniesSearchResponse>> {
+        const { q, limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            q,
+            limit,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -57,7 +83,7 @@ export class CompaniesClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -65,7 +91,7 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.CompaniesSearchResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -90,9 +116,85 @@ export class CompaniesClient {
     }
 
     /**
+     * Get the complete company record with ALL available data fields.
+     *
+     * Returns everything: base profile, funding details with amounts and investors, employee analytics and growth rates, executive changes, office locations, job postings, industry classifications, subsidiaries, and more.
+     *
+     * Use this after identifying a company via search to get the full picture.
+     *
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
+     * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Captain.NotFoundError}
+     *
+     * @example
+     *     await client.companies.full("anthropic.com")
+     */
+    public full(
+        company_id: string,
+        requestOptions?: CompaniesClient.RequestOptions,
+    ): core.HttpResponsePromise<Captain.CompaniesFullResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__full(company_id, requestOptions));
+    }
+
+    private async __full(
+        company_id: string,
+        requestOptions?: CompaniesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Captain.CompaniesFullResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                `v2/datasets/odyssey/companies/${core.url.encodePathParam(company_id)}/full`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Captain.CompaniesFullResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 404:
+                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.CaptainError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/datasets/odyssey/companies/{company_id}/full",
+        );
+    }
+
+    /**
      * Get comprehensive company profile including description, founding date, headquarters location, employee count, industry classification, and social media profiles. This is the primary endpoint for company overview data.
      *
-     * @param {string} company_id
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -101,14 +203,17 @@ export class CompaniesClient {
      * @example
      *     await client.companies.bio("019cb8ac-adee-749e-a75e-a1c236f20f72")
      */
-    public bio(company_id: string, requestOptions?: CompaniesClient.RequestOptions): core.HttpResponsePromise<unknown> {
+    public bio(
+        company_id: string,
+        requestOptions?: CompaniesClient.RequestOptions,
+    ): core.HttpResponsePromise<Captain.CompaniesBioResponse> {
         return core.HttpResponsePromise.fromPromise(this.__bio(company_id, requestOptions));
     }
 
     private async __bio(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<unknown>> {
+    ): Promise<core.WithRawResponse<Captain.CompaniesBioResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -135,7 +240,7 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.CompaniesBioResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -162,84 +267,10 @@ export class CompaniesClient {
     }
 
     /**
-     * Get industry classifications including NAICS codes, SIC codes, and industry descriptions. Useful for filtering companies by vertical or sector.
-     *
-     * @param {string} company_id
-     * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.companies.industries("openai.com")
-     */
-    public industries(
-        company_id: string,
-        requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__industries(company_id, requestOptions));
-    }
-
-    private async __industries(
-        company_id: string,
-        requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/companies/${core.url.encodePathParam(company_id)}/industries`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/companies/{company_id}/industries",
-        );
-    }
-
-    /**
      * Get financial statements for public companies including revenue, net income, assets, and liabilities. Returns most recent fiscal year data or specific year if requested.
      *
-     * @param {string} company_id
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
+     * @param {Captain.CompaniesFinancialsRequest} request
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -250,15 +281,21 @@ export class CompaniesClient {
      */
     public financials(
         company_id: string,
+        request: Captain.CompaniesFinancialsRequest = {},
         requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__financials(company_id, requestOptions));
+    ): core.HttpResponsePromise<Captain.CompaniesFinancialsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__financials(company_id, request, requestOptions));
     }
 
     private async __financials(
         company_id: string,
+        request: Captain.CompaniesFinancialsRequest = {},
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.CompaniesFinancialsResponse>> {
+        const { fiscal_year: fiscalYear } = request;
+        const _queryParams: Record<string, unknown> = {
+            fiscal_year: fiscalYear,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -277,7 +314,7 @@ export class CompaniesClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -285,7 +322,7 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.CompaniesFinancialsResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -314,7 +351,7 @@ export class CompaniesClient {
     /**
      * Get most recent financial statements for public companies. Convenience endpoint that automatically returns the latest available fiscal year data.
      *
-     * @param {string} company_id
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -326,14 +363,14 @@ export class CompaniesClient {
     public financialsRecent(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.CompaniesFinancialsRecentResponse> {
         return core.HttpResponsePromise.fromPromise(this.__financialsRecent(company_id, requestOptions));
     }
 
     private async __financialsRecent(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.CompaniesFinancialsRecentResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -360,7 +397,10 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.CompaniesFinancialsRecentResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -389,7 +429,7 @@ export class CompaniesClient {
     /**
      * Get most recent funding rounds including round type, amount raised, investors, and valuation. Returns detailed information about the latest equity financing event.
      *
-     * @param {string} company_id
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -402,14 +442,14 @@ export class CompaniesClient {
     public financingRecent(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.CompaniesFinancingRecentResponse> {
         return core.HttpResponsePromise.fromPromise(this.__financingRecent(company_id, requestOptions));
     }
 
     private async __financingRecent(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.CompaniesFinancingRecentResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -436,7 +476,10 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.CompaniesFinancingRecentResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -467,7 +510,7 @@ export class CompaniesClient {
     /**
      * Get current investors in the company from recent funding rounds. Returns investor names, types, and contact information.
      *
-     * @param {string} company_id
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -479,14 +522,14 @@ export class CompaniesClient {
     public activeInvestors(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<unknown> {
+    ): core.HttpResponsePromise<Captain.CompaniesActiveInvestorsResponse> {
         return core.HttpResponsePromise.fromPromise(this.__activeInvestors(company_id, requestOptions));
     }
 
     private async __activeInvestors(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<unknown>> {
+    ): Promise<core.WithRawResponse<Captain.CompaniesActiveInvestorsResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -513,7 +556,10 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.CompaniesActiveInvestorsResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -540,84 +586,9 @@ export class CompaniesClient {
     }
 
     /**
-     * Get complete investor history including historical investors from all funding rounds. Returns comprehensive list of all investors who have participated in company financing.
-     *
-     * @param {string} company_id
-     * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.companies.allInvestors("openai.com")
-     */
-    public allInvestors(
-        company_id: string,
-        requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__allInvestors(company_id, requestOptions));
-    }
-
-    private async __allInvestors(
-        company_id: string,
-        requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/companies/${core.url.encodePathParam(company_id)}/all-investors`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/companies/{company_id}/all-investors",
-        );
-    }
-
-    /**
      * Get all deals for a company including funding rounds and acquisitions. Each deal includes the deal type, round name, investors involved, amount raised, and status. Funding rounds are sourced from investor data, while acquisitions are sourced from M&A records.
      *
-     * @param {string} company_id
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -629,14 +600,14 @@ export class CompaniesClient {
     public deals(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<unknown> {
+    ): core.HttpResponsePromise<Captain.CompaniesDealsResponse> {
         return core.HttpResponsePromise.fromPromise(this.__deals(company_id, requestOptions));
     }
 
     private async __deals(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<unknown>> {
+    ): Promise<core.WithRawResponse<Captain.CompaniesDealsResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -663,7 +634,7 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.CompaniesDealsResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -692,7 +663,7 @@ export class CompaniesClient {
     /**
      * Get service providers working with the company including legal counsel, accounting firms, and consultants. Returns firm names, service types, and engagement information.
      *
-     * @param {string} company_id
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -705,14 +676,14 @@ export class CompaniesClient {
     public serviceProviders(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.CompaniesServiceProvidersResponse> {
         return core.HttpResponsePromise.fromPromise(this.__serviceProviders(company_id, requestOptions));
     }
 
     private async __serviceProviders(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.CompaniesServiceProvidersResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -739,7 +710,10 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.CompaniesServiceProvidersResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -770,7 +744,7 @@ export class CompaniesClient {
     /**
      * Get service providers involved in specific financing deals including investment bankers, legal advisors, and financial consultants. Returns provider details specific to fundraising transactions.
      *
-     * @param {string} company_id
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -783,14 +757,14 @@ export class CompaniesClient {
     public serviceProvidersDeal(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.CompaniesServiceProvidersDealResponse> {
         return core.HttpResponsePromise.fromPromise(this.__serviceProvidersDeal(company_id, requestOptions));
     }
 
     private async __serviceProvidersDeal(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.CompaniesServiceProvidersDealResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -817,7 +791,10 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.CompaniesServiceProvidersDealResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -848,7 +825,7 @@ export class CompaniesClient {
     /**
      * Get most recent debt financing rounds including venture debt, credit lines, and loans. Returns lender information, amounts, and terms.
      *
-     * @param {string} company_id
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -861,14 +838,14 @@ export class CompaniesClient {
     public debtFinancingRecent(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<Captain.CompaniesDebtFinancingRecentResponse> {
         return core.HttpResponsePromise.fromPromise(this.__debtFinancingRecent(company_id, requestOptions));
     }
 
     private async __debtFinancingRecent(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.CompaniesDebtFinancingRecentResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -895,7 +872,10 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return {
+                data: _response.body as Captain.CompaniesDebtFinancingRecentResponse,
+                rawResponse: _response.rawResponse,
+            };
         }
 
         if (_response.error.reason === "status-code") {
@@ -926,7 +906,8 @@ export class CompaniesClient {
     /**
      * Get companies similar to this one based on industry, size, and business model. Returns competitor and peer company information with similarity scores.
      *
-     * @param {string} company_id
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
+     * @param {Captain.CompaniesSimilarRequest} request
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -938,15 +919,21 @@ export class CompaniesClient {
      */
     public similar(
         company_id: string,
+        request: Captain.CompaniesSimilarRequest = {},
         requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__similar(company_id, requestOptions));
+    ): core.HttpResponsePromise<Captain.CompaniesSimilarResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__similar(company_id, request, requestOptions));
     }
 
     private async __similar(
         company_id: string,
+        request: Captain.CompaniesSimilarRequest = {},
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<Captain.CompaniesSimilarResponse>> {
+        const { limit } = request;
+        const _queryParams: Record<string, unknown> = {
+            limit,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -965,7 +952,7 @@ export class CompaniesClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -973,7 +960,7 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: _response.body as Captain.CompaniesSimilarResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -1002,84 +989,9 @@ export class CompaniesClient {
     }
 
     /**
-     * Get social media metrics including LinkedIn followers, Twitter engagement, and Facebook presence. Useful for measuring company online visibility and growth.
+     * **Coming Soon** - Get predicted likelihood and timeline for company exit events (IPO or acquisition).
      *
-     * @param {string} company_id
-     * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.companies.socialAnalytics("openai.com")
-     */
-    public socialAnalytics(
-        company_id: string,
-        requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__socialAnalytics(company_id, requestOptions));
-    }
-
-    private async __socialAnalytics(
-        company_id: string,
-        requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/companies/${core.url.encodePathParam(company_id)}/social-analytics`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/companies/{company_id}/social-analytics",
-        );
-    }
-
-    /**
-     * Coming Soon: Get predicted likelihood and timeline for company exit events (IPO or acquisition). Will return ML-based exit probability scores and estimated exit valuation ranges when implemented.
-     *
-     * @param {string} company_id
+     * @param {string} company_id - Company entity ID, website domain, or company name (e.g., 'openai.com', 'OpenAI', or UUID)
      * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.UnauthorizedError}
@@ -1092,14 +1004,14 @@ export class CompaniesClient {
     public vcExitPredictions(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
+    ): core.HttpResponsePromise<void> {
         return core.HttpResponsePromise.fromPromise(this.__vcExitPredictions(company_id, requestOptions));
     }
 
     private async __vcExitPredictions(
         company_id: string,
         requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
+    ): Promise<core.WithRawResponse<void>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -1126,7 +1038,7 @@ export class CompaniesClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
+            return { data: undefined, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -1151,81 +1063,6 @@ export class CompaniesClient {
             _response.rawResponse,
             "GET",
             "/v2/datasets/odyssey/companies/{company_id}/vc-exit-predictions",
-        );
-    }
-
-    /**
-     * Get changelog of updates to company profile data. Returns history of changes to company information with timestamps and modified fields.
-     *
-     * @param {string} company_id
-     * @param {CompaniesClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Captain.UnauthorizedError}
-     * @throws {@link Captain.NotFoundError}
-     *
-     * @example
-     *     await client.companies.updates("openai.com")
-     */
-    public updates(
-        company_id: string,
-        requestOptions?: CompaniesClient.RequestOptions,
-    ): core.HttpResponsePromise<Record<string, unknown>> {
-        return core.HttpResponsePromise.fromPromise(this.__updates(company_id, requestOptions));
-    }
-
-    private async __updates(
-        company_id: string,
-        requestOptions?: CompaniesClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Record<string, unknown>>> {
-        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-            _authRequest.headers,
-            this._options?.headers,
-            mergeOnlyDefinedHeaders({
-                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
-            }),
-            requestOptions?.headers,
-        );
-        const _response = await (this._options.fetcher ?? core.fetcher)({
-            url: core.url.join(
-                (await core.Supplier.get(this._options.baseUrl)) ??
-                    (await core.Supplier.get(this._options.environment)) ??
-                    environments.CaptainEnvironment.Default,
-                `v2/datasets/odyssey/companies/${core.url.encodePathParam(company_id)}/updates`,
-            ),
-            method: "GET",
-            headers: _headers,
-            queryParameters: requestOptions?.queryParams,
-            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-            abortSignal: requestOptions?.abortSignal,
-            fetchFn: this._options?.fetch,
-            logging: this._options.logging,
-        });
-        if (_response.ok) {
-            return { data: _response.body as Record<string, unknown>, rawResponse: _response.rawResponse };
-        }
-
-        if (_response.error.reason === "status-code") {
-            switch (_response.error.statusCode) {
-                case 401:
-                    throw new Captain.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
-                case 404:
-                    throw new Captain.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                default:
-                    throw new errors.CaptainError({
-                        statusCode: _response.error.statusCode,
-                        body: _response.error.body,
-                        rawResponse: _response.rawResponse,
-                    });
-            }
-        }
-
-        return handleNonStatusCodeError(
-            _response.error,
-            _response.rawResponse,
-            "GET",
-            "/v2/datasets/odyssey/companies/{company_id}/updates",
         );
     }
 }
