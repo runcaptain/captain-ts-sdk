@@ -2,11 +2,16 @@
 
 /**
  * @example
- *     {}
+ *     {
+ *         q: "Wilson Sonsini",
+ *         limit: 10
+ *     }
  */
 export interface ServiceProvidersSearchRequest {
-    /** Maximum results */
+    /** Provider name or keyword (e.g., 'Wilson Sonsini') */
+    q: string;
+    /** Maximum number of results to return (1-100, default: 10) */
     limit?: number;
-    /** Provider type filter */
+    /** Filter by provider type (e.g., 'law', 'accounting', 'investment_bank', 'consulting') */
     provider_type?: string;
 }

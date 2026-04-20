@@ -15,21 +15,29 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = {
-            query: "OpenAI",
+            query: "Anthropic",
             results: [
                 {
-                    entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-                    name: "OpenAI",
-                    website: "openai.com",
-                    description:
-                        "AI research and deployment company focused on ensuring artificial general intelligence benefits humanity",
-                    employee_count: 6593,
-                    industry: "artificial_intelligence",
+                    entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+                    name: "Anthropic",
+                    website: "anthropic.com",
+                    description: "AI safety company building reliable, interpretable, and steerable AI systems",
+                    employee_count: 1200,
+                    industry: "artificial intelligence",
+                    location: "San Francisco, California, United States",
+                    founded: 2021,
+                    size: "1001-5000",
+                    total_funding_raised: 7300000000,
+                    latest_funding_stage: "series_d",
+                    tags: ["artificial intelligence", "machine learning", "AI safety"],
+                    linkedin_url: "https://linkedin.com/company/anthropic",
                 },
             ],
             total_count: 1,
             limit: 10,
+            search_mode: "direct",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/search")
@@ -38,22 +46,32 @@ describe("CompaniesClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.companies.search();
+        const response = await client.companies.search({
+            q: "OpenAI",
+            limit: 10,
+        });
         expect(response).toEqual({
-            query: "OpenAI",
+            query: "Anthropic",
             results: [
                 {
-                    entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-                    name: "OpenAI",
-                    website: "openai.com",
-                    description:
-                        "AI research and deployment company focused on ensuring artificial general intelligence benefits humanity",
-                    employee_count: 6593,
-                    industry: "artificial_intelligence",
+                    entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+                    name: "Anthropic",
+                    website: "anthropic.com",
+                    description: "AI safety company building reliable, interpretable, and steerable AI systems",
+                    employee_count: 1200,
+                    industry: "artificial intelligence",
+                    location: "San Francisco, California, United States",
+                    founded: 2021,
+                    size: "1001-5000",
+                    total_funding_raised: 7300000000,
+                    latest_funding_stage: "series_d",
+                    tags: ["artificial intelligence", "machine learning", "AI safety"],
+                    linkedin_url: "https://linkedin.com/company/anthropic",
                 },
             ],
             total_count: 1,
             limit: 10,
+            search_mode: "direct",
         });
     });
 
@@ -67,6 +85,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/search")
@@ -76,8 +95,165 @@ describe("CompaniesClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.companies.search();
+            return await client.companies.search({
+                q: "q",
+            });
         }).rejects.toThrow(Captain.UnauthorizedError);
+    });
+
+    test("full (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+            entity_type: "company",
+            display_name: "Anthropic",
+            website: "anthropic.com",
+            description:
+                "AI safety company building reliable, interpretable, and steerable AI systems. Creators of Claude.",
+            industry: "artificial intelligence",
+            industry_v2: "artificial intelligence",
+            employee_count: 1200,
+            size: "1001-5000",
+            founded: 2021,
+            company_type: "private",
+            inferred_revenue: "$500M-$1B",
+            linkedin_follower_count: 250000,
+            total_funding_raised: 7300000000,
+            latest_funding_stage: "series_d",
+            last_funding_date: "2024-03-01",
+            number_funding_rounds: 6,
+            headline: "AI safety company building reliable, interpretable, and steerable AI systems.",
+            tags: ["artificial intelligence", "machine learning", "AI safety"],
+            location: {
+                name: "San Francisco, California, United States",
+                locality: "San Francisco",
+                region: "California",
+                country: "United States",
+                continent: "North America",
+            },
+            headquarters: { city: "San Francisco", state: "California", country: "United States" },
+            social_profiles: { linkedin: "linkedin.com/company/anthropic", twitter: "twitter.com/AnthropicAI" },
+            funding_details: [
+                {
+                    funding_type: "series_d",
+                    funding_raised: 2750000000,
+                    funding_round_date: "2024-03-01",
+                    funding_currency: "usd",
+                },
+                {
+                    funding_type: "series_c",
+                    funding_raised: 2000000000,
+                    funding_round_date: "2023-09-25",
+                    funding_currency: "usd",
+                },
+            ],
+            affiliated_entities: [{ display_name: "Anthropic UK", relationship: "direct_subsidiary" }],
+            linkedin_url: "linkedin.com/company/anthropic",
+            twitter_url: "twitter.com/AnthropicAI",
+            data_sources: ["cache", "enrichment"],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/companies/anthropic.com/full")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.companies.full("anthropic.com");
+        expect(response).toEqual({
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+            entity_type: "company",
+            display_name: "Anthropic",
+            website: "anthropic.com",
+            description:
+                "AI safety company building reliable, interpretable, and steerable AI systems. Creators of Claude.",
+            industry: "artificial intelligence",
+            industry_v2: "artificial intelligence",
+            employee_count: 1200,
+            size: "1001-5000",
+            founded: 2021,
+            company_type: "private",
+            inferred_revenue: "$500M-$1B",
+            linkedin_follower_count: 250000,
+            total_funding_raised: 7300000000,
+            latest_funding_stage: "series_d",
+            last_funding_date: "2024-03-01",
+            number_funding_rounds: 6,
+            headline: "AI safety company building reliable, interpretable, and steerable AI systems.",
+            tags: ["artificial intelligence", "machine learning", "AI safety"],
+            location: {
+                name: "San Francisco, California, United States",
+                locality: "San Francisco",
+                region: "California",
+                country: "United States",
+                continent: "North America",
+            },
+            headquarters: {
+                city: "San Francisco",
+                state: "California",
+                country: "United States",
+            },
+            social_profiles: {
+                linkedin: "linkedin.com/company/anthropic",
+                twitter: "twitter.com/AnthropicAI",
+            },
+            funding_details: [
+                {
+                    funding_type: "series_d",
+                    funding_raised: 2750000000,
+                    funding_round_date: "2024-03-01",
+                    funding_currency: "usd",
+                },
+                {
+                    funding_type: "series_c",
+                    funding_raised: 2000000000,
+                    funding_round_date: "2023-09-25",
+                    funding_currency: "usd",
+                },
+            ],
+            affiliated_entities: [
+                {
+                    display_name: "Anthropic UK",
+                    relationship: "direct_subsidiary",
+                },
+            ],
+            linkedin_url: "linkedin.com/company/anthropic",
+            twitter_url: "twitter.com/AnthropicAI",
+            data_sources: ["cache", "enrichment"],
+        });
+    });
+
+    test("full (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new CaptainClient({
+            maxRetries: 0,
+            key: "test",
+            organizationId: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/v2/datasets/odyssey/companies/company_id/full")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.companies.full("company_id");
+        }).rejects.toThrow(Captain.NotFoundError);
     });
 
     test("bio (1)", async () => {
@@ -90,24 +266,22 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
             entity_type: "company",
-            display_name: "OpenAI",
-            website: "openai.com",
+            display_name: "Anthropic",
+            website: "anthropic.com",
             description:
-                "AI research and deployment company focused on ensuring artificial general intelligence benefits humanity",
-            founded: 2015,
+                "AI safety company building reliable, interpretable, and steerable AI systems. Creators of Claude.",
+            founded: 2021,
             headquarters: { city: "San Francisco", state: "California", country: "United States" },
-            employee_count: 6593,
-            industry: "artificial_intelligence",
-            company_type: "privately_held",
-            social_profiles: {
-                linkedin: "https://linkedin.com/company/openai",
-                twitter: "https://twitter.com/openai",
-                facebook: null,
-            },
-            cached_at: "2024-10-15T14:30:00Z",
+            employee_count: 1200,
+            industry: "artificial intelligence",
+            company_type: "private",
+            social_profiles: { linkedin: "linkedin.com/company/anthropic", twitter: "twitter.com/AnthropicAI" },
+            data_sources: ["cache"],
+            cached_at: "2026-04-10T14:30:00Z",
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/019cb8ac-adee-749e-a75e-a1c236f20f72/bio")
@@ -118,27 +292,27 @@ describe("CompaniesClient", () => {
 
         const response = await client.companies.bio("019cb8ac-adee-749e-a75e-a1c236f20f72");
         expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
             entity_type: "company",
-            display_name: "OpenAI",
-            website: "openai.com",
+            display_name: "Anthropic",
+            website: "anthropic.com",
             description:
-                "AI research and deployment company focused on ensuring artificial general intelligence benefits humanity",
-            founded: 2015,
+                "AI safety company building reliable, interpretable, and steerable AI systems. Creators of Claude.",
+            founded: 2021,
             headquarters: {
                 city: "San Francisco",
                 state: "California",
                 country: "United States",
             },
-            employee_count: 6593,
-            industry: "artificial_intelligence",
-            company_type: "privately_held",
+            employee_count: 1200,
+            industry: "artificial intelligence",
+            company_type: "private",
             social_profiles: {
-                linkedin: "https://linkedin.com/company/openai",
-                twitter: "https://twitter.com/openai",
-                facebook: null,
+                linkedin: "linkedin.com/company/anthropic",
+                twitter: "twitter.com/AnthropicAI",
             },
-            cached_at: "2024-10-15T14:30:00Z",
+            data_sources: ["cache"],
+            cached_at: "2026-04-10T14:30:00Z",
         });
     });
 
@@ -152,6 +326,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/bio")
@@ -175,6 +350,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/bio")
@@ -188,124 +364,6 @@ describe("CompaniesClient", () => {
         }).rejects.toThrow(Captain.NotFoundError);
     });
 
-    test("industries (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            industries: [
-                {
-                    naics_code: "541715",
-                    naics_description: "Research and Development in the Physical, Engineering, and Life Sciences",
-                    sic_code: null,
-                    sic_description: null,
-                    industry: null,
-                },
-                {
-                    naics_code: null,
-                    naics_description: null,
-                    sic_code: "7372",
-                    sic_description: "Prepackaged Software",
-                    industry: null,
-                },
-                {
-                    naics_code: null,
-                    naics_description: null,
-                    sic_code: null,
-                    sic_description: null,
-                    industry: "artificial_intelligence",
-                },
-            ],
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/openai.com/industries")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.companies.industries("openai.com");
-        expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            industries: [
-                {
-                    naics_code: "541715",
-                    naics_description: "Research and Development in the Physical, Engineering, and Life Sciences",
-                    sic_code: null,
-                    sic_description: null,
-                    industry: null,
-                },
-                {
-                    naics_code: null,
-                    naics_description: null,
-                    sic_code: "7372",
-                    sic_description: "Prepackaged Software",
-                    industry: null,
-                },
-                {
-                    naics_code: null,
-                    naics_description: null,
-                    sic_code: null,
-                    sic_description: null,
-                    industry: "artificial_intelligence",
-                },
-            ],
-        });
-    });
-
-    test("industries (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/company_id/industries")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.companies.industries("company_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("industries (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/company_id/industries")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.companies.industries("company_id");
-        }).rejects.toThrow(Captain.NotFoundError);
-    });
-
     test("financials (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
@@ -316,15 +374,13 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "ody_co_sample_msft",
-            revenue: 245122000000,
-            net_income: 88136000000,
-            assets: 512163000000,
-            liabilities: 243686000000,
-            fiscal_year: 2024,
-            filing_date: null,
-            source: "public_filings",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+            inferred_revenue: "$500M-$1B",
+            fiscal_year: 2025,
+            source: "inferred",
+            data_sources: ["enrichment"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/ody_co_sample_msft/financials")
@@ -335,14 +391,11 @@ describe("CompaniesClient", () => {
 
         const response = await client.companies.financials("ody_co_sample_msft");
         expect(response).toEqual({
-            entity_id: "ody_co_sample_msft",
-            revenue: 245122000000,
-            net_income: 88136000000,
-            assets: 512163000000,
-            liabilities: 243686000000,
-            fiscal_year: 2024,
-            filing_date: null,
-            source: "public_filings",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+            inferred_revenue: "$500M-$1B",
+            fiscal_year: 2025,
+            source: "inferred",
+            data_sources: ["enrichment"],
         });
     });
 
@@ -356,6 +409,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financials")
@@ -379,6 +433,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financials")
@@ -402,15 +457,13 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "ody_co_sample_msft",
-            revenue: 245122000000,
-            net_income: 88136000000,
-            assets: 512163000000,
-            liabilities: 243686000000,
-            fiscal_year: 2024,
-            filing_date: null,
-            source: "public_filings",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+            inferred_revenue: "$500M-$1B",
+            fiscal_year: 2025,
+            source: "inferred",
+            data_sources: ["enrichment"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/financials/recent")
@@ -421,14 +474,11 @@ describe("CompaniesClient", () => {
 
         const response = await client.companies.financialsRecent("openai.com");
         expect(response).toEqual({
-            entity_id: "ody_co_sample_msft",
-            revenue: 245122000000,
-            net_income: 88136000000,
-            assets: 512163000000,
-            liabilities: 243686000000,
-            fiscal_year: 2024,
-            filing_date: null,
-            source: "public_filings",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+            inferred_revenue: "$500M-$1B",
+            fiscal_year: 2025,
+            source: "inferred",
+            data_sources: ["enrichment"],
         });
     });
 
@@ -442,6 +492,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financials/recent")
@@ -465,6 +516,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financials/recent")
@@ -488,28 +540,37 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            total_raised: 11300000000,
-            num_rounds: 3,
-            latest_stage: "Series E",
-            last_funding_date: "2024-10-02",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+            total_raised: 7300000000,
+            num_rounds: 6,
+            latest_stage: "Series D",
+            last_funding_date: "2024-03-01",
             rounds: [
                 {
-                    round_type: "Series E",
-                    amount: 6600000000,
-                    date: "2024-10-02",
-                    investors: ["Thrive Capital", "Microsoft", "NVIDIA", "SoftBank"],
-                    valuation: 157000000000,
+                    round_type: "Series D",
+                    amount: 2750000000,
+                    date: "2024-03-01",
+                    investors: ["Menlo Ventures", "Google", "Salesforce Ventures", "Spark Capital"],
+                    valuation: 18400000000,
                 },
                 {
-                    round_type: "Series D",
-                    amount: 300000000,
-                    date: "2023-04-28",
-                    investors: ["Microsoft", "Sequoia Capital", "Andreessen Horowitz"],
-                    valuation: 29000000000,
+                    round_type: "Series C",
+                    amount: 2000000000,
+                    date: "2023-09-25",
+                    investors: ["Google", "Spark Capital"],
+                    valuation: 15000000000,
                 },
             ],
+            web_sources: [
+                {
+                    title: "Anthropic raises $2.75B Series D",
+                    url: "https://techcrunch.com/2024/03/01/anthropic-series-d",
+                    snippet: "AI safety startup Anthropic has raised $2.75 billion in a Series D round...",
+                },
+            ],
+            data_sources: ["enrichment", "market_intelligence"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/financing/recent")
@@ -520,27 +581,35 @@ describe("CompaniesClient", () => {
 
         const response = await client.companies.financingRecent("openai.com");
         expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            total_raised: 11300000000,
-            num_rounds: 3,
-            latest_stage: "Series E",
-            last_funding_date: "2024-10-02",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+            total_raised: 7300000000,
+            num_rounds: 6,
+            latest_stage: "Series D",
+            last_funding_date: "2024-03-01",
             rounds: [
                 {
-                    round_type: "Series E",
-                    amount: 6600000000,
-                    date: "2024-10-02",
-                    investors: ["Thrive Capital", "Microsoft", "NVIDIA", "SoftBank"],
-                    valuation: 157000000000,
+                    round_type: "Series D",
+                    amount: 2750000000,
+                    date: "2024-03-01",
+                    investors: ["Menlo Ventures", "Google", "Salesforce Ventures", "Spark Capital"],
+                    valuation: 18400000000,
                 },
                 {
-                    round_type: "Series D",
-                    amount: 300000000,
-                    date: "2023-04-28",
-                    investors: ["Microsoft", "Sequoia Capital", "Andreessen Horowitz"],
-                    valuation: 29000000000,
+                    round_type: "Series C",
+                    amount: 2000000000,
+                    date: "2023-09-25",
+                    investors: ["Google", "Spark Capital"],
+                    valuation: 15000000000,
                 },
             ],
+            web_sources: [
+                {
+                    title: "Anthropic raises $2.75B Series D",
+                    url: "https://techcrunch.com/2024/03/01/anthropic-series-d",
+                    snippet: "AI safety startup Anthropic has raised $2.75 billion in a Series D round...",
+                },
+            ],
+            data_sources: ["enrichment", "market_intelligence"],
         });
     });
 
@@ -554,6 +623,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financing/recent")
@@ -577,6 +647,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financing/recent")
@@ -600,6 +671,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/financing/recent")
@@ -623,29 +695,31 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
             investors: [
                 {
-                    name: "Thrive Capital",
-                    investor_type: "vc",
-                    website: "https://thrivecap.com",
-                    description: "Venture capital firm based in New York",
-                },
-                {
-                    name: "Microsoft",
+                    name: "Google",
                     investor_type: "corporate",
-                    website: "https://microsoft.com",
-                    description: "Strategic investor and technology partner",
+                    website: "https://google.com",
+                    description: "Technology conglomerate and search engine company",
                 },
                 {
-                    name: "Sequoia Capital",
-                    investor_type: "vc",
-                    website: "https://sequoiacap.com",
-                    description: "Leading Silicon Valley venture capital firm",
+                    name: "Menlo Ventures",
+                    investor_type: "venture_capital",
+                    website: "https://menlovc.com",
+                    description: "Early and growth-stage venture capital firm",
+                },
+                {
+                    name: "Spark Capital",
+                    investor_type: "venture_capital",
+                    website: "https://sparkcapital.com",
+                    description: "Venture capital firm investing in early and growth stage companies",
                 },
             ],
             total_count: 3,
+            data_sources: ["crunchbase"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/active-investors")
@@ -656,28 +730,29 @@ describe("CompaniesClient", () => {
 
         const response = await client.companies.activeInvestors("openai.com");
         expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
             investors: [
                 {
-                    name: "Thrive Capital",
-                    investor_type: "vc",
-                    website: "https://thrivecap.com",
-                    description: "Venture capital firm based in New York",
-                },
-                {
-                    name: "Microsoft",
+                    name: "Google",
                     investor_type: "corporate",
-                    website: "https://microsoft.com",
-                    description: "Strategic investor and technology partner",
+                    website: "https://google.com",
+                    description: "Technology conglomerate and search engine company",
                 },
                 {
-                    name: "Sequoia Capital",
-                    investor_type: "vc",
-                    website: "https://sequoiacap.com",
-                    description: "Leading Silicon Valley venture capital firm",
+                    name: "Menlo Ventures",
+                    investor_type: "venture_capital",
+                    website: "https://menlovc.com",
+                    description: "Early and growth-stage venture capital firm",
+                },
+                {
+                    name: "Spark Capital",
+                    investor_type: "venture_capital",
+                    website: "https://sparkcapital.com",
+                    description: "Venture capital firm investing in early and growth stage companies",
                 },
             ],
             total_count: 3,
+            data_sources: ["crunchbase"],
         });
     });
 
@@ -691,6 +766,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/active-investors")
@@ -714,6 +790,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/active-investors")
@@ -727,124 +804,6 @@ describe("CompaniesClient", () => {
         }).rejects.toThrow(Captain.NotFoundError);
     });
 
-    test("allInvestors (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            investors: [
-                { name: "Thrive Capital", investor_type: "vc", website: "https://thrivecap.com", description: null },
-                { name: "Microsoft", investor_type: "corporate", website: "https://microsoft.com", description: null },
-                { name: "Sequoia Capital", investor_type: "vc", website: "https://sequoiacap.com", description: null },
-                { name: "Andreessen Horowitz", investor_type: "vc", website: "https://a16z.com", description: null },
-                {
-                    name: "Y Combinator",
-                    investor_type: "accelerator",
-                    website: "https://ycombinator.com",
-                    description: null,
-                },
-            ],
-            total_count: 5,
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/openai.com/all-investors")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.companies.allInvestors("openai.com");
-        expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            investors: [
-                {
-                    name: "Thrive Capital",
-                    investor_type: "vc",
-                    website: "https://thrivecap.com",
-                    description: null,
-                },
-                {
-                    name: "Microsoft",
-                    investor_type: "corporate",
-                    website: "https://microsoft.com",
-                    description: null,
-                },
-                {
-                    name: "Sequoia Capital",
-                    investor_type: "vc",
-                    website: "https://sequoiacap.com",
-                    description: null,
-                },
-                {
-                    name: "Andreessen Horowitz",
-                    investor_type: "vc",
-                    website: "https://a16z.com",
-                    description: null,
-                },
-                {
-                    name: "Y Combinator",
-                    investor_type: "accelerator",
-                    website: "https://ycombinator.com",
-                    description: null,
-                },
-            ],
-            total_count: 5,
-        });
-    });
-
-    test("allInvestors (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/company_id/all-investors")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.companies.allInvestors("company_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("allInvestors (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/company_id/all-investors")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.companies.allInvestors("company_id");
-        }).rejects.toThrow(Captain.NotFoundError);
-    });
-
     test("deals (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
@@ -855,21 +814,29 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
             deals: [
                 {
                     deal_type: "funding_round",
-                    round_name: "Pre Seed Round - Lightberry",
-                    investors: ["Y Combinator"],
-                    amount: null,
-                    date: null,
+                    round_name: "Series D - Anthropic",
+                    investors: ["Menlo Ventures", "Google", "Salesforce Ventures", "Spark Capital"],
+                    amount: 2750000000,
+                    date: "2024-03-01",
                     status: "completed",
-                    target_company: null,
+                },
+                {
+                    deal_type: "funding_round",
+                    round_name: "Series C - Anthropic",
+                    investors: ["Google", "Spark Capital"],
+                    amount: 2000000000,
+                    date: "2023-09-25",
+                    status: "completed",
                 },
             ],
-            total_count: 1,
+            total_count: 2,
             data_sources: ["crunchbase"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/deals")
@@ -880,19 +847,26 @@ describe("CompaniesClient", () => {
 
         const response = await client.companies.deals("openai.com");
         expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
             deals: [
                 {
                     deal_type: "funding_round",
-                    round_name: "Pre Seed Round - Lightberry",
-                    investors: ["Y Combinator"],
-                    amount: null,
-                    date: null,
+                    round_name: "Series D - Anthropic",
+                    investors: ["Menlo Ventures", "Google", "Salesforce Ventures", "Spark Capital"],
+                    amount: 2750000000,
+                    date: "2024-03-01",
                     status: "completed",
-                    target_company: null,
+                },
+                {
+                    deal_type: "funding_round",
+                    round_name: "Series C - Anthropic",
+                    investors: ["Google", "Spark Capital"],
+                    amount: 2000000000,
+                    date: "2023-09-25",
+                    status: "completed",
                 },
             ],
-            total_count: 1,
+            total_count: 2,
             data_sources: ["crunchbase"],
         });
     });
@@ -907,6 +881,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/deals")
@@ -930,6 +905,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/deals")
@@ -953,13 +929,14 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
             service_providers: [
-                { name: "Wilson Sonsini Goodrich & Rosati", type: "legal" },
-                { name: "PricewaterhouseCoopers", type: "accounting" },
+                { name: "Wilson Sonsini Goodrich & Rosati", service_type: "law", role: "legal counsel" },
             ],
-            total: 2,
+            total: 1,
+            data_sources: ["pitchbook"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/service-providers")
@@ -970,18 +947,16 @@ describe("CompaniesClient", () => {
 
         const response = await client.companies.serviceProviders("openai.com");
         expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
             service_providers: [
                 {
                     name: "Wilson Sonsini Goodrich & Rosati",
-                    type: "legal",
-                },
-                {
-                    name: "PricewaterhouseCoopers",
-                    type: "accounting",
+                    service_type: "law",
+                    role: "legal counsel",
                 },
             ],
-            total: 2,
+            total: 1,
+            data_sources: ["pitchbook"],
         });
     });
 
@@ -995,6 +970,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers")
@@ -1018,6 +994,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers")
@@ -1041,6 +1018,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers")
@@ -1064,10 +1042,12 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            service_providers: [{ name: "Latham & Watkins", type: "deal_advisor", deal_type: "Series E" }],
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+            service_providers: [{ name: "Goldman Sachs", service_type: "investment_bank", role: "placement agent" }],
             total: 1,
+            data_sources: ["pitchbook"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/service-providers/deal")
@@ -1078,15 +1058,16 @@ describe("CompaniesClient", () => {
 
         const response = await client.companies.serviceProvidersDeal("openai.com");
         expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
             service_providers: [
                 {
-                    name: "Latham & Watkins",
-                    type: "deal_advisor",
-                    deal_type: "Series E",
+                    name: "Goldman Sachs",
+                    service_type: "investment_bank",
+                    role: "placement agent",
                 },
             ],
             total: 1,
+            data_sources: ["pitchbook"],
         });
     });
 
@@ -1100,6 +1081,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers/deal")
@@ -1123,6 +1105,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers/deal")
@@ -1146,6 +1129,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/service-providers/deal")
@@ -1168,16 +1152,8 @@ describe("CompaniesClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = {
-            entity_id: "019cb8ac-b456-749e-a75e-d4e558f42b94",
-            round: {
-                round_type: "venture_debt",
-                amount: 50000000,
-                date: "2024-06-15",
-                lenders: ["Silicon Valley Bank", "Hercules Capital"],
-                currency: "USD",
-            },
-        };
+        const rawResponseBody = { entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80", data_sources: [] };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/debt-financing/recent")
@@ -1188,14 +1164,8 @@ describe("CompaniesClient", () => {
 
         const response = await client.companies.debtFinancingRecent("openai.com");
         expect(response).toEqual({
-            entity_id: "019cb8ac-b456-749e-a75e-d4e558f42b94",
-            round: {
-                round_type: "venture_debt",
-                amount: 50000000,
-                date: "2024-06-15",
-                lenders: ["Silicon Valley Bank", "Hercules Capital"],
-                currency: "USD",
-            },
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
+            data_sources: [],
         });
     });
 
@@ -1209,6 +1179,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/debt-financing/recent")
@@ -1232,6 +1203,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/debt-financing/recent")
@@ -1255,6 +1227,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/debt-financing/recent")
@@ -1278,13 +1251,15 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
             competitors: [
-                { name: "Anthropic", website: "https://anthropic.com", similarity_score: null },
-                { name: "Google DeepMind", website: "https://deepmind.google", similarity_score: null },
-                { name: "Cohere", website: "https://cohere.com", similarity_score: null },
+                { name: "OpenAI", website: "https://openai.com", similarity_score: 0.92 },
+                { name: "Cohere", website: "https://cohere.com", similarity_score: 0.85 },
+                { name: "Mistral AI", website: "https://mistral.ai", similarity_score: 0.81 },
             ],
+            data_sources: ["linkedin"],
         };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/similar")
@@ -1295,24 +1270,25 @@ describe("CompaniesClient", () => {
 
         const response = await client.companies.similar("openai.com");
         expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
+            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f80",
             competitors: [
                 {
-                    name: "Anthropic",
-                    website: "https://anthropic.com",
-                    similarity_score: null,
-                },
-                {
-                    name: "Google DeepMind",
-                    website: "https://deepmind.google",
-                    similarity_score: null,
+                    name: "OpenAI",
+                    website: "https://openai.com",
+                    similarity_score: 0.92,
                 },
                 {
                     name: "Cohere",
                     website: "https://cohere.com",
-                    similarity_score: null,
+                    similarity_score: 0.85,
+                },
+                {
+                    name: "Mistral AI",
+                    website: "https://mistral.ai",
+                    similarity_score: 0.81,
                 },
             ],
+            data_sources: ["linkedin"],
         });
     });
 
@@ -1326,6 +1302,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/similar")
@@ -1349,6 +1326,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/similar")
@@ -1372,6 +1350,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/similar")
@@ -1385,86 +1364,6 @@ describe("CompaniesClient", () => {
         }).rejects.toThrow(Captain.NotImplementedError);
     });
 
-    test("socialAnalytics (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            linkedin_followers: 1250000,
-            employee_count: 6593,
-            twitter_followers: 4200000,
-            facebook_likes: null,
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/openai.com/social-analytics")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.companies.socialAnalytics("openai.com");
-        expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            linkedin_followers: 1250000,
-            employee_count: 6593,
-            twitter_followers: 4200000,
-            facebook_likes: null,
-        });
-    });
-
-    test("socialAnalytics (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/company_id/social-analytics")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.companies.socialAnalytics("company_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("socialAnalytics (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/company_id/social-analytics")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.companies.socialAnalytics("company_id");
-        }).rejects.toThrow(Captain.NotFoundError);
-    });
-
     test("vcExitPredictions (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new CaptainClient({
@@ -1474,19 +1373,15 @@ describe("CompaniesClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "Success" };
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/openai.com/vc-exit-predictions")
             .respondWith()
             .statusCode(200)
-            .jsonBody(rawResponseBody)
             .build();
 
         const response = await client.companies.vcExitPredictions("openai.com");
-        expect(response).toEqual({
-            message: "Success",
-        });
+        expect(response).toEqual(undefined);
     });
 
     test("vcExitPredictions (2)", async () => {
@@ -1499,6 +1394,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/vc-exit-predictions")
@@ -1522,6 +1418,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/vc-exit-predictions")
@@ -1545,6 +1442,7 @@ describe("CompaniesClient", () => {
         });
 
         const rawResponseBody = { key: "value" };
+
         server
             .mockEndpoint()
             .get("/v2/datasets/odyssey/companies/company_id/vc-exit-predictions")
@@ -1556,88 +1454,5 @@ describe("CompaniesClient", () => {
         await expect(async () => {
             return await client.companies.vcExitPredictions("company_id");
         }).rejects.toThrow(Captain.NotImplementedError);
-    });
-
-    test("updates (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = {
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            updates: [
-                { timestamp: "2024-10-15T14:30:00Z", field: "employee_count", old_value: "3700", new_value: "6593" },
-            ],
-        };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/openai.com/updates")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.companies.updates("openai.com");
-        expect(response).toEqual({
-            entity_id: "019cb8ac-adee-749e-a75e-a1c236f20f72",
-            updates: [
-                {
-                    timestamp: "2024-10-15T14:30:00Z",
-                    field: "employee_count",
-                    old_value: "3700",
-                    new_value: "6593",
-                },
-            ],
-        });
-    });
-
-    test("updates (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/company_id/updates")
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.companies.updates("company_id");
-        }).rejects.toThrow(Captain.UnauthorizedError);
-    });
-
-    test("updates (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new CaptainClient({
-            maxRetries: 0,
-            key: "test",
-            organizationId: "test",
-            environment: server.baseUrl,
-        });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/v2/datasets/odyssey/companies/company_id/updates")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.companies.updates("company_id");
-        }).rejects.toThrow(Captain.NotFoundError);
     });
 });

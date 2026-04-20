@@ -25,7 +25,7 @@ export class IndexingClient {
     /**
      * Index all files from an S3 bucket into a collection. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexS3RequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -52,11 +52,13 @@ export class IndexingClient {
         request: Captain.IndexS3RequestV2,
         requestOptions?: IndexingClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.IndexJobResponseV2>> {
+        const { "Idempotency-Key": idempotencyKey, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
             this._options?.headers,
             mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
                 "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
             }),
             requestOptions?.headers,
@@ -73,7 +75,7 @@ export class IndexingClient {
             contentType: "application/json",
             queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: request,
+            body: _body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -103,7 +105,7 @@ export class IndexingClient {
     /**
      * Index a single file from an S3 bucket into a collection. Returns a job_id for tracking progress.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexS3FileRequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -181,7 +183,7 @@ export class IndexingClient {
     /**
      * Index all files from a Google Cloud Storage bucket into a collection. Returns a job_id for tracking progress.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexGcsRequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -256,7 +258,7 @@ export class IndexingClient {
     /**
      * Index a single file from a GCS bucket into a collection. Returns a job_id for tracking progress.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexGcsFileRequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -332,7 +334,7 @@ export class IndexingClient {
     /**
      * Index all files from a specific directory in an S3 bucket into a collection. Uses prefix-based filtering to index only files within the specified directory path. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexS3DirectoryRequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -361,11 +363,13 @@ export class IndexingClient {
         request: Captain.IndexS3DirectoryRequestV2,
         requestOptions?: IndexingClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.IndexJobResponseV2>> {
+        const { "Idempotency-Key": idempotencyKey, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
             this._options?.headers,
             mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
                 "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
             }),
             requestOptions?.headers,
@@ -382,7 +386,7 @@ export class IndexingClient {
             contentType: "application/json",
             queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: request,
+            body: _body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -412,7 +416,7 @@ export class IndexingClient {
     /**
      * Index all files from a specific directory in a GCS bucket into a collection. Uses prefix-based filtering to index only files within the specified directory path. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexGcsDirectoryRequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -439,11 +443,13 @@ export class IndexingClient {
         request: Captain.IndexGcsDirectoryRequestV2,
         requestOptions?: IndexingClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.IndexJobResponseV2>> {
+        const { "Idempotency-Key": idempotencyKey, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
             this._options?.headers,
             mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
                 "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
             }),
             requestOptions?.headers,
@@ -460,7 +466,7 @@ export class IndexingClient {
             contentType: "application/json",
             queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: request,
+            body: _body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -490,7 +496,7 @@ export class IndexingClient {
     /**
      * Index all files from an Azure Blob Storage container into a collection. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexAzureRequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -517,11 +523,13 @@ export class IndexingClient {
         request: Captain.IndexAzureRequestV2,
         requestOptions?: IndexingClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.IndexJobResponseV2>> {
+        const { "Idempotency-Key": idempotencyKey, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
             this._options?.headers,
             mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
                 "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
             }),
             requestOptions?.headers,
@@ -538,7 +546,7 @@ export class IndexingClient {
             contentType: "application/json",
             queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: request,
+            body: _body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -568,7 +576,7 @@ export class IndexingClient {
     /**
      * Index a single file from an Azure Blob Storage container into a collection. Returns a job_id for tracking progress.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexAzureFileRequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -645,7 +653,7 @@ export class IndexingClient {
     /**
      * Index all files from a specific directory (prefix) in an Azure Blob Storage container into a collection. Uses prefix-based filtering to index only blobs within the specified path. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexAzureDirectoryRequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -673,11 +681,13 @@ export class IndexingClient {
         request: Captain.IndexAzureDirectoryRequestV2,
         requestOptions?: IndexingClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.IndexJobResponseV2>> {
+        const { "Idempotency-Key": idempotencyKey, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
             this._options?.headers,
             mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
                 "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
             }),
             requestOptions?.headers,
@@ -694,7 +704,7 @@ export class IndexingClient {
             contentType: "application/json",
             queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: request,
+            body: _body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -722,9 +732,9 @@ export class IndexingClient {
     }
 
     /**
-     * Index all files from a Cloudflare R2 bucket into a collection. R2 is S3-compatible â€” provide your R2 API token's Access Key ID and Secret Access Key. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
+     * Index all files from a Cloudflare R2 bucket into a collection. R2 is S3-compatible  -  provide your R2 API token's Access Key ID and Secret Access Key. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexR2RequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -750,11 +760,13 @@ export class IndexingClient {
         request: Captain.IndexR2RequestV2,
         requestOptions?: IndexingClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.IndexJobResponseV2>> {
+        const { "Idempotency-Key": idempotencyKey, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
             this._options?.headers,
             mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
                 "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
             }),
             requestOptions?.headers,
@@ -771,7 +783,7 @@ export class IndexingClient {
             contentType: "application/json",
             queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: request,
+            body: _body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -801,7 +813,7 @@ export class IndexingClient {
     /**
      * Index a single file from a Cloudflare R2 bucket into a collection. Returns a job_id for tracking progress.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexR2FileRequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -879,7 +891,7 @@ export class IndexingClient {
     /**
      * Index all files from a specific directory (prefix) in a Cloudflare R2 bucket into a collection. Uses prefix-based filtering to index only objects within the specified path. Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexR2DirectoryRequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -908,11 +920,13 @@ export class IndexingClient {
         request: Captain.IndexR2DirectoryRequestV2,
         requestOptions?: IndexingClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.IndexJobResponseV2>> {
+        const { "Idempotency-Key": idempotencyKey, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
             this._options?.headers,
             mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
                 "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
             }),
             requestOptions?.headers,
@@ -929,7 +943,7 @@ export class IndexingClient {
             contentType: "application/json",
             queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: request,
+            body: _body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -957,17 +971,33 @@ export class IndexingClient {
     }
 
     /**
-     * Index documents from public URLs into a collection. No cloud storage credentials required.
+     * Index documents or web pages from public URLs into a collection. No cloud storage credentials required.
      *
      * You can provide either:
-     * - `url` â€” a single URL string for one document
-     * - `urls` â€” an array of URL strings for multiple documents
+     * - `url`  -  a single URL string
+     * - `urls`  -  an array of URL strings
      *
-     * Supported file types: PDF, DOCX, DOC, XLSX, XLS, CSV, TSV, TXT, MD, JSON, YAML, YML, PNG, JPG, JPEG, GIF, BMP, TIFF. Documents are downloaded and processed through the same pipeline as cloud storage indexing.
+     * ## Smart Content Detection
+     *
+     * The endpoint automatically detects whether a URL points to a hosted file or a web page:
+     *
+     * - **Hosted files** (PDF, DOCX, XLSX, CSV, TXT, images, etc.) are downloaded and processed directly through the indexing pipeline.
+     * - **Web pages** (HTML) are automatically scraped  -  text content is extracted as markdown and page images are downloaded and indexed. Bot-protected pages are handled via web unlocker technology.
+     *
+     * ## Supported Content
+     *
+     * - **Documents**: PDF, DOCX, DOC, XLSX, XLS, CSV, TSV, TXT, MD, JSON, YAML, YML
+     * - **Images**: PNG, JPG, JPEG, GIF, BMP, TIFF
+     * - **Web pages**: Any public URL serving HTML  -  text and images are extracted automatically
+     *
+     * ## Processing Modes for Web Pages
+     *
+     * - **advanced**: Extracts text content as markdown AND downloads and indexes all page images
+     * - **basic**: Extracts text content only  -  faster and lower cost
      *
      * Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to index into
      * @param {Captain.IndexUrlRequestV2} request
      * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -980,6 +1010,12 @@ export class IndexingClient {
      * @example
      *     await client.indexing.indexUrlV2("my_documents", {
      *         urls: ["https://example.com/documents/report.pdf", "https://example.com/documents/memo.txt", "https://example.com/documents/data.csv"],
+     *         processing_type: "advanced"
+     *     })
+     *
+     * @example
+     *     await client.indexing.indexUrlV2("my_documents", {
+     *         url: "https://stripe.com/about",
      *         processing_type: "advanced"
      *     })
      */
@@ -996,11 +1032,13 @@ export class IndexingClient {
         request: Captain.IndexUrlRequestV2,
         requestOptions?: IndexingClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.IndexJobResponseV2>> {
+        const { "Idempotency-Key": idempotencyKey, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
             this._options?.headers,
             mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
                 "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
             }),
             requestOptions?.headers,
@@ -1017,7 +1055,7 @@ export class IndexingClient {
             contentType: "application/json",
             queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: request,
+            body: _body,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -1042,5 +1080,383 @@ export class IndexingClient {
             "POST",
             "/v2/collections/{collection_name}/index/url",
         );
+    }
+
+    /**
+     * Index YouTube video transcripts into a collection.
+     *
+     * Fetches transcripts from YouTube videos using auto-generated or manual captions, formats them with inline timestamps, and indexes the text for semantic search.
+     *
+     * You can provide either:
+     * - `url`  -  a single YouTube video URL
+     * - `urls`  -  an array of YouTube video URLs (max 20)
+     *
+     * Transcripts are always processed as basic text (no OCR needed). Each transcript is formatted with `[HH:MM:SS]` timestamp markers so search results can reference specific moments in the video.
+     *
+     * ## Supported URL Formats
+     * - `youtube.com/watch?v=VIDEO_ID`
+     * - `youtu.be/VIDEO_ID`
+     * - `youtube.com/shorts/VIDEO_ID`
+     *
+     * ## Auto-Injected Metadata
+     * The following metadata is automatically added to indexed chunks:
+     * - `youtube_video_id`  -  the video ID
+     * - `youtube_url`  -  the original video URL
+     * - `youtube_language`  -  transcript language
+     * - `youtube_duration_seconds`  -  total video duration
+     *
+     * Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
+     *
+     * @param {string} collection_name - Name of the collection to index into
+     * @param {Captain.IndexYoutubeRequestV2} request
+     * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.indexing.indexYoutubeV2("my_collection", {
+     *         url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+     *     })
+     *
+     * @example
+     *     await client.indexing.indexYoutubeV2("my_collection", {
+     *         urls: ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/jNQXAC9IVRw"]
+     *     })
+     *
+     * @example
+     *     await client.indexing.indexYoutubeV2("my_collection", {
+     *         url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+     *         languages: ["fr", "de"]
+     *     })
+     */
+    public indexYoutubeV2(
+        collection_name: string,
+        request: Captain.IndexYoutubeRequestV2 = {},
+        requestOptions?: IndexingClient.RequestOptions,
+    ): core.HttpResponsePromise<Captain.IndexJobResponseV2> {
+        return core.HttpResponsePromise.fromPromise(this.__indexYoutubeV2(collection_name, request, requestOptions));
+    }
+
+    private async __indexYoutubeV2(
+        collection_name: string,
+        request: Captain.IndexYoutubeRequestV2 = {},
+        requestOptions?: IndexingClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Captain.IndexJobResponseV2>> {
+        const { "Idempotency-Key": idempotencyKey, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                `v2/collections/${core.url.encodePathParam(collection_name)}/index/youtube`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryParameters: requestOptions?.queryParams,
+            requestType: "json",
+            body: _body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Captain.IndexJobResponseV2, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v2/collections/{collection_name}/index/youtube",
+        );
+    }
+
+    /**
+     * Index plain text content into a collection.
+     *
+     * Accepts raw text content in the request body, saves it as a document, and indexes it for semantic search. No file upload or cloud storage needed.
+     *
+     * Text is always processed as basic (no OCR). Ideal for indexing scraped content, notes, articles, or any plain text data.
+     *
+     * Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
+     *
+     * @param {string} collection_name - Name of the collection to index into
+     * @param {Captain.IndexTextRequestV2} request
+     * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.indexing.indexTextV2("my_collection", {
+     *         content: "Machine learning is a subset of artificial intelligence that enables systems to learn and improve from experience...",
+     *         filename: "ml_notes.txt"
+     *     })
+     */
+    public indexTextV2(
+        collection_name: string,
+        request: Captain.IndexTextRequestV2,
+        requestOptions?: IndexingClient.RequestOptions,
+    ): core.HttpResponsePromise<Captain.IndexJobResponseV2> {
+        return core.HttpResponsePromise.fromPromise(this.__indexTextV2(collection_name, request, requestOptions));
+    }
+
+    private async __indexTextV2(
+        collection_name: string,
+        request: Captain.IndexTextRequestV2,
+        requestOptions?: IndexingClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Captain.IndexJobResponseV2>> {
+        const { "Idempotency-Key": idempotencyKey, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                `v2/collections/${core.url.encodePathParam(collection_name)}/index/text`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryParameters: requestOptions?.queryParams,
+            requestType: "json",
+            body: _body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Captain.IndexJobResponseV2, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v2/collections/{collection_name}/index/text",
+        );
+    }
+
+    /**
+     * Upload and index files directly into a collection via multipart form-data.
+     *
+     * Upload one or more files (max 20) in a single request. Supports PDF, DOCX, XLSX, CSV, TXT, images, and other document types. Files are processed through the same pipeline as cloud storage indexing.
+     *
+     * ## Supported File Types
+     * PDF, DOCX, DOC, XLSX, XLS, CSV, TSV, TXT, MD, JSON, YAML, YML, PNG, JPG, JPEG, GIF, BMP, TIFF
+     *
+     * ## Size Limits
+     * - Maximum 100MB per file
+     * - Maximum 20 files per request
+     *
+     * ## Processing Modes
+     * - **advanced**: AI-enhanced extraction for complex layouts, tables, figures, charts, and documents containing images (2.5 credits/page)
+     * - **basic**: Standard document processing optimized for general indexing (1 credit/page)
+     *
+     * Returns a job_id for tracking progress via GET /v2/jobs/{job_id}.
+     *
+     * @param {string} collection_name
+     * @param {Captain.IndexFileV2Request} request
+     * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     import { createReadStream } from "fs";
+     *     await client.indexing.indexFileV2("my_collection", {
+     *         files: [fs.createReadStream("/path/to/your/file")],
+     *         processing_type: "advanced"
+     *     })
+     *
+     * @example
+     *     import { createReadStream } from "fs";
+     *     await client.indexing.indexFileV2("my_collection", {
+     *         files: [fs.createReadStream("/path/to/your/file")],
+     *         processing_type: "basic"
+     *     })
+     */
+    public indexFileV2(
+        collection_name: string,
+        request: Captain.IndexFileV2Request,
+        requestOptions?: IndexingClient.RequestOptions,
+    ): core.HttpResponsePromise<Captain.IndexJobResponseV2> {
+        return core.HttpResponsePromise.fromPromise(this.__indexFileV2(collection_name, request, requestOptions));
+    }
+
+    private async __indexFileV2(
+        collection_name: string,
+        request: Captain.IndexFileV2Request,
+        requestOptions?: IndexingClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Captain.IndexJobResponseV2>> {
+        const _body = await core.newFormData();
+        for (const _file of request.files) {
+            await _body.appendFile("files", _file);
+        }
+
+        if (request.processing_type != null) {
+            _body.append("processing_type", request.processing_type);
+        }
+
+        if (request.custom_metadata != null) {
+            _body.append("custom_metadata", request.custom_metadata);
+        }
+
+        const _maybeEncodedRequest = await _body.getRequest();
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": request["Idempotency-Key"],
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+                ..._maybeEncodedRequest.headers,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                `v2/collections/${core.url.encodePathParam(collection_name)}/index/file`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            requestType: "file",
+            duplex: _maybeEncodedRequest.duplex,
+            body: _maybeEncodedRequest.body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Captain.IndexJobResponseV2, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/v2/collections/{collection_name}/index/file",
+        );
+    }
+
+    /**
+     * @beta This endpoint is in pre-release and may change.
+     *
+     * Validates a JavaScript parsing script without running it against real data. Upload your .js file as multipart/form-data under the file field. Checks that the script parses cleanly and exports a default function. Use this before uploading a script to catch syntax errors and structural problems. The return-type contract (must return a string) is enforced at indexing time by json_handler against your real JSON.
+     *
+     * @param {Captain.ValidateParsingScriptV2Request} request
+     * @param {IndexingClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     import { createReadStream } from "fs";
+     *     await client.indexing.validateParsingScriptV2({
+     *         file: fs.createReadStream("/path/to/your/file")
+     *     })
+     */
+    public validateParsingScriptV2(
+        request: Captain.ValidateParsingScriptV2Request,
+        requestOptions?: IndexingClient.RequestOptions,
+    ): core.HttpResponsePromise<Captain.ValidateParsingScriptResponseV2> {
+        return core.HttpResponsePromise.fromPromise(this.__validateParsingScriptV2(request, requestOptions));
+    }
+
+    private async __validateParsingScriptV2(
+        request: Captain.ValidateParsingScriptV2Request,
+        requestOptions?: IndexingClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Captain.ValidateParsingScriptResponseV2>> {
+        const _body = await core.newFormData();
+        await _body.appendFile("file", request.file);
+        const _maybeEncodedRequest = await _body.getRequest();
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "X-Organization-ID": requestOptions?.organizationId ?? this._options?.organizationId,
+                ..._maybeEncodedRequest.headers,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CaptainEnvironment.Default,
+                "v2/parsing-scripts/validate",
+            ),
+            method: "POST",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            requestType: "file",
+            duplex: _maybeEncodedRequest.duplex,
+            body: _maybeEncodedRequest.body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Captain.ValidateParsingScriptResponseV2,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            throw new errors.CaptainError({
+                statusCode: _response.error.statusCode,
+                body: _response.error.body,
+                rawResponse: _response.rawResponse,
+            });
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/v2/parsing-scripts/validate");
     }
 }

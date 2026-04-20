@@ -2,11 +2,18 @@
 
 /**
  * @example
- *     {}
+ *     {
+ *         q: "Sequoia Capital Fund",
+ *         limit: 10
+ *     }
  */
 export interface FundsSearchRequest {
-    /** Filter by vintage year */
+    /** Fund name or keyword (e.g., 'Sequoia Capital Fund XIV') */
+    q: string;
+    /** Filter by fund type (e.g., 'venture', 'buyout', 'growth_equity', 'real_estate', 'debt') */
+    fund_type?: string;
+    /** Filter by fund vintage year (e.g., 2023) */
     vintage_year?: number;
-    /** Maximum results */
+    /** Maximum number of results to return (1-100, default: 10) */
     limit?: number;
 }

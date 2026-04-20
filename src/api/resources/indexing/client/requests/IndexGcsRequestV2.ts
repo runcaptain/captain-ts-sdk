@@ -21,6 +21,8 @@ export interface IndexGcsRequestV2 {
     skip_existing?: boolean;
     /** Custom metadata to attach to all indexed chunks. Keys must be strings. Values: str, int, float, bool, or array of strings. */
     custom_metadata?: Record<string, unknown>;
+    /** Relative path to a JavaScript parsing script for JSON files (e.g. 'research/paper-parser'). When provided, .json files are processed through a sandboxed V8 isolate that executes the script to extract text and metadata. Without this parameter, .json files are indexed as raw text. Scripts are org-scoped and managed in the Parser Studio. */
+    parsing_script?: string;
 }
 
 export namespace IndexGcsRequestV2 {

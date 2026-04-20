@@ -5,6 +5,8 @@
  *     {}
  */
 export interface ListDocumentsV2Request {
+    /** Maximum number of documents to return */
+    limit?: number;
     /** Pagination offset */
     offset?: number;
 }

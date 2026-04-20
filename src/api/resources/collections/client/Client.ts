@@ -27,20 +27,28 @@ export class CollectionsClient {
      *
      * Returns an array of collection objects with collection_name, collection_id, and document_count.
      *
+     * @param {Captain.ListCollectionsV2Request} request
      * @param {CollectionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @example
      *     await client.collections.listCollectionsV2()
      */
     public listCollectionsV2(
+        request: Captain.ListCollectionsV2Request = {},
         requestOptions?: CollectionsClient.RequestOptions,
     ): core.HttpResponsePromise<Captain.CollectionListResponseV2> {
-        return core.HttpResponsePromise.fromPromise(this.__listCollectionsV2(requestOptions));
+        return core.HttpResponsePromise.fromPromise(this.__listCollectionsV2(request, requestOptions));
     }
 
     private async __listCollectionsV2(
+        request: Captain.ListCollectionsV2Request = {},
         requestOptions?: CollectionsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.CollectionListResponseV2>> {
+        const { limit, offset } = request;
+        const _queryParams: Record<string, unknown> = {
+            limit,
+            offset,
+        };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -59,7 +67,7 @@ export class CollectionsClient {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -84,7 +92,7 @@ export class CollectionsClient {
     /**
      * Create a new collection (idempotent). Returns 201 if created, 200 if already exists.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to create
      * @param {Captain.CollectionCreateRequestV2} request
      * @param {CollectionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -159,7 +167,7 @@ export class CollectionsClient {
     /**
      * Delete a collection and all its indexed documents.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to delete
      * @param {CollectionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.NotFoundError}
@@ -231,7 +239,7 @@ export class CollectionsClient {
     /**
      * Move a collection from one environment to another (e.g., development to production) without reindexing.
      *
-     * All files, indexed data, and vector embeddings are preserved. The collection's internal ID stays the same â€” only the environment label changes.
+     * All files, indexed data, and vector embeddings are preserved. The collection's internal ID stays the same  -  only the environment label changes.
      *
      * ## Use Cases
      * - Promote a development collection to production after testing
@@ -243,7 +251,7 @@ export class CollectionsClient {
      * - **404**: Collection not found in current environment
      * - **409**: A collection with the same name already exists in the target environment
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to move
      * @param {Captain.ChangeEnvironmentRequestV2} request
      * @param {CollectionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -331,7 +339,7 @@ export class CollectionsClient {
     /**
      * List all documents in a collection with pagination support.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection
      * @param {Captain.ListDocumentsV2Request} request
      * @param {CollectionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -351,8 +359,9 @@ export class CollectionsClient {
         request: Captain.ListDocumentsV2Request = {},
         requestOptions?: CollectionsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Captain.DocumentListResponseV2>> {
-        const { offset } = request;
+        const { limit, offset } = request;
         const _queryParams: Record<string, unknown> = {
+            limit,
             offset,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
@@ -403,8 +412,11 @@ export class CollectionsClient {
     /**
      * Remove all documents from a collection while keeping the collection structure.
      *
-     * @param {string} collection_name
+     * @param {string} collection_name - Name of the collection to wipe
      * @param {CollectionsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @example
+     *     await client.collections.wipeCollectionDocumentsV2("customer_profiles")
      *
      * @example
      *     await client.collections.wipeCollectionDocumentsV2("my_documents")
@@ -468,11 +480,14 @@ export class CollectionsClient {
     /**
      * Delete a specific document from a collection.
      *
-     * @param {string} collection_name
-     * @param {string} document_id
+     * @param {string} collection_name - Name of the collection
+     * @param {string} document_id - ID of the document to delete
      * @param {CollectionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Captain.NotFoundError}
+     *
+     * @example
+     *     await client.collections.deleteDocumentV2("customer_feedback", "a1b2c3d4e5f678901234567890abcdef")
      *
      * @example
      *     await client.collections.deleteDocumentV2("my_documents", "doc_abc123")

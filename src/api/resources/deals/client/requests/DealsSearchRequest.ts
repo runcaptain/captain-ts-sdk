@@ -5,7 +5,11 @@
  *     {}
  */
 export interface DealsSearchRequest {
-    /** Filter by deal type */
+    /** Company name or deal keyword (e.g., 'OpenAI Series B') */
+    q?: string;
+    /** Filter by company name or domain (e.g., 'OpenAI') */
+    company?: string;
+    /** Filter by deal type (e.g., 'series_a', 'series_b', 'seed', 'ipo', 'acquisition', 'debt') */
     deal_type?: string;
     /** Minimum deal amount */
     min_amount?: number;
